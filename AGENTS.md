@@ -49,7 +49,8 @@ exist.** Everything below follows from that.
 | `versions.yaml` | `task reference`, then `task check` |
 | a workflow | `task gate` |
 
-Tasks run as `go tool task <name>`. spin is private: `task sources` reads it with `SOURCES_TOKEN`
+Tasks run as `task <name>`, go-tools' task command (`go install
+github.com/spin-stack/go-tools/cmd/task@latest` once). spin is private: `task sources` reads it with `SOURCES_TOKEN`
 (`gh auth token` gives one) or git's own credentials. A host needs Go and Docker: Node and pnpm
 run in the image the `Dockerfile` makes, never on the host.
 

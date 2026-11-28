@@ -58,6 +58,7 @@ jobs:
           cache-dependency-path: |
             go.sum
             versions.yaml
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       # Read-only, on spin alone: the public sources need no token.
       - id: sources-token
         if: env.SOURCES_APP == 'true'
@@ -73,14 +74,14 @@ jobs:
         env:
           # tools/sources hands it to its own git commands as GIT_CONFIG_*, and writes it nowhere.
           SOURCES_TOKEN: ${{ steps.sources-token.outputs.token }}
-        run: go tool task sources
-      # What a developer runs, with the Task go.mod pins: task check, the install through Socket
+        run: task sources
+      # What a developer runs, with go-tools' task: task check, the install through Socket
       # Firewall among it, in the image the Dockerfile makes - Node and pnpm are the image's, not
       # the runner's. The sources are fetched, so this asks nothing of spin.
       - if: env.SOURCES_APP == 'true'
-        run: go tool task check
+        run: task check
       - if: env.SOURCES_APP != 'true'
-        run: go tool task check:public
+        run: task check:public
       # dist/ as task check built it, uploaded as the branch: main is production.
       - name: Upload
         if: env.CLOUDFLARE == 'true'
@@ -89,4 +90,4 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: go tool task upload
+        run: task upload

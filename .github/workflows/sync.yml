@@ -47,6 +47,7 @@ jobs:
           cache-dependency-path: |
             go.sum
             versions.yaml
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       # Read-only: spin's code and releases, and the release chain's repositories, with issues
       # on spin for the one issue this writes there.
       - id: sources-token
@@ -62,18 +63,18 @@ jobs:
       - name: Bump the pins
         env:
           SOURCES_TOKEN: ${{ steps.sources-token.outputs.token }}
-        run: go tool task sources:bump
+        run: task sources:bump
       # With no token: spin's CLI is built and run here. A page the sources no longer agree with
       # still has its regenerated files pushed, and the pull request says so.
       - id: reference
         continue-on-error: true
-        run: go tool task reference
+        run: task reference
       - name: Write spin's issue
         env:
           SOURCES_TOKEN: ${{ steps.sources-token.outputs.token }}
           BOT: ${{ steps.sources-token.outputs.app-slug }}[bot]
           MODE: release
-        run: go tool task sync:issue
+        run: task sync:issue
       - id: sync-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
@@ -88,7 +89,7 @@ jobs:
           SYNC_TOKEN: ${{ steps.sync-token.outputs.token }}
           BOT: ${{ steps.sync-token.outputs.app-slug }}[bot]
           REFERENCE: ${{ steps.reference.outcome }}
-        run: go tool task sync:pr
+        run: task sync:pr
 
   main:
     if: github.event.schedule == '41 5 * * 1' || github.event_name == 'workflow_dispatch'
@@ -102,6 +103,7 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - id: sources-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
@@ -117,4 +119,4 @@ jobs:
           SOURCES_TOKEN: ${{ steps.sources-token.outputs.token }}
           BOT: ${{ steps.sources-token.outputs.app-slug }}[bot]
           MODE: main
-        run: go tool task sync:issue
+        run: task sync:issue

@@ -7,7 +7,7 @@ toolchain go1.27.3
 require (
 	github.com/hashicorp/hcl/v2 v2.20.1
 	github.com/hashicorp/terraform-config-inspect v0.0.0-20260904064934-75d64de68c31
-	github.com/spin-stack/go-tools v0.20261127.15
+	github.com/spin-stack/go-tools v0.20261128.1
 	github.com/zclconf/go-cty v1.14.4
 )
 
@@ -91,5 +91,3 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 )
-
-tool github.com/spin-stack/go-tools/cmd/task

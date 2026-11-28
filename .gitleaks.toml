@@ -1,4 +1,4 @@
-# What gitleaks' default rules find in this repository that is no secret, each with why: go tool
+# What gitleaks' default rules find in this repository that is no secret, each with why: go-tools'
 # exposure reads every ref with it (task exposure), as the repository's own config. History
 # cannot be rewritten, so a value it holds is answered here and not at its line.
 
