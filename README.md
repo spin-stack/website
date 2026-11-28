@@ -8,18 +8,18 @@ The rule this site keeps: a page is generated from the code it describes, or hel
 check that fails the build, or it does not exist. Everything below is one of those checks.
 
 ```
-go tool task install      # the image with the dependencies, installed through Socket Firewall (sfw)
-go tool task dev          # http://localhost:4321, live reload, in that image
-go tool task sources      # spin, spin-terraform-aws and brand into .sources/, at the commits versions.yaml pins
-go tool task check        # what CI runs: the reference against the sources, and the gate
-go tool task gate         # the gates, the install, the tests, the public reference, the build, every link
-go tool task exposure     # what this public repository shows: every ref, its PRs and issues
-go tool task --list       # everything else
+task install      # the image with the dependencies, installed through Socket Firewall (sfw)
+task dev          # http://localhost:4321, live reload, in that image
+task sources      # spin, spin-terraform-aws and brand into .sources/, at the commits versions.yaml pins
+task check        # what CI runs: the reference against the sources, and the gate
+task gate         # the gates, the install, the tests, the public reference, the build, every link
+task exposure     # what this public repository shows: every ref, its PRs and issues
+task --list       # everything else
 ```
 
-`go tool task` is go-tools' task command, the one tool `go.mod` takes: it runs the Task
-`versions.yaml` pins, the version CI runs, with go-tools' commands on its PATH; the tasks below
-are named without it. A host needs Go and Docker, nothing of Node's: the install,
+`task` is go-tools' task command, in no `go.mod`: `go install
+github.com/spin-stack/go-tools/cmd/task@latest` once (a workflow uses spin-stack/go-tools). It
+runs the Task go-tools pins, the version CI runs, with go-tools' latest commands on its PATH. A host needs Go and Docker, nothing of Node's: the install,
 the build and the dev server run in the image the `Dockerfile` makes, at the Node it names, so a
 laptop builds with the Node CI does. The install there goes through the firewall as it did on the
 host - the image builds go-tools' `sfw` at the version `go.mod` pins - and `task dev` mounts the

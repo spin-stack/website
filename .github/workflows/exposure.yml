@@ -1,6 +1,6 @@
 name: Exposure
 
-# What this repository shows the world, read every day as go tool exposure reads it: every ref's
+# What this repository shows the world, read every day as go-tools' exposure reads it: every ref's
 # commits, pull request heads included, for secrets and private values, and the issues, pull
 # requests and comments around them. The repository is public, so a value that lands in a pull
 # request is published the moment it is opened; this is what says so, the next morning.
@@ -28,8 +28,9 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - name: What the repository shows
         env:
           # The API answers sixty requests an hour without it; the repository's own is enough.
           GITHUB_TOKEN: ${{ github.token }}
-        run: go tool task exposure
+        run: task exposure

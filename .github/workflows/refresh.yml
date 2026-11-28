@@ -44,14 +44,15 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - name: Commit as the App
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
-        run: go tool task git:app
+        run: task git:app
       # versions refresh reads GITHUB_TOKEN before GH_TOKEN, so both are the App's here.
       - name: Propose what is behind
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
-        run: go tool task refresh
+        run: task refresh

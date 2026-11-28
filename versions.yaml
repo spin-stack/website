@@ -10,7 +10,7 @@
   version: v20261121.03
   pin: 89c5eb5ea9f218d3c2a184c68205560cb7d3886d
   track: github-release
-  bump: go tool task sources:bump
+  bump: task sources:bump
   note: >-
     The release the site documents (D2: the newest, exactly). The daily sync moves it to the next
     release, never back to an older one; spin main past it is in spin's "Site vs spin main"
@@ -22,7 +22,7 @@
   version: v20261123.01
   pin: ef3410ba7e6ea3d29eaf1d4caab6cff89e690908
   track: github-release
-  bump: go tool task sources:bump
+  bump: task sources:bump
   note: >-
     The module the AWS pages describe and pin. Fetched with its tags: a page names the newest
     release the commit holds. The images of the release spin is pinned at are read from its image
@@ -34,7 +34,7 @@
   version: v20261122.01
   pin: 591ae52460634d893e04410b75dd432f1fad5da3
   track: github-release
-  bump: go tool task sources:bump
+  bump: task sources:bump
   note: >-
     The palette, the faces and the logos, at the release the blog pins too, so both sites draw
     from one brand. After a bump: `task reference` copies what brand/consumers.toml lists for the

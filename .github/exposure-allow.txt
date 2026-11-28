@@ -1,4 +1,4 @@
-# What go tool exposure finds in this repository that is public on purpose, each with why (task
+# What go-tools' exposure finds in this repository that is public on purpose, each with why (task
 # exposure, run every day by .github/workflows/exposure.yml). A value and not a line: history
 # cannot be rewritten, so a value it holds is answered once, wherever it recurs. A secret gitleaks
 # reports by mistake is answered in .gitleaks.toml instead.
