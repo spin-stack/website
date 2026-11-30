@@ -8,4 +8,17 @@ dist
 .env.*
 .DS_Store
 _output
-ui-hill-climb/rounds
+ui-hill-climb
+# git rewrites its index on a status, an editor's or a prompt's; the build reads commits alone.
+.git/index
+# Read by no stage, Biome included: an edit to one builds nothing again.
+Dockerfile
+.dockerignore
+.vscode
+*.md
+LICENSE
+.gitleaks.toml
+tools
+!tools/marks.mjs
+# Derived from the brand marks on every build (tools/marks.mjs): a clean checkout has none.
+src/assets/logo*.webp
