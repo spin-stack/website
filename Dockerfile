@@ -38,9 +38,10 @@ RUN --mount=type=cache,id=spinbox-docs-sfw,target=/root/.cache/spin-stack/sfw \
  && chmod a+rwx node_modules
 
 # Biome over the code - lint, formatting, sorted imports (biome.json) - and astro check over the
-# types. .git is in the context, so Biome leaves out what .gitignore does, as it would on a host.
+# types. Biome leaves out what .gitignore does with no .git beside it, so .git stays out: a commit
+# or a fetch alone does not lint again.
 FROM deps AS lint
-COPY . .
+COPY --exclude=.git . .
 RUN pnpm exec biome ci . && pnpm exec astro check
 
 FROM deps AS build
@@ -48,7 +49,9 @@ ARG SITE_URL
 ARG BASE_PATH
 ARG GTM_ID
 ENV SITE_URL=$SITE_URL BASE_PATH=$BASE_PATH GTM_ID=$GTM_ID
-COPY . .
+# What the site is built from, and nothing else: an edit to a workflow, the Taskfile or go.mod does
+# not build it again. .git for each page's last commit.
+COPY --parents .git astro.config.mjs tsconfig.json public src tools/marks.mjs ./
 # The few rules the build keeps in JavaScript, with node's own runner: no dependency.
 RUN node --test 'src/lib/*.test.mjs' && node tools/marks.mjs && pnpm build
 
