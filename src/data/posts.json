@@ -1,5 +1,5 @@
 {
-	"generated": "2026-11-25",
+	"generated": "2026-12-01",
 	"blog": "https://blog.spinbox.dev",
 	"posts": [
 		{
@@ -13,6 +13,30 @@
 			"path": "/spinbox/workspaces-from-parts-that-already-exist/",
 			"title": "Workspaces for people and agents, from parts that already exist",
 			"date": "2026-11-25"
+		},
+		{
+			"slug": "the-kitchen",
+			"path": "/kitchen/the-kitchen/",
+			"title": "How the work moves, on one subscription",
+			"date": "2026-11-27"
+		},
+		{
+			"slug": "changing-a-light-bulb",
+			"path": "/spinbox/changing-a-light-bulb/",
+			"title": "Changing a light bulb",
+			"date": "2026-11-27"
+		},
+		{
+			"slug": "a-machine-without-spin",
+			"path": "/spinbox/a-machine-without-spin/",
+			"title": "A machine without spin",
+			"date": "2026-11-27"
+		},
+		{
+			"slug": "a-disk-is-a-chain",
+			"path": "/spinbox/a-disk-is-a-chain/",
+			"title": "A disk is a chain",
+			"date": "2026-11-30"
 		}
 	]
 }
