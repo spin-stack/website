@@ -19,7 +19,8 @@ A release of Spinbox is built from a tag, in one workflow, from a cold cache:
 - **Tarballs are the same bytes for the same inputs**: names sorted, times and owners zeroed.
 - Every third-party GitHub Action is pinned by commit, and a lint fails the build otherwise.
 
-You can check a file yourself:
+You can check a file yourself, with cosign v3.1.5 or later: an older cosign can accept a bundle
+forged for the release workflow (GHSA-2j42-fv92-333f).
 
 ```bash
 cosign verify-blob spin-controlplane-linux-amd64.tar.gz \
