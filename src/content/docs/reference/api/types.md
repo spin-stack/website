@@ -638,7 +638,7 @@ HostPolicy is what an installation decides about one host. An unset field is the
 | `hostId` | string |  |
 | `shutdownGraceSeconds` | integer or null (int32) | Seconds this host stays up after a stop signal so what it runs can be suspended off it. The unit's TimeoutStopSec still bounds it. |
 | `preemptible` | boolean or null | Whether a stop here is the machine being taken away rather than coming back. |
-| `preemptionSource` | any | Which cloud announces that reclaim; setting one implies preemptible. |
+| `preemptionSource` | [PreemptionSource](/reference/api/types/#preemptionsource) or null | Which cloud announces that reclaim; setting one implies preemptible. |
 | `preemptionMetadataUrl` | string or null | That service's address, for a private cloud or a test. |
 | `capacityCpuCores` | integer or null (int32) | What this host advertises to the fleet, which is not what it has: an operator holds a machine back by saying it has less. Unset leaves the host advertising what it detects. |
 | `capacityMemoryMb` | integer or null (int32) |  |
