@@ -1,6 +1,6 @@
 /* Written by `task palette` from palette.toml (spin-stack/brand). Edit palette.toml, not this file. */
 :root {
-	--sl-color-accent-low: #113F57;
+	--sl-color-accent-low: #0D283C;
 	--sl-color-accent: #26BDED;
 	--sl-color-accent-high: #9FE0F6;
 	--sl-color-white: #F7F9FB;
@@ -16,8 +16,8 @@
 	--sl-color-banner-text: #EAF0F6;
 }
 :root[data-theme='light'] {
-	--sl-color-accent-low: #BFC1C5;
-	--sl-color-accent: #111827;
+	--sl-color-accent-low: #DDEBF2;
+	--sl-color-accent: #0A6FA3;
 	--sl-color-accent-high: #0A3449;
 	--sl-color-white: #0A0E17;
 	--sl-color-gray-1: #0E131F;
@@ -26,16 +26,16 @@
 	--sl-color-gray-4: #748099;
 	--sl-color-gray-5: #C4CCD9;
 	--sl-color-gray-6: #E0E6F1;
-	--sl-color-hairline-light: #E3E6ED;
+	--sl-color-hairline-light: #D2D8E2;
 	--sl-color-black: #FFFFFF;
-	--sl-color-banner-bg: #C0C4CB;
+	--sl-color-banner-bg: #BED7E6;
 	--sl-color-banner-text: #111827;
 	--sl-color-gray-7: #F1F4F9;
 	--sl-color-text-accent: #024F6A;
 }
 :root {
-	--sl-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+	--sl-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--sl-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 :root {
 	--sl-text-h1: clamp(1.75rem, 1.421rem + 1.348vw, 2.5rem);
