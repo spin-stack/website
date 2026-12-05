@@ -23,6 +23,7 @@ type apiSchema struct {
 	Enum                 []any           `json:"enum"`
 	Items                *apiSchema      `json:"items"`
 	AllOf                []*apiSchema    `json:"allOf"`
+	OneOf                []*apiSchema    `json:"oneOf"`
 	AdditionalProperties json.RawMessage `json:"additionalProperties"`
 	Properties           json.RawMessage `json:"properties"`
 }
@@ -207,6 +208,15 @@ func fields(b *strings.Builder, s *apiSchema, link map[string]string) error {
 func typeOf(s *apiSchema, link map[string]string) string {
 	if len(s.AllOf) == 1 {
 		return typeOf(s.AllOf[0], link)
+	}
+	// A float, which ProtoJSON also writes as the strings NaN, Infinity and -Infinity: each of
+	// what it may be.
+	if len(s.OneOf) > 0 {
+		alts := make([]string, len(s.OneOf))
+		for i, o := range s.OneOf {
+			alts[i] = typeOf(o, link)
+		}
+		return strings.Join(alts, " or ")
 	}
 	if s.Ref != "" {
 		name := short(strings.TrimPrefix(s.Ref, "#/components/schemas/"))
