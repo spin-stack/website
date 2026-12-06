@@ -1,5 +1,5 @@
 {
-	"generated": "2026-12-01",
+	"generated": "2026-12-06",
 	"blog": "https://blog.spinbox.dev",
 	"posts": [
 		{
@@ -37,6 +37,24 @@
 			"path": "/spinbox/a-disk-is-a-chain/",
 			"title": "A disk is a chain",
 			"date": "2026-11-30"
+		},
+		{
+			"slug": "construct-on-real-hardware",
+			"path": "/construct/construct-on-real-hardware/",
+			"title": "Construct on real hardware",
+			"date": "2026-12-02"
+		},
+		{
+			"slug": "a-qemu-built-by-subtraction",
+			"path": "/spinbox/a-qemu-built-by-subtraction/",
+			"title": "A QEMU built by subtraction",
+			"date": "2026-12-03"
+		},
+		{
+			"slug": "writing-got-cheap-proving-didnt",
+			"path": "/kitchen/writing-got-cheap-proving-didnt/",
+			"title": "Writing got cheap. Proving didn't.",
+			"date": "2026-12-04"
 		}
 	]
 }
