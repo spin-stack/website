@@ -14,10 +14,9 @@
 #
 # Nothing else belongs here: a task of this repository's own goes in the Taskfile it runs under,
 # not in the fallback for a binary that is missing.
-version: '3'
+version: "3"
 
 tasks:
-
   # One command for all five, by a YAML anchor: {{.TASK}} is the name the person typed, so the
   # line names the task without five copies of it. silent, because the refusal is the whole
   # output - Task's own "task: [versions] ..." echo in front of it would make two lines of one.
