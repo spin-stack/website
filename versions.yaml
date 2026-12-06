@@ -7,8 +7,8 @@
 - name: spin
   kind: git
   source: https://github.com/spin-stack/spin
-  version: v20261121.03
-  pin: 89c5eb5ea9f218d3c2a184c68205560cb7d3886d
+  version: v20261206.02
+  pin: 42534a349626a147dae6b93fa0473fd64010ecf9
   track: github-release
   bump: task sources:bump
   note: >-
@@ -31,8 +31,8 @@
 - name: brand
   kind: git
   source: https://github.com/spin-stack/brand
-  version: v20261205.01
-  pin: 3b33d5ceab0198fd3a4492326230bb45c8a55a0e
+  version: v20261205.02
+  pin: 9f48e52f6290f0bbb9883c086baa28f0ab83bcf6
   track: github-release
   bump: task sources:bump
   note: >-
