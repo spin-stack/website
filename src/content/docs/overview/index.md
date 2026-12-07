@@ -3,7 +3,7 @@ title: What is Spinbox
 metaTitle: "What is Spinbox: VM workspaces in your AWS account"
 description: What Spinbox is, who it is for, what it lets you do, how to evaluate it, and the projects an installation is made of.
 reads:
-  - "spin:internal/features/features.go@v20261121.03"
+  - "spin:internal/features/features.go@v20261206.02"
   - "spin-terraform-aws:README.md@v20261123.01"
 ---
 
@@ -107,7 +107,7 @@ An installation is made of four repositories under
 | Project | What it is |
 |---|---|
 | **spin** | The platform: control plane, runner, proxy, CLI, dashboard, and the programs that run inside a workspace. |
-| **spin-machine** | The virtual machine: QEMU, the guest kernel, the base image, and the definition of the machine they make. |
+| **machine** (spin-machine) | The virtual machine: QEMU, the guest kernel, the base image, and the definition of the machine they make. |
 | **ami** (Spin OS) | The operating system every EC2 machine of an installation boots, with a release of spin already inside. |
 | **spin-terraform-aws** | The OpenTofu module that creates an installation in an AWS account. |
 

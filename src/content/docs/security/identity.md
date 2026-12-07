@@ -3,9 +3,9 @@ title: Identity and access
 metaTitle: "Identity and access: how every request is authorized"
 description: How users, API keys, runners and machines prove who they are, how every request is authorized, and what limits each machine's cloud role.
 reads:
-  - "spin:docs/security/README.md@v20261121.03"
-  - "spin:internal/controlplane/server/middleware/scopes.go@v20261121.03"
-  - "spin:docs/security/traffic.md@v20261121.03"
+  - "spin:docs/security/README.md@v20261206.02"
+  - "spin:internal/controlplane/server/middleware/scopes.go@v20261206.02"
+  - "spin:docs/security/traffic.md@v20261206.02"
   - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261123.01"
 ---
 
@@ -33,8 +33,8 @@ new endpoint forgets it:
 4. **Membership is checked at the time of the action**, not when the resource was made. A
    member removed from a team loses its workspaces at once, including streams already open.
 
-A published port is decided the same way: the owner and the users granted it, each still a member
-of the workspace's team, unless the port is public.
+A published port is decided the same way: the owner, and the people it is shared with while its
+access is `shared`, each still a member of the workspace's team, unless the port is public.
 
 An administrator acts on a workspace that is not theirs only through the procedures that say so,
 each from a session and audited with whose workspace it was: holding it in quarantine, bounding its
@@ -52,8 +52,15 @@ installation. Administrators can list and revoke every user's keys.
 - **A key that runs commands** in its person's workspaces holds `workspace:exec`, and is made
   only with that person's passkey, in the dashboard. Every call it makes is in the audit log.
 - **A key that makes keys** holds `keys:delegate`. Each key it makes holds no more than it does -
-  its scopes, team, projects, end, and how many workspaces and cores all of them hold - and goes
-  when it is revoked.
+  its scopes, team, projects, end, how many workspaces and cores all of them hold, and how long
+  each workspace it makes lasts - and goes when it is revoked.
+- **A login carries a key for spin into the workspace**, for its owner, in a workspace that is
+  theirs alone. Their own client holds it; the key never enters the guest. While they are
+  connected, root in the workspace can ask the control plane with it: make, run and trash their
+  workspaces and read the rest, but not change any workspace's environment, network, ports or guests, use
+  anything their passkey is asked for, or do what cannot be undone. It ends with the login. That
+  root acts as its owner while they are connected is in
+  [Known gaps](/reference/security/known-gaps/).
 
 ## Who logs in to a workspace
 

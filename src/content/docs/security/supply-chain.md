@@ -3,30 +3,41 @@ title: Supply chain
 metaTitle: "Supply chain: signed releases and Spin OS"
 description: How a release is built, signed and verified, how Spin OS makes every machine run exactly what the release signed, and what each image is made of.
 reads:
-  - "spin:docs/releases.md@v20261121.03"
-  - "spin:docs/machine.md@v20261121.03"
+  - "spin:docs/releases.md@v20261206.02"
+  - "spin:docs/machine.md@v20261206.02"
 ---
 
 ## Releases are signed
 
-A release of Spinbox is built from a tag, in one workflow, from a cold cache:
+A release of Spinbox is made by one workflow, run on `main`, from a cold cache:
 
 - **Every file is signed** with Sigstore, by a short-lived certificate that names the release
-  workflow at that tag. There is no signing key to hold or leak.
+  workflow on `main`. There is no signing key to hold or leak. Which release a file is, and the
+  commit it was built from, is what its signed provenance says.
 - **Every signature is verified** in the same run that made it.
-- **A release refuses a commit the tests on real KVM machines have not passed**: those run on
-  `main`'s head every hour, and a commit merged since is released once they pass on it.
+- **A release is made from `main`'s newest commit that the tests on real KVM machines have
+  passed**: those run on `main`'s head every hour, and the commit is tagged once its files are
+  signed.
 - **Tarballs are the same bytes for the same inputs**: names sorted, times and owners zeroed.
 - Every third-party GitHub Action is pinned by commit, and a lint fails the build otherwise.
 
 You can check a file yourself, with cosign v3.1.5 or later: an older cosign can accept a bundle
-forged for the release workflow (GHSA-2j42-fv92-333f).
+forged for the release workflow (GHSA-2j42-fv92-333f). The first command checks the signature, the
+second the provenance, and the third prints the release the provenance names, which must be the
+one you asked for.
 
 ```bash
 cosign verify-blob spin-controlplane-linux-amd64.tar.gz \
   --bundle spin-controlplane-linux-amd64.tar.gz.sigstore.json \
-  --certificate-identity https://github.com/spin-stack/spin/.github/workflows/release.yml@refs/tags/<version> \
+  --certificate-identity https://github.com/spin-stack/spin/.github/workflows/release.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify-blob-attestation --type slsaprovenance1 \
+  --digest "$(sha256sum spin-controlplane-linux-amd64.tar.gz | cut -d' ' -f1)" --digestAlg sha256 \
+  --bundle spin-controlplane-linux-amd64.tar.gz.provenance.sigstore.json \
+  --certificate-identity https://github.com/spin-stack/spin/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+jq -r .dsseEnvelope.payload spin-controlplane-linux-amd64.tar.gz.provenance.sigstore.json |
+  base64 -d | jq -r .predicate.buildDefinition.externalParameters.version
 ```
 
 `spin-boot`, which lays a release into an image, makes the same check in Go before it unpacks

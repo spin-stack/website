@@ -45,7 +45,7 @@ What that boundary covers, and what it doesn't yet, is in the [security model](/
 - **Secrets the workspace never holds.** [A brokered rule](<feature:A brokered rule names whose it is, the agent's or the person's: one policy says what each may reach and with what>) adds the team's secret on the way out, one for the person and one for the agent.
 - **Moves while it runs.** [A running workspace goes to another host](<feature:Move a running workspace to another host, its processes as they are>) with its processes as they are.
 - **Asleep when idle, awake as it was.** [A workspace nobody uses is suspended](<feature:Suspend with the processes where they are; a start resumes them>), after asking first, and a start resumes it.
-- **Reset in one command.** [A disk goes back to what it was created from](<feature:Reset a disk to what it was created from>), its snapshots kept.
+- **Back to the start in one command.** [A disk goes back to what it was created from](<feature:Restore a disk to what it was created from>), its snapshots kept.
 - **In your AWS account.** [One OpenTofu module installs it](/aws/overview/). There is no hosted version, so your code and your data stay in your account.
 
 ## What's built, and what isn't
@@ -59,7 +59,7 @@ What that boundary covers, and what it doesn't yet, is in the [security model](/
 - **AWS only.** One OpenTofu module installs Spinbox in your account. There is no hosted version.
 - **x86-64 only.** Runners are x86-64 machines with nested virtualization.
 - **Linux guests only.** A workspace boots the kernel Spinbox provides.
-- **No GPUs.** A preset names the class of runner its workspaces run on, and no class hands a workspace a GPU.
+- **No GPUs.** A size names the class of runner its workspaces run on, and no class hands a workspace a GPU.
 - **One region, one control plane.** An installation lives in one AWS region.
 
 </Answers>
