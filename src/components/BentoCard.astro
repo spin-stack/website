@@ -31,7 +31,7 @@ const proof = kind === 'go' ? `e2e · ${what.split('.').pop()}` : kind === 'pw' 
 	{
 		art === 'isolation' && (
 			<svg class="art" viewBox="0 0 420 150" aria-hidden="true">
-				{['host', 'kvm', 'its own kernel', 'your workspace'].map((label, i) => (
+				{['runner', 'kvm', 'its own kernel', 'your workspace'].map((label, i) => (
 					<g>
 						<rect x={8 + i * 34} y={8 + i * 18} width={404 - i * 68} height={134 - i * 36} rx={14 - i * 2} class={`ring r${i}`} />
 						{/* In the strip of each ring below the next one in: the bottom right corner. */}
@@ -93,7 +93,7 @@ const proof = kind === 'go' ? `e2e · ${what.split('.').pop()}` : kind === 'pw' 
 	.body :global(p) {
 		margin: 0;
 	}
-	/* What a workspace sits inside, drawn as rings: the host, KVM, its own kernel, then it. */
+	/* What a workspace sits inside, drawn as rings: the runner, KVM, its own kernel, then it. */
 	.art {
 		margin-top: auto;
 		width: 100%;
