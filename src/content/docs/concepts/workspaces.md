@@ -3,9 +3,9 @@ title: Workspaces
 metaTitle: "Workspaces: states, resources and lifecycle"
 description: What a workspace is, its states, its resources and disk, what runs inside it, and how it is started, stopped, suspended and recovered.
 reads:
-  - "spin:cmd/cli/cmd/workspace.go@v20261121.03"
-  - "spin:docs/reconciliation.md@v20261121.03"
-  - "spin:docs/workspace-filesystem.md@v20261121.03"
+  - "spin:cmd/cli/cmd/workspace.go@v20261206.02"
+  - "spin:docs/reconciliation.md@v20261206.02"
+  - "spin:docs/workspace-filesystem.md@v20261206.02"
 ---
 
 A workspace is a virtual machine that belongs to a person, or to a team. It has its own
@@ -18,12 +18,14 @@ A workspace starts from an **image** or from a **snapshot**. Both are the same t
 underneath: a published, read-only disk. Creating a workspace clones it, which copies nothing.
 
 ```bash
-spin workspace create --name api --preset large --wait
-spin workspace create --name retry --from-snapshot <snapshot-id> --wait
+spin workspace create api --size Large
+spin workspace create retry --from <snapshot-id>
 ```
 
-- **Size.** `--preset` names one of the installation's presets; without it, the default one.
-  See [Resources](#resources).
+Each returns once the workspace is running; `--no-wait` returns at once.
+
+- **Size.** `--size` names one of the installation's sizes, which `spin workspace sizes` lists;
+  without it, the default one. See [Resources](#resources).
 - **Name.** Lower-case letters, digits and hyphens, starting with a letter, at most 55
   characters. Names are unique in the installation, because a workspace's name is its host
   name. Every command takes the name or the id.
@@ -33,26 +35,24 @@ spin workspace create --name retry --from-snapshot <snapshot-id> --wait
 - **Team.** With `--team`, the workspace is in that team: it may be given the team's secrets and
   run under its policies, for as long as you are a member. Without it, it is in your personal
   team. Either way only you log in to it, and the guests you let in with
-  `spin workspace guests add`.
-- **Network.** `--network-tag` names the policies it runs under. See
+  `spin workspace share`.
+- **Network.** `--policy` names the policies it runs under. See
   [Network and egress](/concepts/network/).
 
 ## Resources
 
-A workspace is [sized by a **preset**](<feature:Resource presets>): its cores, its memory and its free disk. An administrator
-defines the presets (for example `small` and `large`) and marks one as the default. See
-[Installation settings](/admin/configuration/). An installation whose configuration names no
-presets is given one, `default`: 1 core and 2 GB, which grow to what its runner has, on 10 GB
-of free disk. A preset that starts its workspaces below 2 GB is refused: with less, the guest's own
-out-of-memory killer could take the supervisor with it, and an editor's server needs room beside
-what runs in the workspace.
+A workspace is made in [a **size**](<feature:Workspace sizes: a floor held, a ceiling grown to>): the cores and memory it holds, the
+ceiling it may grow to, and its free disk. An administrator defines the sizes and marks one as
+the default. See [Installation settings](/admin/configuration/). An installation whose
+configuration names none is given the release's three: Small, Standard (the default) and Large.
+A size that holds less than 2 GB is refused: with less, the guest's own out-of-memory killer could
+take the supervisor with it, and an editor's server needs room beside what runs in the workspace.
 
-A preset is fixed, starting at its size and staying there, or it bursts: it starts at a floor
-and may grow up to its size, or up to whatever its runner has room for. A running workspace
-can **grow**: [the runner lends it more CPU and memory, up to that ceiling, and takes them back](<feature:Cores and memory lent while the host has them, and taken back>).
-[`spin workspace grant` gives it cores and memory of its own](<feature:A grant of cores and memory of its own, for a while>), kept until
-`spin workspace release` gives them back. The disk is the image's size plus the preset's free
-space.
+A size whose ceiling is its floor never grows. Otherwise a running workspace can **grow**:
+[the runner lends it more CPU and memory, up to that ceiling, and takes them back](<feature:Cores and memory lent while the host has them, and taken back>).
+[`spin workspace resize` gives it cores and memory of its own](<feature:A grant of cores and memory of its own, for a while>), between what
+its size holds and its ceiling, kept until the next resize; `--to-size` gives them back. The disk
+is the image's size plus the size's free space.
 
 ## States
 
@@ -86,8 +86,9 @@ the API.
   and is also what ends a stop that did not finish.
 - **Suspend** [keeps the running processes](<feature:Suspend with the processes where they are; a start resumes them>): the workspace's memory and disk are saved, and the
   next start resumes from that instant, on any runner that carries the same machine.
-- **Delete** puts the workspace in [the trash](<feature:A trash: a deleted workspace stays whole, for its owner to undelete, until its days are up>), with its disk. `spin workspace deleted` lists the
-  trash, and `spin workspace undelete` takes one out, stopped. Its snapshots stay with it while it is
+- **Delete** puts the workspace in [the trash](<feature:A trash: a deleted workspace stays whole, for its owner to undelete, until its days are up>), with its disk. `spin workspace trash` lists the
+  trash, and `spin workspace undelete` takes one out, stopped, by the name it was deleted under, or
+  by its id where the trash holds that name twice. Its snapshots stay with it while it is
   there, and go with it when its days are up; `spin workspace delete --permanently` erases it,
   and them, at once.
 

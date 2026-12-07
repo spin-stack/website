@@ -3,10 +3,10 @@ title: Quickstart
 metaTitle: "Spinbox quickstart: workspace, snapshot, diff, rollback"
 description: Sign in to an installation, create a workspace, take a snapshot, change something, see the diff, and go back.
 reads:
-  - "spin:cmd/cli/cmd/auth.go@v20261121.03"
-  - "spin:cmd/cli/cmd/sshkey.go@v20261121.03"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261121.03"
-  - "spin:cmd/cli/cmd/port.go@v20261121.03"
+  - "spin:cmd/cli/cmd/auth.go@v20261206.02"
+  - "spin:cmd/cli/cmd/sshkey.go@v20261206.02"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261206.02"
+  - "spin:cmd/cli/cmd/port.go@v20261206.02"
 ---
 
 This page uses an installation that already exists. To make one, see
@@ -44,12 +44,13 @@ what this page expects, with a workspace of its own that it erases.
 ## 3. Create a workspace
 
 ```bash
-spin workspace create --name demo --wait
+spin workspace create demo
 ```
 
 The workspace starts from the installation's default image, with its default CPU, memory and
-disk. If no runner is up, it is `WAITING` (*Waiting for a host* in the dashboard) for the
-few minutes one takes to start; `--wait` waits for it.
+disk, and the command returns once it is running. If no runner is up, it is `WAITING`
+(*Waiting for a runner* in the dashboard) for the few minutes one takes to start, and the command
+waits that out too; `--no-wait` returns at once.
 
 A workspace lets you in with an SSH key you added with your passkey: the one this machine offered
 as you signed in. A key it connects with that you have not added is added the first time it
@@ -69,7 +70,7 @@ reach what one of them allows:
 
 ```bash
 spin workspace policies
-spin workspace create --name online --network-tag <policy> --wait
+spin workspace create online --policy <policy>
 ```
 
 See [Network and egress](/concepts/network/).
@@ -79,17 +80,18 @@ See [Network and egress](/concepts/network/).
 Back on your machine:
 
 ```bash
-spin snapshot create demo --description "clean" --wait
+spin snapshot create demo --note "clean"
 spin snapshot list demo
 ```
 
-A snapshot is a point to come back to. Add `--with-memory` to keep the running processes too.
+A snapshot is a point to come back to, and the command returns once it is published. Add
+`--with-memory` to keep the running processes too.
 
 ## 5. Change something, and see what changed
 
 ```bash
 spin exec demo -- sh -c 'echo hello > /etc/greeting; rm /etc/issue; echo "# edited" >> /etc/hosts'
-spin snapshot create demo --description "after" --wait
+spin snapshot create demo --note "after"
 spin snapshot diff demo <after-id> --from <clean-id> --under /etc
 ```
 
@@ -103,12 +105,12 @@ modified. It runs in a separate machine, so the workspace does not need to be ru
 A disk restore needs the workspace stopped:
 
 ```bash
-spin workspace stop demo --wait
-spin workspace restore demo <clean-id>
-spin workspace start demo --wait
+spin workspace stop demo
+spin workspace restore demo <clean-id> --start
 ```
 
-The disk is back to the snapshot. Anything written after the snapshot is given up, unless a
+The restore asks first, and says since when what the workspace wrote is lost. `--start` starts it
+on the restored disk. The disk is back to the snapshot. Anything written after the snapshot is given up, unless a
 snapshot was taken after it: the `after` snapshot is still there, so
 `spin workspace restore demo <after-id>` undoes this restore. What the disk wrote after its last
 snapshot is lost.
@@ -121,11 +123,11 @@ spin workspace restore demo <snapshot-id> --with-memory
 
 ## 7. Open a port
 
-Start a web server in the workspace and expose its port:
+Start a web server in the workspace and publish its port:
 
 ```bash
 spin exec demo -- sh -c 'nohup sh -c "while true; do printf \"HTTP/1.0 200 OK\r\n\r\nhello\n\" | nc -l 8000; done" >/dev/null 2>&1 &'
-spin port expose demo 8000
+spin port publish demo 8000
 ```
 
 It is at `https://8000-demo.ws.<domain>`, and only you can open it. See
@@ -136,7 +138,7 @@ It is at `https://8000-demo.ws.<domain>`, and only you can open it. See
 A workspace is stopped before it is deleted:
 
 ```bash
-spin workspace stop demo --wait
+spin workspace stop demo
 spin workspace delete demo
 ```
 

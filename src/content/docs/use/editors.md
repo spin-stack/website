@@ -3,11 +3,12 @@ title: Editors and SSH
 metaTitle: "Editors and SSH: VS Code, ssh, scp and rsync"
 description: Connect to a workspace with spin ssh, plain ssh, scp and rsync, VS Code Remote-SSH, or the terminal in the dashboard.
 reads:
-  - "spin:cmd/cli/cmd/ssh.go@v20261121.03"
-  - "spin:cmd/cli/cmd/sshconfig.go@v20261121.03"
-  - "spin:cmd/cli/cmd/code.go@v20261121.03"
-  - "spin:cmd/cli/cmd/exec.go@v20261121.03"
-  - "spin:cmd/cli/remote/openssh.go@v20261121.03"
+  - "spin:cmd/cli/cmd/ssh.go@v20261206.02"
+  - "spin:cmd/cli/cmd/sshconfig.go@v20261206.02"
+  - "spin:cmd/cli/cmd/code.go@v20261206.02"
+  - "spin:cmd/cli/cmd/exec.go@v20261206.02"
+  - "spin:cmd/cli/remote/openssh.go@v20261206.02"
+  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20261206.02"
 ---
 
 Every way into a workspace goes through the installation's relay. You never need network access
@@ -76,20 +77,22 @@ spin code api /srv/app --start
 
 [This opens VS Code with Remote-SSH](<feature:VS Code over SSH, with the server the installation publishes and nothing downloaded>) at the path you name: by default the project's checkout,
 `/workspace/<repository>`, or `/workspace` in a workspace with no project. It needs the `code`
-command and the Remote-SSH extension; `--editor` names another editor's command.
+command and one of two extensions: Microsoft's Remote-SSH, or the MIT-licensed Open Remote - SSH.
+`--editor` names another editor's command. `spin code` installs and configures neither.
 
 VS Code runs a server in the workspace, built for its own commit. An installation's servers
-reach a workspace on a read-only disk its host attaches, and `~/.vscode-server` on the
+reach a workspace on a read-only disk its runner attaches, and `~/.vscode-server` on the
 workspace's disk holds only links into it, so nothing is downloaded when you connect. No image
-carries a server: an administrator publishes them from **Admin → Storage**.
+carries a server: an administrator publishes them from **Admin → Extensions**.
 
-Before VS Code connects, `spin code` asks the workspace whether it has the server for your
+With Remote-SSH, before VS Code connects, `spin code` asks the workspace whether it has the server for your
 VS Code. If it has not, and the installation has published that version, the running workspace
 is given it. If the installation has not, it prepares that version first, once for the whole
 installation, where an administrator has accepted the server's terms (**Admin → Extensions**).
 Otherwise VS Code downloads its own server into the workspace, about 220 MB, and `spin code`
 says so before connecting; where the workspace has no room for that download, it refuses and
-says what would free it.
+says what would free it. With Open Remote - SSH, the editor downloads and runs its own server, as
+that extension does, and `spin code` writes the SSH config and opens the folder.
 
 The server is Microsoft's, and its [licence](https://code.visualstudio.com/license/server)
 allows it for an organization's own internal use only. An installation that offers workspaces
@@ -112,10 +115,11 @@ spin exec api -- cat build.log > local.log
 ```
 
 [`spin exec` runs a command in the workspace](<feature:Run a command in a workspace, copy files to and from it>), connects its standard input, output and error to
-yours, and exits with its exit status. It allocates a terminal only when both ends are one, so
+yours, and exits with its exit status; a failure of spin's own, before or around the command, exits
+255, as `ssh` does. It allocates a terminal only when both ends are one, so
 its output is safe to pipe.
 
 ## Letting someone else in
 
-`spin workspace guests add` [lets a person into a workspace of yours, with a key of their own](<feature:Guests of a workspace, let in by its owner with a passkey>):
+`spin workspace share` [lets a person into a workspace of yours, with a key of their own](<feature:Guests of a workspace, let in by its owner with a passkey>):
 see [Sharing a workspace](/use/access/#sharing-a-workspace).

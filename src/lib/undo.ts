@@ -12,7 +12,7 @@ export type Line = { cmd: string } | { out: string; tone?: 'ok' | 'bad' | 'dim' 
 const snap = '01a1fb7c-970e-72d0-a333-635af5a6b0a2';
 
 export const session: Line[] = [
-	{ cmd: 'spin snapshot create api --with-memory --wait' },
+	{ cmd: 'spin snapshot create api --with-memory' },
 	{ out: `Snapshot ${snap} published`, tone: 'ok' },
 	{ cmd: 'spin exec api -- rm -rf --no-preserve-root /' },
 	{ out: "rm: cannot remove '/sys/module/sctp/parameters/no_checksums': Operation not permitted", tone: 'dim' },
