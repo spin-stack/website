@@ -3,10 +3,11 @@ title: The CLI
 metaTitle: "Install and use the spin CLI"
 description: Install the spin CLI, sign in, use profiles for several installations, and get JSON output for scripts.
 reads:
-  - "spin:cmd/cli/cmd/root.go@v20261121.03"
-  - "spin:cmd/cli/cmd/auth.go@v20261121.03"
-  - "spin:cmd/cli/cmd/errcode.go@v20261121.03"
-  - "spin:taskfiles/release.yml@v20261121.03"
+  - "spin:cmd/cli/cmd/root.go@v20261206.02"
+  - "spin:cmd/cli/cmd/auth.go@v20261206.02"
+  - "spin:cmd/cli/cmd/errcode.go@v20261206.02"
+  - "spin:cmd/cli/cmd/exitcodes.go@v20261206.02"
+  - "spin:taskfiles/release.yml@v20261206.02"
 ---
 
 `spin` is one binary. It does everything the dashboard does for a user, and the
@@ -54,7 +55,7 @@ A **profile** is a named sign-in. Every command takes `--profile`, and `SPIN_PRO
 a shell:
 
 ```bash
-spin login --profile work --endpoint https://app.work.example.com
+spin --profile work login --endpoint https://app.work.example.com
 spin --profile work workspace list
 ```
 
@@ -65,14 +66,17 @@ spin --profile work workspace list
 | `SPIN_ENDPOINT` | The installation to talk to, instead of the profile's |
 | `SPIN_TOKEN` | An API key to use instead of a login. No config file is needed. |
 | `SPIN_PROFILE` | The profile to use when `--profile` is not given |
+| `SPIN_TIMEOUT` | The longest any wait of a command lasts, when `--timeout` is not given |
 | `SPIN_CA_CERT` | A CA certificate to trust for the endpoint, for an installation behind a private CA |
 
 ## Output for scripts
 
 `-o json` prints one JSON document of what the API answered, and no prose. A command that fails
-prints one too, in the answer's place: `{"error": {"code", "message", "action"}}`, where `code`
-is what a script decides on and `action` what a person would do next. The exit status says
-whether the command succeeded.
+prints one too, in the answer's place: `{"error": {"code", "message", "action", ...}}`, where
+`code` is what a script decides on, `action` what a program does next, and `next` the steps that
+would resolve it, each with the command that does it. The exit status says what kind of failure it
+was: `spin help exit-codes` lists each, with the codes under it, and `spin help output` says what
+every command writes.
 
 ```bash
 spin -o json workspace get api | jq .
@@ -84,6 +88,8 @@ Every command that takes a workspace takes its name or its id.
 
 ## Waiting
 
-`create`, `start` and `stop` take `--wait`, which returns once the workspace is where you asked
-it to be, and `--timeout` for how long to wait. `spin ssh`, `spin exec` and `spin code` take
-`--start` to start a stopped workspace first.
+`spin workspace create`, `start` and `stop`, and `spin snapshot create`, wait until what you
+asked for is done: the workspace running or stopped, the snapshot published. `--no-wait` returns
+at once instead. `--timeout`, which every command takes, or `SPIN_TIMEOUT`, is the longest any
+wait lasts. `spin ssh`, `spin exec` and `spin code` take `--start` to start a stopped workspace
+first.
