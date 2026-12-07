@@ -3,10 +3,10 @@ title: Jobs, workspaces, the bill and the store
 metaTitle: "Spinbox administration: jobs, billing and the store"
 description: What an administrator runs and reads beyond runners, from the control plane's jobs and the month's bill to the store, disk keys and a root shell.
 reads:
-  - "spin:cmd/cli/cmd/admin_jobs.go@v20261114.01"
-  - "spin:cmd/cli/cmd/admin_costs.go@v20261114.01"
-  - "spin:cmd/cli/cmd/admin_storage.go@v20261114.01"
-  - "spin:cmd/cli/cmd/admin_volume.go@v20261114.01"
+  - "spin:cmd/cli/cmd/admin_jobs.go@v20261206.02"
+  - "spin:cmd/cli/cmd/admin_costs.go@v20261206.02"
+  - "spin:cmd/cli/cmd/admin_storage.go@v20261206.02"
+  - "spin:cmd/cli/cmd/admin_volume.go@v20261206.02"
 ---
 
 These are the `spin admin` commands that are not about a runner's state. For drain, activate and

@@ -3,9 +3,10 @@ title: Users and teams
 metaTitle: "Users and teams: sign-in, roles, API keys and audit"
 description: How people sign in, who may register, administrators, teams and their roles, API keys, and the audit log.
 reads:
-  - "spin:internal/controlplane/settings/registry.go@v20261121.03"
-  - "spin:cmd/cli/cmd/team.go@v20261121.03"
-  - "spin:cmd/cli/cmd/apikey.go@v20261121.03"
+  - "spin:internal/controlplane/settings/registry.go@v20261206.02"
+  - "spin:cmd/cli/cmd/team.go@v20261206.02"
+  - "spin:cmd/cli/cmd/apikey.go@v20261206.02"
+  - "spin:internal/controlplane/server/teamserver/invitations.go@v20261206.02"
 ---
 
 ## Signing in
@@ -30,7 +31,7 @@ Sessions last seven days by default.
 | Mode | Who can create an account |
 |---|---|
 | `closed` | Nobody |
-| `whitelist` | The addresses and domains listed. The default, with nobody on the list. |
+| `whitelist` | The addresses and domains listed, and an address a team invites. The default, with nobody on the list. |
 | `open` | Anyone who can sign in with a provider |
 
 ## Administrators
@@ -53,14 +54,18 @@ adds.
 
 ```bash
 spin team create platform --description "Platform team"
-spin team create api --parent platform
-spin team member add <team-id> ana@example.com --role member
-spin team member list <team-id>
-spin team member transfer <team-id> <user-id>   # the new owner; you stay as an admin
+spin team create api --parent /platform
+spin team member add /platform ana@example.com --role member
+spin team member list /platform
+spin team member transfer /platform <user-id>   # the new owner; you stay as an admin
 ```
 
-Teams can be nested under a parent team. A person must have signed in once before they can be
-added: there are no invitations.
+Teams can be nested under a parent team, and a team is named by its path, as
+`/platform/api`. A person is added by the address they sign in with, or by their user id.
+[An address with no account yet is invited](<feature:A team invites an address with no account: it is a member at its first login within 7 days, admitted past the allowlist>):
+the invitation is mailed where the installation can send mail, and otherwise the command prints a
+link to send them. Signing in with that address within 7 days makes them a member, even where the
+whitelist does not list it.
 
 A member removed from a team loses its workspaces at once, terminals and port connections
 included: [membership is checked at the time of every action](/security/identity/).
