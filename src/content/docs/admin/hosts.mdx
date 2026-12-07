@@ -1,11 +1,11 @@
 ---
 title: Operating runners
-metaTitle: "Operating runners: drain, activate, revoke, replace"
-description: Drain, activate and revoke runners, see what runs where, replace a runner's machine, and add a runner outside the autoscaling group.
+metaTitle: "Operating runners: drain, remove, revoke, replace"
+description: Drain, activate, remove and revoke runners, see what runs where, replace a runner's machine, and add a runner outside the autoscaling group.
 reads:
-  - "spin:docs/runners.md@v20261121.03"
-  - "spin:cmd/cli/cmd/admin.go@v20261121.03"
-  - "spin:cmd/cli/cmd/admin_shell.go@v20261121.03"
+  - "spin:docs/runners.md@v20261206.02"
+  - "spin:cmd/cli/cmd/admin.go@v20261206.02"
+  - "spin:cmd/cli/cmd/admin_shell.go@v20261206.02"
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
 ---
 
@@ -28,13 +28,15 @@ state, its capacity and its workspaces.
 ## Drain and activate
 
 ```bash
-spin admin runner drain <runner-id>             # takes no new workspace; the running ones stay
-spin admin runner drain <runner-id> --suspend   # and moves the running ones off, with memory
+spin admin runner drain <runner-id>                            # takes no new workspace; the running ones stay
+spin admin runner drain <runner-id> --suspend                  # and moves the running ones off, with memory
+spin admin runner drain <runner-id> --suspend --leave-stopped  # suspends them, and they stay stopped
 spin admin runner activate <runner-id>
 ```
 
 Drain a runner that should stop taking work for a while. It stays drained until someone activates
-it. If workspaces wait for a host while a runner is up, check that the runner is not drained: the
+it. With `--leave-stopped`, a drain that shrinks the fleet, each workspace stays stopped until its
+owner starts it, and then resumes on another runner. If workspaces wait for a host while a runner is up, check that the runner is not drained: the
 waiting workspace says *the connected runners take no new workspace*.
 
 A runner whose disk fills is also cordoned on its own, and uncordoned when it has room again
@@ -46,9 +48,11 @@ A runner whose disk fills is also cordoned on its own, and uncordoned when it ha
 spin admin runner revoke <runner-id>
 ```
 
-Revoke is for a machine that should never connect again, and **cannot be undone**.
-[Taking a runner out, and bringing it back](/admin/runners/) says what each action leaves
-behind, what a revoke refuses, and how the capacity comes back.
+Revoke is for a machine registered with a token that should never connect again, and **cannot be
+undone**. A machine of an autoscaling group is removed instead (below): where the control plane
+sizes the runners' groups, a revoke of one is refused, since the machine would run on, paid for and
+counted by its group. [Taking a runner out](/admin/runners/) says what each action leaves behind,
+what a revoke refuses, and how the capacity comes back.
 
 ## Replacing a runner's machine on AWS
 
@@ -66,7 +70,7 @@ before its group is asked anything, and every disk whose key it was given is mar
 as a revoke does. With `--leave-workspaces` as well, it goes even where workspaces' disks are only
 there; each of those runs again only once it is recovered onto another runner.
 
-After a revoke, or when a runner is wedged, terminate its instance without lowering its group's
+When a runner is wedged, terminate its instance without lowering its group's
 size. The group starts another, which joins by its role. The control plane makes one group per
 [host class](/concepts/runners/#placement), each named `<name>-runners-<class>`:
 
@@ -132,12 +136,12 @@ A runner's policy can carry
 [a writeback bound of its own, measured on that host first](<feature:A writeback bound per host, measured on that host before it is taken>).
 
 ```bash
-spin admin runner policy <runner-id>
-spin admin runner policy <runner-id> --writeback-limit-bytes <bytes> --writeback-background-bytes <bytes>
+spin admin runner limits <runner-id>
+spin admin runner limits <runner-id> --writeback-limit 1GB --writeback-background 256MB
 ```
 
-With no flags the command shows the policy. Any flag writes the whole policy: a setting you do not
-pass goes back to the runner's own default. Thresholds that no preset names are refused until
+With no flags the command shows the runner's limits. Any flag writes the whole set: a setting you
+do not pass goes back to the runner's own default. An amount is written with its unit. Thresholds that no preset names are refused until
 that host has been tested with them. The test is
 [TestHostWriteback](/reference/api/hostservice/#testhostwriteback), and it loads the host's disk
 while it runs.

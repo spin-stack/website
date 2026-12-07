@@ -5,8 +5,9 @@ description: Where to look when an installation does not come up, a workspace wa
 reads:
   - "spin-terraform-aws:outputs.tf@v20261123.01"
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
-  - "spin:cmd/cli/cmd/status.go@v20261121.03"
-  - "spin:docs/runbook.md@v20261121.03"
+  - "spin:cmd/cli/cmd/status.go@v20261206.02"
+  - "spin:docs/runbook.md@v20261206.02"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261206.02"
 ---
 
 ## A machine does not come up
@@ -78,12 +79,14 @@ spin admin runner list
 spin admin runner activate <runner-id>
 ```
 
+- **The runners asked for did not join.** A runner that has not joined within 15 minutes is given
+  up, and the control plane asks for another after a pause. Its boot log says why.
 - **`max_runners` is reached**, and the runners are full.
 
 ## A workspace does not start, or misbehaves
 
 ```bash
-spin workspace status <name>     # which party disagrees: control plane, supervisor, host, volume
+spin workspace status <name>     # whether it works, why not and what to do; then which party disagrees
 spin workspace console <name>    # what the machine printed while it booted
 spin workspace history <name>    # every change of state, with the reason
 ```
@@ -100,7 +103,7 @@ searching for `span_name:workspace.start`.
 spin workspace egress <name>
 ```
 
-It lists what the workspace reached, what was refused, and the lookups that failed, with why. A destination refused by policy is fixed with a policy (`spin workspace retag`), not with the
+It lists what the workspace reached, what was refused, and the lookups that failed, with why. A destination refused by policy is fixed with a policy (`spin workspace policies set`), not with the
 network. The record lives only while the workspace runs: start it and try again before reading
 it.
 
