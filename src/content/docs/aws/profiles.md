@@ -8,8 +8,8 @@ reads:
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/variables.tf@v20261123.01"
   - "spin-terraform-aws:examples/complete/main.tf@v20261123.01"
-  - "spin:internal/controlplane/settings/registry.go@v20261121.03"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261121.03"
+  - "spin:internal/controlplane/settings/registry.go@v20261206.02"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261206.02"
 ---
 
 The module's defaults are a small installation: at most two runners
@@ -95,8 +95,8 @@ cores of work, and the parts that run all the time. A runner of 8 vCPUs would cu
 ```
 
 The module accepts it, and the default class's group then asks for the 2xlarge sizes of the default families with
-local NVMe. In the model above, it takes one person from about $165 to about $100 a month. **No installation has run runners that small.** A preset as large as the runner leaves
-nothing for the host itself, so keep presets well under it
+local NVMe. In the model above, it takes one person from about $165 to about $100 a month. **No installation has run runners that small.** A size that grows as large as the runner leaves
+nothing for the host itself, so keep sizes well under it
 ([Installation settings](/admin/configuration/)); with `max_runners` at its default, a workspace
 that does not fit on the first runner starts another, and once both are full it waits for room.
 

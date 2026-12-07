@@ -9,9 +9,10 @@ reads:
   - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/budget.tf@v20261123.01"
   - "spin-terraform-aws:bootstrap/cost.tf@v20261123.01"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261121.03"
-  - "spin:internal/controlplane/domain/finops/rate.go@v20261121.03"
-  - "spin:internal/controlplane/domain/bill/job.go@v20261121.03"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261206.02"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261206.02"
+  - "spin:internal/controlplane/domain/finops/rate.go@v20261206.02"
+  - "spin:internal/controlplane/domain/bill/job.go@v20261206.02"
 ---
 
 import Scenarios from '../../../components/Scenarios.astro';
@@ -68,7 +69,7 @@ spot machine with local NVMe, of 32 to 48 vCPUs: a c8id, m8id or r8id 8xlarge or
 [`runner_vcpus`](/reference/terraform/root/#runner_vcpus)). Each also has a public IPv4 address
 and a gp3 root disk.
 
-[The control plane sizes the runners' group](<feature:Runners start when a workspace waits for one and stop when nothing runs>):
+[The control plane sizes the runners' group](<feature:Runners start when a workspace waits for one, keep the room each kind is told to keep free for the next, and stop when nothing runs>):
 
 - When workspaces wait, it works out where they would go on the runners there are and asks at
   once for every new runner they need, up to `max_runners`.
@@ -119,8 +120,9 @@ aws ec2 get-spot-placement-scores --region us-east-1 --region-names us-east-1 --
 ```
 
 When AWS has no spot capacity, the group keeps asking for it. A host class can be set to fall
-back instead: the control plane starts the group's new runners on demand for 30 minutes, then asks for spot again;
-runners already started on demand stay until they are given back. It is off for the default
+back instead: the control plane starts the group's new runners on demand for five minutes, then
+asks for spot again, and each time AWS refuses again the wait doubles, up to 30 minutes. Runners
+already started on demand stay until they are given back. It is off for the default
 class and on only where a class turns it on (Admin → Runners), and each switch is in the audit
 log.
 

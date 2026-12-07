@@ -3,9 +3,10 @@ title: Runners and hosts
 metaTitle: "Runners and hosts: placement, scaling and loss"
 description: What a runner is, how it joins, how workspaces are placed on it, how runners scale from zero, and what happens when one is lost.
 reads:
-  - "spin:docs/runners.md@v20261121.03"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261121.03"
-  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261121.03"
+  - "spin:docs/runners.md@v20261206.02"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261206.02"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261206.02"
+  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261206.02"
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
 ---
 
@@ -39,7 +40,8 @@ is the whole of it.
 A machine outside the groups can join with a one-time registration token from Admin → Runners.
 
 A runner must run the control plane's release. One of any other, older or newer, is refused when it
-registers, and the refusal says which release to run.
+registers, and the refusal says which release to run. On AWS the control plane replaces the machine
+of a refused runner in its group, unless a workspace's disk is only there.
 
 ## Placement
 
@@ -48,16 +50,16 @@ memory. It prefers the runner holding fewer of the same team's workspaces, so on
 pile onto one machine. A runner whose local disk is more than 70% full stops taking new
 workspaces until it is back under 65%.
 
-A preset may name a **host class**, a kind of runner, and its workspaces are placed only on
+A workspace size may name a **host class**, a kind of runner, and its workspaces are placed only on
 runners of that class. The module seeds one class,
 `default`, from its `runner_*` variables, beside any the installation file declares; the dashboard
 changes them after that. A spot class can be set to fall back: when AWS refuses spot
-capacity for its group, the control plane runs the group on demand for 30 minutes, then tries spot
-again.
+capacity for its group, the control plane starts the group's new runners on demand for
+five minutes, then tries spot again. Each time AWS refuses again, the wait doubles, up to 30 minutes.
 
 ## Scaling from zero
 
-On AWS [the control plane sizes the runners' groups itself](<feature:Runners start when a workspace waits for one and stop when nothing runs>). It knows what nothing else does: that
+On AWS [the control plane sizes the runners' groups itself](<feature:Runners start when a workspace waits for one, keep the room each kind is told to keep free for the next, and stop when nothing runs>). It knows what nothing else does: that
 a workspace is waiting, and when the last one stopped.
 
 - With no runner up, the first workspace to start waits in *Waiting for a host* while the control
@@ -68,6 +70,10 @@ a workspace is waiting, and when the last one stopped.
 - When nothing has run for [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), it scales the groups back to
   none, except a class that keeps room free.
 - It never asks for more than `max_runners`, nor for more than a class's own most.
+- A runner asked for that has not joined within 15 minutes is given up, and the class asks for
+  no more for a while: five minutes at first, twice as long after each failure that follows, up
+  to 30 minutes. A launch AWS refuses holds the class the same way, and a workspace waiting says
+  why no runner comes.
 
 A host class can keep room free, its **buffer**, so that the next workspace does not wait for a
 runner to start: a number of workspaces of a size, or a share of the class's workspaces where that
@@ -96,8 +102,9 @@ new process adopts them.
 
 ## Operating runners
 
-An administrator can **drain** a runner, so it takes no new workspace, **activate** it again, or
-**revoke** it for good. [Taking a runner out](/admin/runners/) is what each does and how.
+An administrator can **drain** a runner, so it takes no new workspace, and suspend its workspaces
+so they resume on another runner; **activate** it again; **remove** a machine of an autoscaling
+group, which gives it back to its group; or **revoke** a runner registered with a token, for good. [Taking a runner out](/admin/runners/) is what each does and how.
 
 ## When a runner is lost
 

@@ -3,7 +3,8 @@ title: Observability
 metaTitle: "Observability: logs, traces and metrics"
 description: The logs, traces and metrics an installation keeps about itself and its workspaces, where they are kept, how long, and how administrators read them.
 reads:
-  - "spin:internal/metricstore/metricstore.go@v20261121.03"
+  - "spin:internal/metricstore/metricstore.go@v20261206.02"
+  - "spin:internal/controlplane/app/stores.go@v20261206.02"
   - "spin-terraform-aws:modules/controlplane/telemetry.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/logging.tf@v20261123.01"
 ---
