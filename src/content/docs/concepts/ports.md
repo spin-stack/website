@@ -1,15 +1,14 @@
 ---
 title: Ports and sharing
 metaTitle: "Ports and sharing: reach a workspace's services"
-description: How to reach a service running in a workspace over HTTPS, who can reach it, and how to share it with other users or make it public.
+description: How to reach a service running in a workspace over HTTPS, who can reach it, and how to share it with other people or make it public.
 reads:
-  - "spin:cmd/cli/cmd/port.go@v20261114.01"
-  - "spin:cmd/cli/cmd/portaccess.go@v20261114.01"
-  - "spin:cmd/cli/cmd/share.go@v20261114.01"
+  - "spin:cmd/cli/cmd/port.go@v20261206.02"
+  - "spin:cmd/cli/cmd/portaccess.go@v20261206.02"
 ---
 
 A service listening on a TCP port in a workspace [can be reached through the installation's
-proxy, at its own HTTPS address](<feature:Published ports at https://{port}-{workspace}.{domain}: private, whitelisted or public>):
+proxy, at its own HTTPS address](<feature:Published ports at https://{port}-{workspace}.{domain}: private, shared or public>):
 
 ```
 https://<port>-<workspace>.ws.<domain>
@@ -18,41 +17,44 @@ https://<port>-<workspace>.ws.<domain>
 The proxy holds the certificate. Nothing on the network connects to the workspace directly:
 the runner carries each connection over the machine's vsock to the relay.
 
-## Exposing a port
+## Publishing a port
 
 ```bash
-spin port expose api 3000
-spin port expose api 3000 --description "dev server"
+spin port publish api 3000
+spin port publish api 3000 --description "dev server"
 spin port list api
-spin port unexpose api 3000
+spin port unpublish api 3000
 ```
 
-Exposing a port is not publishing it. An exposed port is **private**: only you can reach it,
+A published port is **private** unless `--access` says otherwise: only you can reach it,
 after signing in to the dashboard in the same browser.
 
-If the service itself speaks TLS, expose it with `--https`. The proxy then speaks TLS to it,
+If the service itself speaks TLS, publish it with `--https`. The proxy then speaks TLS to it,
 without checking its certificate, and the port is reached as `<port>s-<workspace>` instead.
 
-Port 22 is always reachable by the workspace's owner, for SSH. It is not listed and cannot be
-unexposed.
+Port 22 is always reachable by the workspace's owner, for SSH. It needs no publishing, and is not
+listed.
 
 ## Who can reach it
 
 | Access | Who |
 |---|---|
 | `private` | You. The default. |
-| `whitelist` | You, and the users you grant it to. |
+| `shared` | You, and the people you share it with. |
 | `public` | Anyone, with no sign-in. |
 
 ```bash
-spin port grant api 3000 <user-id>
-spin port access api 3000 whitelist
+spin port share api 3000 ana@example.com
+spin port access api 3000 shared
 spin port access api 3000 public
 spin port access api 3000 private
+spin port unshare api 3000 ana@example.com
 ```
 
-A grant does nothing until the port's access is `whitelist`, so sharing a port with someone
-never quietly publishes it. Going back to `private` keeps the grants for next time.
+A person is named by the email they log in with or by their user id. Sharing a port with
+someone does nothing until its access is `shared`, so it never quietly opens a port that was
+private. Going back to `private` keeps whom it is shared with for next time. Unsharing takes
+effect on the person's next request.
 
 A `public` port goes back to `private` when the workspace stops, fails or is quarantined. Whether ports may be
 made public at all is the administrator's decision; it is off by default.
