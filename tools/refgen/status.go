@@ -346,6 +346,8 @@ func section(raw []byte, heading string) []byte {
 // here is one testCaption cannot split: "AURL" is an article and a word only when URL is a word.
 var acronyms = []struct{ name, words string }{
 	{"VSCode", "VS Code"},
+	{"ChatGPT", "ChatGPT"},
+	{"OpenAI", "OpenAI"},
 	{"HTTP2", "HTTP/2"},
 	{"CLIs", "CLIs"},
 	{"CRUD", "CRUD"},
