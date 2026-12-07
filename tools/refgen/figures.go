@@ -140,6 +140,18 @@ type proseFigure struct {
 // spans: a command's own flag is the CLI's to hold.
 func proseFigures(raw []byte) []proseFigure {
 	var out []proseFigure
+	proseLines(raw, func(n int, line []byte) {
+		for _, m := range saidFigure.FindAll(line, -1) {
+			out = append(out, proseFigure{n, string(m)})
+		}
+	})
+	return out
+}
+
+// proseLines calls fn with each line of a page's body that a reader reads as words, numbered
+// from 1: not its frontmatter, its code blocks or its code spans, and with each link's target cut,
+// since a row's name or an address is not the page's words.
+func proseLines(raw []byte, fn func(n int, line []byte)) {
 	front, fence := 0, false
 	for i, line := range bytes.Split(raw, []byte("\n")) {
 		switch {
@@ -157,13 +169,8 @@ func proseFigures(raw []byte) []proseFigure {
 		case fence:
 			continue
 		}
-		// A link's target is a row's name or an address, which are not the page's words.
-		line = linkTarget.ReplaceAll(codeSpan.ReplaceAll(line, nil), []byte("]"))
-		for _, m := range saidFigure.FindAll(line, -1) {
-			out = append(out, proseFigure{i + 1, string(m)})
-		}
+		fn(i+1, linkTarget.ReplaceAll(codeSpan.ReplaceAll(line, nil), []byte("]")))
 	}
-	return out
 }
 
 var (
