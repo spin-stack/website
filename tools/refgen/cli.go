@@ -12,8 +12,20 @@ import (
 // Commands the CLI carries that are not the product's: cobra's own.
 var cliSkip = map[string]bool{"help": true, "completion": true}
 
-// buildCLI builds the CLI from the checkout into dir.
+// buildCLI builds the CLI from the checkout into dir. A release that keeps the protos' Go, the
+// OpenAPI document and sqlc's queries out of git has its own task make them first; an older one
+// carries them committed.
 func buildCLI(spin, dir string) (string, error) {
+	if tracked, err := git(spin, "ls-files", "gen/go"); err != nil {
+		return "", err
+	} else if tracked == "" {
+		gen := exec.Command("task", "generate:go")
+		gen.Dir = spin
+		gen.Stdout, gen.Stderr = os.Stderr, os.Stderr
+		if err := gen.Run(); err != nil {
+			return "", fmt.Errorf("generating what spin's build needs in %s: %w", spin, err)
+		}
+	}
 	bin := filepath.Join(dir, "spin")
 	build := exec.Command("go", "build", "-o", bin, "./cmd/cli")
 	build.Dir = spin
