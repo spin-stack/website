@@ -3,12 +3,12 @@ title: Your settings
 metaTitle: "Your settings: what every workspace of yours applies"
 description: What you set once with spin settings and every workspace of yours applies, and when a workspace is given none of it.
 reads:
-  - "spin:cmd/cli/cmd/settings.go@v20261121.03"
-  - "spin:docs/access.md@v20261121.03"
+  - "spin:cmd/cli/cmd/settings.go@v20261206.02"
+  - "spin:docs/access.md@v20261206.02"
 ---
 
 Your settings are yours, not a workspace's. You save them once, and
-[every workspace you own applies them as you saved them](<feature:The owner's shell, environment, editor settings, Taskfile and dotfiles reach the guest as they save them>).
+[every workspace you own applies them as you saved them](<feature:The owner's shell, environment, VS Code settings, Taskfile and dotfiles reach the guest as they save them>).
 A workspace's own `.spin.yaml` goes over them.
 
 ## Seeing them
@@ -17,16 +17,28 @@ A workspace's own `.spin.yaml` goes over them.
 spin settings get
 ```
 
-## Shell, editor and environment
+## Shell and environment
 
 ```bash
 spin settings set shell /bin/zsh
-spin settings set editor vim
+spin settings set env.EDITOR vim
 spin settings set env.GOPROXY direct
 ```
 
-`shell` is your login shell. `editor` is your default editor. `env.KEY` sets the environment
-variable `KEY`.
+`shell` is the shell a terminal starts. `env.KEY` sets the environment variable `KEY`, so your
+editor is `env.EDITOR`.
+
+## VS Code
+
+```bash
+spin settings vscode set editor.fontSize 14
+spin settings vscode list
+spin settings vscode delete editor.fontSize
+```
+
+These are set on the VS Code server of every workspace you start, and they are the dashboard's VS
+Code settings: a change in either is the same change. A value is read as JSON where it reads as
+JSON, and as a string otherwise.
 
 ## Dotfiles
 
@@ -57,7 +69,7 @@ A workspace can hold variables of its own, set when you create it or later. They
 environment, in that workspace only: another workspace's environment never reaches it.
 
 ```bash
-spin workspace create --name <name> --env <KEY>=<value>
+spin workspace create <name> --env <KEY>=<value>
 spin workspace update <workspace> --env <KEY>=<value>
 ```
 
