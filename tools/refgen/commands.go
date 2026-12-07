@@ -254,7 +254,10 @@ func (c cliHelp) check(args []string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	flags := flagsOf(h.text)
+	// The root's flags are persistent: every command under it takes them, and its help no longer
+	// lists them as Global Flags.
+	global := flagsOf(h.text)
+	flags := global
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if a == "--" {
@@ -291,6 +294,11 @@ func (c cliHelp) check(args []string) (string, error) {
 			return "", err
 		}
 		flags = flagsOf(h.text)
+		for name, f := range global {
+			if _, own := flags[name]; !own {
+				flags[name] = f
+			}
+		}
 	}
 	return "", nil
 }
