@@ -22,7 +22,7 @@ Each bullet here is a limit row of that same list, and the build fails when the 
 
 ## Workspaces
 
-- **No GPUs.** A preset names the class of runner its workspaces run on, and no class hands a
+- **No GPUs.** A size names the class of runner its workspaces run on, and no class hands a
   workspace a GPU.
 - **Linux guests only.** Booted with the kernel Spinbox provides.
 - **No IPv6 inside a workspace.** The resolver a workspace uses drops AAAA answers.
@@ -47,8 +47,6 @@ Each bullet here is a limit row of that same list, and the build fails when the 
 
 - **No multi-factor authentication of Spinbox's own.** Sign in through GitHub or an OIDC provider
   that enforces it.
-- **No team invitations.** A person must sign in once before they can be added to a team. A
-  workspace's guests are invited by email.
 - **Team roles are fixed.** Owner, admin and member.
 
 ## Security

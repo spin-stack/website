@@ -3,8 +3,8 @@ title: Isolation
 metaTitle: "Workspace isolation: the VM, confined QEMU and disks"
 description: "What keeps a workspace from the runner, other workspaces and the cloud: the virtual machine, its confined QEMU, and how disk bytes are parsed."
 reads:
-  - "spin:docs/security/README.md@v20261121.03"
-  - "spin:docs/network/README.md@v20261121.03"
+  - "spin:docs/security/README.md@v20261206.02"
+  - "spin:docs/network/README.md@v20261206.02"
 ---
 
 ## A virtual machine per workspace
@@ -27,7 +27,8 @@ If a workspace escapes into its QEMU process, that process reaches almost nothin
   workspace only while that machine holds it, and a terminal or a port is opened only while the
   number still names the same workspace, so a number handed to the next machine does not carry
   the last one's sessions with it.
-- It is born in a **cgroup** with `memory.max` and `pids.max`, and refused if one cannot be made.
+- It is born in a **cgroup** with `memory.max` and `pids.max`, set to what QEMU holds for its
+  machine and each of its disks, and refused if one cannot be made.
 - It has **a core-scheduling cookie of its own** for every thread, so its vCPUs never share a
   physical core's siblings with another machine's, where one could read what the other leaves in
   the core's caches.
@@ -42,9 +43,11 @@ If a workspace escapes into its QEMU process, that process reaches almost nothin
 A workspace's disk is bytes its tenant wrote as root. The runner never mounts or parses a guest's
 filesystem:
 
-- `qemu-img`, the one program on the runner that reads a workspace's disk images, runs with no
+- `qemu-img`, the one program on the runner that parses a workspace's disk images, runs with no
   capabilities, under **Landlock** limited to the files of that one operation, under **seccomp**
   with no sockets, in namespaces of its own.
+- The launcher that hands a disk to QEMU reads only each image's header, to find its chain, and
+  refuses an image that is not one of the disk's own.
 - A **diff** between two snapshots runs in a separate virtual machine with no network, whose
   kernel is the only one that parses the tenant's filesystem. Its answer is checked and bounded
   before it is believed.
