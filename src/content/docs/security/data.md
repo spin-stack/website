@@ -3,8 +3,8 @@ title: Data and encryption
 metaTitle: "Data and encryption: keys, snapshots and deletes"
 description: How disks, memory snapshots and the installation's secrets are encrypted, where each key lives, and what each kind of delete destroys.
 reads:
-  - "spin:docs/security/README.md@v20261121.03"
-  - "spin:docs/storage/README.md@v20261121.03"
+  - "spin:docs/security/README.md@v20261206.02"
+  - "spin:docs/storage/README.md@v20261206.02"
   - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/secrets.tf@v20261123.01"
 ---
@@ -19,6 +19,8 @@ runner:
   position.
 - Every volume has a DEK of its own, a clone too. On AWS each is a KMS data key, wrapped under a
   KMS key the installation keeps for volumes.
+- A workspace that boots shirudo has a TPM of its own; its state is sealed the same way, under
+  its volume's key, and published with each commit of its disk.
 - The bucket also encrypts every object at rest (SSE-S3).
 
 **The control plane never sees a DEK.** It makes each one without its plaintext, and grants a
@@ -36,8 +38,8 @@ made for that one snapshot and kept only in the database row that describes it. 
 memory deletes the row, and with it the only copy of the key: from that moment nothing can read
 the memory, including older versions of the object that Object Lock still keeps.
 
-Memory is never shared. A shared or public snapshot hands over the disk only, and a memory
-restore is only allowed on a snapshot of the workspace asking for it.
+Memory is never shared. A snapshot shared with a person, or with everyone in the installation,
+hands over the disk only, and a memory restore is only allowed on a snapshot of the workspace asking for it.
 
 ## Clones and deletes
 
@@ -70,7 +72,7 @@ state on purpose, which is why the state is encrypted with KMS.
   from the installation's key, so nothing stores it.
 - SSH is end to end between your client and the workspace: the relay carries bytes it cannot
   read.
-- A port exposed with `--https` is the one exception: the proxy speaks TLS to the workspace without
+- A port published with `--https` is the one exception: the proxy speaks TLS to the workspace without
   checking its certificate.
 
 ## Integrity

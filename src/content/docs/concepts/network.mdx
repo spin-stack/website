@@ -3,26 +3,28 @@ title: Network and egress
 metaTitle: "Workspace network and egress policies"
 description: How network policies control where a workspace connects, what is always blocked, how DNS works, and how to see what it reached.
 reads:
-  - "spin:docs/network/README.md@v20261121.03"
-  - "spin:configs/spin-example.yaml@v20261121.03"
+  - "spin:docs/network/README.md@v20261206.02"
+  - "spin:configs/spin-example.yaml@v20261206.02"
 ---
 
 import Figure from '../../../components/Figure.astro';
 
 A workspace reaches only what its **network policies** allow. Policies are allowlists with
-names, such as `web` or `registry-only`, and a workspace runs under one or more of them, called
-its **tags**. They are enforced on the runner, outside the virtual machine, so nothing done
+names, such as `web` or `registry-only`, and a workspace runs under one or more of them. They
+are enforced on the runner, outside the virtual machine, so nothing done
 inside the workspace — even as root — can change them.
 
 ## The default is closed
 
-[Egress is closed by default](<feature:Egress is closed by default; policies, by tag, name what a workspace may reach>). A workspace created without `--network-tag` runs under the installation's
-`default_network_tags`. If the installation has not set any, it runs under **`offline`**, which
-every runner has and which allows nothing, a DNS question included.
+[Egress is closed by default](<feature:Egress is closed by default; policies, by tag, name what a workspace may reach>). A workspace created without `--policy` runs under the installation's
+`default_network_policies`. If the installation has not set any, it runs under **`offline`**, which
+every runner has and which allows nothing, a DNS question included. [A size can name policies of
+its own](<feature:A size names policies its workspaces start under, beside what their create names or the installation's default>),
+which its workspaces start under besides those or the ones their create names.
 
 No setting means "open". An installation that wants workspaces to reach the internet by
 default declares a policy that says so, for example `allow: ["0.0.0.0/0"]`, and names it in
-`default_network_tags`. What a workspace can reach always has a name somebody chose.
+`default_network_policies`. What a workspace can reach always has a name somebody chose.
 
 <Figure name="datapath" alt="Diagram of the path a packet takes out of a workspace" caption="How a packet leaves a workspace: the guest, its machine's network namespace, the host's egress namespace, and the node." />
 
@@ -43,24 +45,29 @@ network".
 ```yaml
 network_policies:
   - name: agent
-    allowNames: [github.com, "*.githubusercontent.com", registry.npmjs.org]
-    allow: [140.82.112.0/20]
+    rules:
+      - allowNames: [github.com, "*.githubusercontent.com", registry.npmjs.org]
+        allow: [140.82.112.0/20]
   - name: web
-    allowPorts: [80, 443]
+    rules:
+      - ports: [80, 443]
 ```
+
+A policy is a list of rules, and a rule reaches each of its destinations on each of its ports:
+"53/udp to one resolver and 443 to github.com" is two rules.
 
 - **`allow`**: IPv4 prefixes.
 - **`allowNames`**: host names, exact or with one leading `*.`. When the workspace looks up an
   allowed name, the runner opens the address it answered with, for that workspace only, for
   as long as the answer lives (between two minutes and an hour). A connection that started in
   that time keeps going after it.
-- **`allowPorts`**: destination ports at any address. A number is TCP. UDP is asked for by name
-  (`"53/udp"`), and `icmp` allows ping.
+- **`ports`**: destination ports, at any address when the rule names none. A number is TCP. UDP
+  is asked for by name (`"53/udp"`), and `icmp` allows ping.
 
 A name is exactly as precise as DNS: if one address serves many names, allowing one of them
 allows them all.
 
-**Tags add up.** A workspace with two tags reaches everything either one allows.
+**Policies add up.** A workspace under two policies reaches everything either one allows.
 
 **DNS follows the policy.** A workspace's resolver is the runner's, so no policy needs to open
 port 53. A DNS question leaves from the runner, where no firewall rule sees it, and reaches whoever
@@ -86,9 +93,11 @@ answer.
 ## Changing a workspace's policies
 
 ```bash
-spin workspace policies                          # the policies you can choose from
-spin workspace retag api --network-tag web --network-tag agent
+spin workspace policies                  # the policies you can choose from
+spin workspace policies set api web agent
 ```
+
+The policies given are the whole set, not an addition.
 
 The owner can choose among the policies the installation declares. A team declares
 [policies of its own](<feature:A team's own network policies, where the installation allows them>) where the installation allows it (`team_network_policies`). Removing a policy from a
@@ -106,7 +115,8 @@ spin workspace egress api
 
 shows [what the workspace reached in the last six hours](<feature:What a workspace reached, what it looked up and what it was refused>), with the most traffic first, the names
 it looked up that failed, and what was refused in the last hour, with the name it was looked up
-by. The workspace's **Network** tab in the dashboard shows the same. When something does not
+by. The workspace's **Network** tab in the dashboard shows the same. [What an agent was refused is
+kept after its workspace stops](<feature:An agent's failed run that was refused still says so after its workspace stops, from the runner's egress lines of that workspace, which only its owner reads>), for its owner to read. When something does not
 work, the refused list tells you which policy is too narrow.
 
 ## Inbound
