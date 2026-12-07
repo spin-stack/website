@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
@@ -117,27 +116,34 @@ func help(bin, home string, path []string) (helpText, error) {
 	if err != nil {
 		return helpText{}, fmt.Errorf("spin %s --help: %w", strings.Join(path, " "), err)
 	}
-	h := helpText{text: string(out)}
-	in := false
-	sc := bufio.NewScanner(strings.NewReader(h.text))
-	for sc.Scan() {
-		line := sc.Text()
-		if strings.HasSuffix(line, "Commands:") {
-			in = true
-			continue
-		}
-		if !in {
-			continue
-		}
-		if strings.TrimSpace(line) == "" {
+	return helpText{text: string(out), subs: subcommands(string(out))}, nil
+}
+
+// Cobra's sections under Usage that list no command. Every other one does: Available Commands,
+// Additional Commands, or a group the CLI titles itself ("Work in a workspace:").
+var notCommands = map[string]bool{"Aliases:": true, "Examples:": true, "Flags:": true, "Global Flags:": true, "Additional help topics:": true}
+
+// subcommands are the commands a help lists, in its order. Only below Usage: the long text
+// above it may hold an indented example ("  spin login") that is no section of cobra's.
+func subcommands(text string) []command {
+	var subs []command
+	usage, in := false, false
+	for line := range strings.Lines(text) {
+		line = strings.TrimRight(line, "\n")
+		switch {
+		case line == "Usage:":
+			usage = true
+		case !usage:
+		case line != "" && line[0] != ' ' && strings.HasSuffix(line, ":"):
+			in = !notCommands[line]
+		case strings.TrimSpace(line) == "":
 			in = false
-			continue
+		case in:
+			f := strings.Fields(line)
+			if !cliSkip[f[0]] {
+				subs = append(subs, command{name: f[0], short: strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), f[0]))})
+			}
 		}
-		f := strings.Fields(line)
-		if cliSkip[f[0]] {
-			continue
-		}
-		h.subs = append(h.subs, command{name: f[0], short: strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), f[0]))})
 	}
-	return h, sc.Err()
+	return subs
 }
