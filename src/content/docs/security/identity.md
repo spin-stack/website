@@ -11,15 +11,15 @@ reads:
 
 ## Users
 
-- Users sign in with **GitHub or an OIDC provider**. The first administrator's password is
+- Users log in with **GitHub or an OIDC provider**. The first administrator's password is
   hashed with bcrypt, and can be turned off once a provider works.
 - A session lasts **seven days** by default, at most fourteen. The dashboard's session is a
   cookie, and a request that changes something or opens a socket must come from the dashboard's
   own origin.
-- The CLI signs in with a **device code**: it prints a URL and a code, and the user signs in to
+- The CLI logs in with a **device code**: it prints a URL and a code, and the user logs in to
   the dashboard and enters it.
 - Sessions, API keys and tokens are 32 random bytes, stored only as a hash.
-- Sign-in and the API are **rate-limited**.
+- Login and the API are **rate-limited**.
 
 ## Authorization
 
@@ -38,7 +38,7 @@ access is `shared`, each still a member of the workspace's team, unless the port
 
 An administrator acts on a workspace that is not theirs only through the procedures that say so,
 each from a session and audited with whose workspace it was: holding it in quarantine, bounding its
-bandwidth, re-keying its disk, stopping it, moving it off a host that is gone (with a reason its
+bandwidth, re-keying its disk, stopping it, moving it off a runner that is gone (with a reason its
 owner reads on the workspace's history), and reading where it sends. Listing a person's or a
 runner's workspaces, to find the one to act on, shows each one's name, state and place, and
 nothing in it. Being an administrator opens

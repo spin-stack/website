@@ -27,7 +27,7 @@ spin port unpublish api 3000
 ```
 
 A published port is **private** unless `--access` says otherwise: only you can reach it,
-after signing in to the dashboard in the same browser.
+after logging in to the dashboard in the same browser.
 
 If the service itself speaks TLS, publish it with `--https`. The proxy then speaks TLS to it,
 without checking its certificate, and the port is reached as `<port>s-<workspace>` instead.
@@ -41,7 +41,7 @@ listed.
 |---|---|
 | `private` | You. The default. |
 | `shared` | You, and the people you share it with. |
-| `public` | Anyone, with no sign-in. |
+| `public` | Anyone, with no login. |
 
 ```bash
 spin port share api 3000 ana@example.com

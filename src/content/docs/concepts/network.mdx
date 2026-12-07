@@ -26,11 +26,11 @@ No setting means "open". An installation that wants workspaces to reach the inte
 default declares a policy that says so, for example `allow: ["0.0.0.0/0"]`, and names it in
 `default_network_policies`. What a workspace can reach always has a name somebody chose.
 
-<Figure name="datapath" alt="Diagram of the path a packet takes out of a workspace" caption="How a packet leaves a workspace: the guest, its machine's network namespace, the host's egress namespace, and the node." />
+<Figure name="datapath" alt="Diagram of the path a packet takes out of a workspace" caption="How a packet leaves a workspace: the guest, its machine's network namespace, the runner's egress namespace, and the node." />
 
 ## Always blocked
 
-Whatever its policies say, the host drops a workspace's traffic to:
+Whatever its policies say, the runner drops a workspace's traffic to:
 
 - private, loopback, link-local and reserved addresses, including the cloud's instance
   metadata service,
@@ -57,7 +57,7 @@ A policy is a list of rules, and a rule reaches each of its destinations on each
 "53/udp to one resolver and 443 to github.com" is two rules.
 
 - **`allow`**: IPv4 prefixes.
-- **`allowNames`**: host names, exact or with one leading `*.`. When the workspace looks up an
+- **`allowNames`**: hostnames, exact or with one leading `*.`. When the workspace looks up an
   allowed name, the runner opens the address it answered with, for that workspace only, for
   as long as the answer lives (between two minutes and an hour). A connection that started in
   that time keeps going after it.
@@ -86,7 +86,7 @@ send a connection to, so a wildcard over a domain anyone can publish under is a 
 resolver also removes from its answers any address of the runner's own networks, and every IPv6
 answer.
 
-<Figure name="egress-policy" caption="What the host's forward chain decides for a packet from a workspace, in order." />
+<Figure name="egress-policy" caption="What the runner's forward chain decides for a packet from a workspace, in order." />
 
 <Figure name="isolation" caption="Two workspaces with the same address on different segments: why one cannot reach the other." />
 

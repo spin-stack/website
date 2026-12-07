@@ -53,7 +53,7 @@ In this order:
    workspaces do and stop a while after, and are the largest cost. [Cost](/aws/cost/) lists each
    part with the setting that changes it.
 2. **Try it on one Linux machine.** [Try it on one machine](/overview/one-machine/) brings the
-   development stack up on a single Linux host with KVM, with a real runner booting real virtual
+   development stack up on a single Linux machine with KVM, with a real runner booting real virtual
    machines. It is not an installation: nothing in it is backed up, and it answers only on
    `localhost`.
 3. **What it does not do.** Spinbox is experimental: APIs change and data may be lost.
@@ -63,7 +63,7 @@ In this order:
 4. **Install it.** One OpenTofu module creates everything in your account and your region:
    [Install on AWS](/aws/overview/) says what it creates, [Before you start](/aws/prerequisites/)
    what you need, and [Install](/aws/setup/) the commands. Then the [Quickstart](/quickstart/):
-   sign in, create a workspace, snapshot, change something, see the diff, go back.
+   log in, create a workspace, snapshot, change something, see the diff, go back.
 
 ## Questions people ask first
 
@@ -84,7 +84,7 @@ Privately, through a security advisory: see [Reporting a vulnerability](/securit
 - **Parts that already exist.** The disk is QEMU's chain of qcow2 files, the network is Linux
   namespaces and nftables, the boot is a signed kernel and a verified root. Spinbox's own code is
   mostly what joins them, which leaves less of it to be wrong.
-- **A virtual machine, not a container.** A container shares the host's kernel with every other
+- **A virtual machine, not a container.** A container shares the kernel of the machine it runs on with every other
   container. A workspace does not. Code that escapes a process still has to get out of a
   virtual machine, whose QEMU runs under its own user with almost nothing to reach. See
   [Isolation](/security/isolation/).

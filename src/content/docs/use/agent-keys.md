@@ -12,7 +12,7 @@ reads:
 
 A coding agent needs a key to talk to its provider, and a key on a workspace's disk is in every
 snapshot of it and in every clone. Spinbox has what it takes for the key to never be there: the
-runner's egress proxy can [stand in for a host name and set a header from a credential the
+runner's egress proxy can [stand in for a hostname and set a header from a credential the
 workspace never holds](<feature:Brokered names: the runner's egress proxy stands in and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role>).
 For the agent the workspace's supervisor runs - Claude Code and Codex, driven from
 [T3 Code](/use/agent/) - that credential is [a key the team
@@ -65,7 +65,7 @@ A team is named by its id, its path or `me`: your personal team, which every wor
 create without naming a team is in.
 
 The key is sealed in the control plane's database, never answered back to a client, and given to
-a host only for a workspace of the team that runs under a rule that injects it. The guest is told
+a runner only for a workspace of the team that runs under a rule that injects it. The guest is told
 which URL and which header, never the key, and Claude Code and Codex send a placeholder there.
 
 ## Or your own subscription
@@ -102,7 +102,7 @@ until then, `spin agent` refuses with the reason.
 
 That is the whole recipe. The CLI talks to `api.anthropic.com` by its real name, the guest's
 trust store holds the installation's egress root, which its registration hands it, and the
-request leaves the host with the team's key on it. [HTTP/1.1, HTTP/2 and WebSockets all go
+request leaves the runner with the team's key on it. [HTTP/1.1, HTTP/2 and WebSockets all go
 through](<feature:HTTP/2 to a brokered name, the proxy's ALPN the real host's: a rule's headers set stream by stream, gRPC's trailers both ways>): [a WebSocket's handshake is a request like any other, and what follows its 101 is
 carried as bytes](<feature:A WebSocket to a brokered name: its handshake under the rule's headers and scope, then bytes each way>).
 
@@ -154,7 +154,7 @@ spin workspace status agent-1
 ```
 
 `egress` [lists each request the egress proxy read to a brokered name](<feature:Each request to a brokered name as the proxy read it, served or refused and why; and whether each injection's secret is the team's to give>), newest first, with the real
-host's status or, for one the egress proxy refused, why: `credentials` is a secret the team does not
+upstream server's status or, for one the egress proxy refused, why: `credentials` is a secret the team does not
 hold, `scope` a method or path the rule does not allow. `status` says, per injection, whether
 the team holds what it is set from.
 

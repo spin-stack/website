@@ -1,7 +1,7 @@
 ---
 title: The CLI
 metaTitle: "Install and use the spin CLI"
-description: Install the spin CLI, sign in, use profiles for several installations, and get JSON output for scripts.
+description: Install the spin CLI, log in, use profiles for several installations, and get JSON output for scripts.
 reads:
   - "spin:cmd/cli/cmd/root.go@v20261206.02"
   - "spin:cmd/cli/cmd/auth.go@v20261206.02"
@@ -28,13 +28,13 @@ oras pull ghcr.io/spin-stack/spin-release:v20261206.02-spin-linux-amd64
 installation refuses a CLI of any other release, and says which it runs. A CLI behind it replaces
 itself with that release and runs the command again; `spin update` does the same when asked.
 
-## Sign in
+## Log in
 
 ```bash
 spin login --endpoint https://app.<domain>
 ```
 
-The CLI prints a URL and a code, and opens the URL in your browser when it can. Sign in there,
+The CLI prints a URL and a code, and opens the URL in your browser when it can. Log in there,
 from this machine or any other, and enter the code; the CLI waits until you have, then keeps the
 session in `~/.spin/config.yaml`. The login offers the SSH key this machine connects with, and the
 page adds it with your passkey: see [A key that logs in as you](/use/editors/#a-key-that-logs-in-as-you).
@@ -51,7 +51,7 @@ spin login --endpoint https://app.<domain> --token-stdin < key.txt
 
 ## Several installations
 
-A **profile** is a named sign-in. Every command takes `--profile`, and `SPIN_PROFILE` sets it for
+A **profile** is a named login. Every command takes `--profile`, and `SPIN_PROFILE` sets it for
 a shell:
 
 ```bash

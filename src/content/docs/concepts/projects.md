@@ -27,7 +27,7 @@ spin project create --name <name> --repository <https-url> --ref <branch> --size
 spin project list
 ```
 
-Everybody signed in sees a project until its admins stop sharing it with everyone and share it
+Everybody logged in sees a project until its admins stop sharing it with everyone and share it
 with some people and teams instead. Each share or unshare changes one person, one team or
 everyone, and leaves every other share as it is. A person is named by the email they log in with
 or by their user id, and `--admin` makes them an admin of the project too. A project keeps at

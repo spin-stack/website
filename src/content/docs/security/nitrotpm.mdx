@@ -16,7 +16,7 @@ reads:
 A runner needs to prove two independent facts before the control plane trusts it:
 
 1. **Which AWS instance is asking.** The instance role signs an STS `GetCallerIdentity` request
-   for this installation, its audience and its host id.
+   for this installation, its audience and its runner id.
 2. **What that instance booted.** Its NitroTPM returns an AWS-signed attestation document with
    the measured boot values (PCR4, PCR7 and PCR12), the request's hash and a public key made for
    this boot.
@@ -33,7 +33,7 @@ environment. The module instead declares the evidence it will accept:
 | What the module declares | Runtime use |
 |---|---|
 | The trusted PCR4, PCR7 and PCR12 values for each Spin OS build, with the statement its release signed of them | OpenTofu writes the runner's builds into `host_attestation.runner` of the control plane's document; the control plane admits a runner only as one of them. |
-| The runner's instance role and the installation audience | STS identifies the caller and binds its signed request to this installation and host. |
+| The runner's instance role and the installation audience | STS identifies the caller and binds its signed request to this installation and runner. |
 | KMS key policies conditioned on `kms:RecipientAttestation:NitroTPMPCR*` | KMS releases an answer only to a machine whose attestation document carries an allowed complete PCR set. |
 
 The image measurements come from the image catalog, which answers a release's builds only as
@@ -58,11 +58,11 @@ before issuing runner credentials:
 - The STS role is allowed by `host_join`, and the attested module id is the same EC2 instance that
   STS identified.
 
-The first join records the host as that instance and the build it booted, and where it is (its
+The first join records the runner as that instance and the build it booted, and where it is (its
 machine type, zone, region, and whether AWS may reclaim it) as AWS describes the instance, never as
-the host's own registration says. Every later boot is
+the runner's own registration says. Every later boot is
 admitted again only from the same instance, proving the same build: a machine that joined as
-another host, or proves another build, is not the host that joined. A revoked host stays out
+another runner, or proves another build, is not the runner that joined. A revoked runner stays out
 however it proves who it is.
 
 The control plane records the attestation with the runner's boot key before it returns credentials.

@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 metaTitle: "Troubleshooting an installation on AWS"
-description: Where to look when an installation does not come up, a workspace waits for a host, a start fails, or a workspace cannot reach something.
+description: Where to look when an installation does not come up, a workspace waits for a runner, a start fails, or a workspace cannot reach something.
 reads:
   - "spin-terraform-aws:outputs.tf@v20261123.01"
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
@@ -61,14 +61,14 @@ Spin OS has the tools to look with — `tcpdump`, `strace`, `ss`, `nft`, `conntr
   Let's Encrypt.
 - If you set `proxy_allowed_cidrs`, you must be on one of those networks.
 
-## A workspace waits for a host
+## A workspace waits for a runner
 
-A workspace waits in *Waiting for a host* while no runner has room for it, and says why.
+A workspace waits in *Waiting for a runner* while no runner has room for it, and says why.
 
 - **No runner is up.** The control plane has asked for one. The first runner takes a few
   minutes to boot and register.
 - **The runner cannot start.** The account's spot vCPU quota is too low, or spot has no capacity
-  for the types named. `describe-scaling-activities` on the host class's group,
+  for the types named. `describe-scaling-activities` on the runner class's group,
   `<name>-runners-<class>` (the default class's is the `runners_group` output), says which. See
   [Before you start](/aws/prerequisites/#room-for-runners).
 - **Every runner takes no new workspace.** A runner that was drained stays drained until it is

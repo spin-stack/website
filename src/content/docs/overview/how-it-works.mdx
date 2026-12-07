@@ -24,7 +24,7 @@ bucket** holds every workspace's disk.
 on, and tells each runner what it should be running. It is the only thing that writes to the
 database. Only one control plane leads at a time: before it writes, it claims a *term*, and a
 control plane whose term has been taken stops. On AWS it also makes and sizes the runners' autoscaling
-groups, one per host class.
+groups, one per runner class.
 
 **Proxy.** [Caddy](https://caddyserver.com), with certificates from Let's Encrypt. It is the
 only machine the internet can reach, on ports 80 and 443. It serves the dashboard at
@@ -51,7 +51,7 @@ from the bucket.
    workspace is a **clone**: a new volume that reads through the image's layers. Nothing is
    copied.
 2. The control plane places the workspace on a runner with room for it. If there is no runner,
-   the workspace waits in *Waiting for a host* while the control plane starts one.
+   the workspace waits in *Waiting for a runner* while the control plane starts one.
 3. The runner fetches the layers it does not already have from the bucket. It checks each
    layer against a digest only the control plane can write, decrypts it, and builds the disk
    as a chain of qcow2 files.
@@ -80,7 +80,7 @@ installation allows, by default nothing: [When a runner is lost](/concepts/runne
 
 ## How runners come and go
 
-On AWS, runners are autoscaling groups, one per host class, that the control plane makes and sizes. When workspaces wait,
+On AWS, runners are autoscaling groups, one per runner class, that the control plane makes and sizes. When workspaces wait,
 it asks at once for every runner they need, up to `max_runners`
 ([Runners](/concepts/runners/#scaling-from-zero)), and goes back to none when nothing has run for `runner_idle_minutes`.
 

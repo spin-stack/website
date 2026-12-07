@@ -18,7 +18,7 @@ to the runner or to the workspace, only to `https://app.<domain>`.
 
 Everything below - `spin ssh`, plain `ssh`, `spin exec`, VS Code - [logs in with an SSH key you
 added once, with your passkey](<feature:A key logs in only once its person adds it with a passkey: their own for good, a browser's for twelve hours>).
-[A computer's key is added as it signs in, and as it first connects](<feature:A computer's key is added as it signs in, with the passkey that authorizes it, and as it first connects>):
+[A computer's key is added as it logs in, and as it first connects](<feature:A computer's key is added as it signs in, with the passkey that authorizes it, and as it first connects>):
 `spin login` offers it, and the page that confirms the login adds it with your passkey. Any other
 key is added the same way from a terminal:
 
@@ -57,7 +57,7 @@ rsync -a ./src/ spin.api:/root/src/
 `spin ssh-config` writes `~/.spin/ssh/config`, with that key exchange in its block, and includes
 it from `~/.ssh/config`; for an older `ssh` it writes nothing, since one would refuse the whole
 file over that line. From then on,
-[any program that runs `ssh` reaches a workspace as the host `spin.<workspace>`](<feature:SSH keys, and plain ssh to spin.%3Cworkspace%3E>). Each connection
+[any program that runs `ssh` reaches a workspace as the hostname `spin.<workspace>`](<feature:SSH keys, and plain ssh to spin.%3Cworkspace%3E>). Each connection
 gets a new certificate for your key that is valid for five minutes, so a certificate that leaks
 is useless minutes later; what lasts is the key itself, which stays on your machine.
 
@@ -65,7 +65,7 @@ It uses the key you name with `-i`, or the first key this machine holds that you
 `~/.ssh`'s, a FIDO2 key's among them, then `ssh-agent`'s. If the machine has none, the CLI makes
 one of its own. `spin ssh`, `spin exec` and `spin code` add a key they settle on that you have not added before
 they connect, opening the page where your passkey confirms it; a key named with `-i`, or one on a
-session signed in with an API key, is not added, and the workspace refuses it. The private half never leaves your machine: the control
+session logged in with an API key, is not added, and the workspace refuses it. The private half never leaves your machine: the control
 plane signs a short certificate for the public half, per connection.
 
 ## VS Code

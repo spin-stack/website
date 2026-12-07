@@ -1,14 +1,14 @@
 ---
 title: Try it on one machine
 metaTitle: "Try Spinbox on one Linux machine with KVM"
-description: The development stack on a single Linux host with KVM - from git clone to a running workspace and a command in it. Not an installation.
+description: The development stack on a single Linux machine with KVM - from git clone to a running workspace and a command in it. Not an installation.
 reads:
   - "spin:taskfiles/e2e.yml@v20261206.02"
   - "spin:hack/kvm-runner-check.sh@v20261206.02"
 ---
 
 This is the **development stack**: the control plane, the proxy and the stores in containers,
-and a real runner on the same host, booting real virtual machines. It is what Spinbox's own e2e
+and a real runner on the same machine, booting real virtual machines. It is what Spinbox's own e2e
 lane brings up, and every command below is one that lane runs. It is not an installation:
 nothing in it is backed up, its credentials are public test fixtures, and it answers only on
 `localhost`. To install Spinbox, see [Install on AWS](/aws/overview/).
@@ -42,12 +42,12 @@ task e2e:up
 
 The first run downloads the pinned machine - QEMU, the guest kernel and its base image - and
 builds the control plane, the dashboard and the runner; expect several minutes. When it ends,
-the dashboard is at `https://app.localhost:10443`. If the host has more than one default
+the dashboard is at `https://app.localhost:10443`. If the machine has more than one default
 route, name the one the machines go out through: `E2E_VM_NETWORK_UPLINK=<interface> task e2e:up`.
 
 ## 3. Create a workspace and run a command in it
 
-The stack signs in its test user, with an SSH key of their own, in
+The stack logs in its test user, with an SSH key of their own, in
 `_output/run/e2e/people/user`. Run the CLI as that user:
 
 ```bash
@@ -57,7 +57,7 @@ spin --timeout 3m workspace create demo
 spin exec demo --no-tty -- uname -a
 ```
 
-The workspace is a virtual machine of its own on this host. From here the
+The workspace is a virtual machine of its own on this machine. From here the
 [Quickstart](/quickstart/) applies from step 4, with `demo` on this stack.
 
 ## 4. Take it down

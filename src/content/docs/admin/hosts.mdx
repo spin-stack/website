@@ -11,9 +11,9 @@ reads:
 
 import Value from '../../../components/Value.astro';
 
-Runners are also called **hosts**. [An administrator manages them in **Admin → Runners** or with
+[An administrator manages them in **Admin → Runners** or with
 `spin admin runner`](<feature:Runners: registration tokens, drain, activate, revoke, and a policy per host>). For how runners join, scale and go away, see
-[Runners and hosts](/concepts/runners/).
+[Runners](/concepts/runners/).
 
 ## Seeing them
 
@@ -36,7 +36,7 @@ spin admin runner activate <runner-id>
 
 Drain a runner that should stop taking work for a while. It stays drained until someone activates
 it. With `--leave-stopped`, a drain that shrinks the fleet, each workspace stays stopped until its
-owner starts it, and then resumes on another runner. If workspaces wait for a host while a runner is up, check that the runner is not drained: the
+owner starts it, and then resumes on another runner. If workspaces wait for a runner while a runner is up, check that the runner is not drained: the
 waiting workspace says *the connected runners take no new workspace*.
 
 A runner whose disk fills is also cordoned on its own, and uncordoned when it has room again
@@ -72,7 +72,7 @@ there; each of those runs again only once it is recovered onto another runner.
 
 When a runner is wedged, terminate its instance without lowering its group's
 size. The group starts another, which joins by its role. The control plane makes one group per
-[host class](/concepts/runners/#placement), each named `<name>-runners-<class>`:
+[runner class](/concepts/runners/#placement), each named `<name>-runners-<class>`:
 
 ```bash
 aws autoscaling describe-auto-scaling-instances \
@@ -82,7 +82,7 @@ aws autoscaling terminate-instance-in-auto-scaling-group \
   --instance-id <i-...> --no-should-decrement-desired-capacity
 ```
 
-If nothing is waiting for a host, the control plane may already have scaled the group to zero,
+If nothing is waiting for a runner, the control plane may already have scaled the group to zero,
 and there is nothing to replace.
 
 ## Workspaces on a runner that is gone
@@ -104,7 +104,7 @@ A token is one-time unless `--reusable`, lasts 24 hours unless `--expires` says 
 most 30 days), and is shown once. `--team` makes a runner that only takes the team's workspaces.
 The same flags set what the runner advertises and whether it is preemptible.
 
-Such a machine needs KVM, and must run the control plane's release of Spinbox: a host of any other is
+Such a machine needs KVM, and must run the control plane's release of Spinbox: a runner of any other is
 refused, and the refusal says so.
 
 ## A root shell on a runner
@@ -133,7 +133,7 @@ marked to be re-keyed, and its machine is replaced by its group.
 ## Writeback on a runner
 
 A runner's policy can carry
-[a writeback bound of its own, measured on that host first](<feature:A writeback bound per host, measured on that host before it is taken>).
+[a writeback bound of its own, measured on that runner first](<feature:A writeback bound per host, measured on that host before it is taken>).
 
 ```bash
 spin admin runner limits <runner-id>
@@ -142,6 +142,6 @@ spin admin runner limits <runner-id> --writeback-limit 1GB --writeback-backgroun
 
 With no flags the command shows the runner's limits. Any flag writes the whole set: a setting you
 do not pass goes back to the runner's own default. An amount is written with its unit. Thresholds that no preset names are refused until
-that host has been tested with them. The test is
-[TestHostWriteback](/reference/api/hostservice/#testhostwriteback), and it loads the host's disk
+that runner has been tested with them. The test is
+[`TestHostWriteback`](/reference/api/hostservice/#testhostwriteback), and it loads the runner's disk
 while it runs.

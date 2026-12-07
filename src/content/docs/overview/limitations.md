@@ -45,7 +45,7 @@ Each bullet here is a limit row of that same list, and the build fails when the 
 
 ## Identity and access
 
-- **No multi-factor authentication of Spinbox's own.** Sign in through GitHub or an OIDC provider
+- **No multi-factor authentication of Spinbox's own.** Log in through GitHub or an OIDC provider
   that enforces it.
 - **Team roles are fixed.** Owner, admin and member.
 

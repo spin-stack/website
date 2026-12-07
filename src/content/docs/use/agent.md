@@ -118,7 +118,7 @@ when the workspace goes to the trash.
 spin -o json workspace list
 ```
 
-The call goes through the workspace's host, whatever the workspace's network allows: an agent
+The call goes through the workspace's runner, whatever the workspace's network allows: an agent
 in an `offline` workspace drives others too. A workspace you made yourself, in the dashboard or
 with your own login, has no key to delegate from: there `spin` acts as you while a session of
 yours is open ([Access](/use/access/)), or asks you to `spin login`. For keys, scopes and review,

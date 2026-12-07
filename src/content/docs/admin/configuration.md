@@ -22,7 +22,7 @@ module "spin" {
 ```
 
 When the control plane starts, [it creates each item of the file that the installation does not
-have yet](<feature:Installation settings seeded from a file; a change in the file is a proposal to apply or dismiss>): a setting, a size, a network policy, a host class. From then on, the dashboard is where they change.
+have yet](<feature:Installation settings seeded from a file; a change in the file is a proposal to apply or dismiss>): a setting, a size, a network policy, a runner class. From then on, the dashboard is where they change.
 
 When the file later says something different about an item, the control plane does **not** write
 over what an administrator decided. It records the difference as a **proposal**, and the dashboard
@@ -45,7 +45,7 @@ The whole file, with the comment on every field, is in the
 ## What it holds
 
 The installation's settings, who may register, the sizes a workspace may be created with, the
-network policies it may run under, and the host classes, the kinds of runner. Each block, with every field and its default, is in the
+network policies it may run under, and the runner classes, the kinds of runner. Each block, with every field and its default, is in the
 [config file reference](/reference/configuration/file/), written from the example file the
 control plane's own test reads.
 
@@ -71,10 +71,10 @@ store and the mail server. Among the ones an administrator changes:
 - **Sharing**: whether workspaces may be shared (on by default), and whether a published port may
   be reached by anybody with its address and a snapshot shared with everyone logged in, one
   setting (off by default).
-- **Rate limits** on sign-in and on the API.
+- **Rate limits** on login and on the API.
 - **Telemetry**: which traces and metrics are kept. See [Observability](/admin/observability/).
 - **A root shell on a runner**: whether another administrator approves each one, and how long it
   may stay open. See [A root shell on a runner](/admin/hosts/#a-root-shell-on-a-runner).
 
-Sign-in providers, GitHub and OIDC, are not settings: they are in **Admin → Security**. See
+Login providers, GitHub and OIDC, are not settings: they are in **Admin → Security**. See
 [Users and teams](/admin/users/).

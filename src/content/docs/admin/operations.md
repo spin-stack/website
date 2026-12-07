@@ -76,7 +76,7 @@ of an extension, and a release a workspace runs are refused.
 
 ## Re-keying a disk
 
-When a key is assumed taken by a host that held it, you can
+When a key is assumed taken by a runner that held it, you can
 [re-key the workspace's disk](<feature:Re-key a workspace's disk>).
 
 ```bash
@@ -87,13 +87,13 @@ spin admin volume rekeys
 `rekey` copies the disk whole under a key of its own, points the workspace at the copy and deletes
 the old disk. That destroys the old key, and every snapshot of the disk with it. The workspace
 is anybody's, named by its id, and must be stopped or quarantined. A disk something was cloned from is refused. `rekeys` lists the
-disks being re-keyed, and the ones a revoked host's keys marked for it.
+disks being re-keyed, and the ones a revoked runner's keys marked for it.
 
 ## A workspace that is not yours
 
 An administrator can
-[stop a workspace that is not theirs, move it off a host that is gone, read where it has sent, and
-list the disks hosts refuse](<feature:An administrator stops a workspace that is not theirs, moves it off a lost host with a reason its owner reads on its history, reads where it sends, and lists the disks hosts refuse: each audited>).
+[stop a workspace that is not theirs, move it off a runner that is gone, read where it has sent, and
+list the disks runners refuse](<feature:An administrator stops a workspace that is not theirs, moves it off a lost host with a reason its owner reads on its history, reads where it sends, and lists the disks hosts refuse: each audited>).
 Each is audited.
 
 ```bash
@@ -103,10 +103,10 @@ spin admin workspace egress <workspace-id> --reason "<why>"
 spin admin volume refused
 ```
 
-`stop` does what its owner's stop does; `--force` gives up what only its host has rather than
+`stop` does what its owner's stop does; `--force` gives up what only its runner has rather than
 publish it first. `recover` needs a reason, which its owner reads, with who asked, on the
-workspace's history; run without `--accept-data-loss` it shows the work the old host had not
-published, and changes nothing. `refused` lists every disk its host refuses to serve, why, and
+workspace's history; run without `--accept-data-loss` it shows the work the old runner had not
+published, and changes nothing. `refused` lists every disk its runner refuses to serve, why, and
 whose workspace cannot run for it.
 
 ## What happened

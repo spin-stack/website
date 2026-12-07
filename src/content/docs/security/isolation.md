@@ -51,7 +51,7 @@ filesystem:
 - A **diff** between two snapshots runs in a separate virtual machine with no network, whose
   kernel is the only one that parses the tenant's filesystem. Its answer is checked and bounded
   before it is believed.
-- Text a guest sends to the host — console output, names, paths — is bounded in size, count and
+- Text a guest sends to the runner — console output, names, paths — is bounded in size, count and
   rate, and made valid, where it crosses.
 
 ## The network boundary

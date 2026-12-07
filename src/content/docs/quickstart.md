@@ -1,7 +1,7 @@
 ---
 title: Quickstart
 metaTitle: "Spinbox quickstart: workspace, snapshot, diff, rollback"
-description: Sign in to an installation, create a workspace, take a snapshot, change something, see the diff, and go back.
+description: Log in to an installation, create a workspace, take a snapshot, change something, see the diff, and go back.
 reads:
   - "spin:cmd/cli/cmd/auth.go@v20261206.02"
   - "spin:cmd/cli/cmd/sshkey.go@v20261206.02"
@@ -14,7 +14,7 @@ This page uses an installation that already exists. To make one, see
 [Try it on one machine](/overview/one-machine/).
 
 You need the address of the installation's dashboard, `https://app.<domain>`, and an account
-on it. Ask whoever runs it, or sign in with the first administrator's account if you installed
+on it. Ask whoever runs it, or log in with the first administrator's account if you installed
 it.
 
 ## 1. Get the CLI
@@ -29,14 +29,14 @@ sudo mv spin-linux-amd64 /usr/local/bin/spin
 spin version
 ```
 
-## 2. Sign in
+## 2. Log in
 
 ```bash
 spin login --endpoint https://app.<domain>
 ```
 
 The CLI prints a page's address and a code, and opens the page in your browser where it can. Sign
-in there, from this machine or any other, enter the code, and the CLI is signed in. The page also
+in there, from this machine or any other, enter the code, and the CLI is logged in. The page also
 [adds this computer's SSH key with your passkey](<feature:A computer's key is added as it signs in, with the passkey that authorizes it, and as it first connects>),
 registering your first passkey if you have none. `spin whoami` shows who you are, and [`spin smoke` checks the installation does](<feature:A smoke test of what an installation's API promises, with a workspace of its own>)
 what this page expects, with a workspace of its own that it erases.
@@ -53,7 +53,7 @@ disk, and the command returns once it is running. If no runner is up, it is `WAI
 waits that out too; `--no-wait` returns at once.
 
 A workspace lets you in with an SSH key you added with your passkey: the one this machine offered
-as you signed in. A key it connects with that you have not added is added the first time it
+as you logged in. A key it connects with that you have not added is added the first time it
 connects, with your passkey in the browser, and `spin ssh-key add` adds any other. See
 [Who gets into your workspaces](/use/access/).
 

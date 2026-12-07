@@ -1,7 +1,7 @@
 ---
 title: Install
 metaTitle: "Install Spinbox on AWS, step by step"
-description: Install Spinbox in an AWS account step by step, from the state bucket to the first sign-in and the first workspace.
+description: Install Spinbox in an AWS account step by step, from the state bucket to the first login and the first workspace.
 reads:
   - "spin-terraform-aws:outputs.tf@v20261123.01"
   - "spin-terraform-aws:examples/complete/main.tf@v20261123.01"
@@ -93,9 +93,9 @@ About ten minutes the first time. Each machine's group says `InService` when it 
 `next_steps` has the command. If one does not come up, see
 [Troubleshooting](/aws/troubleshooting/).
 
-## 6. Sign in
+## 6. Log in
 
-Open `https://app.<domain>` and sign in as the first administrator, with the one-time password
+Open `https://app.<domain>` and log in as the first administrator, with the one-time password
 the apply wrote to SSM. It never passed through the state. Step 3 of `next_steps` has the
 command that reads it.
 
@@ -105,15 +105,15 @@ The first page asks for a password of your own.
 
 In **Admin → Security**:
 
-- Add a sign-in provider: GitHub, or any OIDC provider.
+- Add a login provider: GitHub, or any OIDC provider.
 - Choose who may register: a list of addresses and domains (the default, and empty, so nobody
   until you add one), anyone, or nobody.
 
-Then disable password sign-in for the first administrator, once a provider works.
+Then disable password login for the first administrator, once a provider works.
 
 ## 8. Check it
 
-Install the CLI and sign in as in the [Quickstart](/quickstart/), then run the installation's
+Install the CLI and log in as in the [Quickstart](/quickstart/), then run the installation's
 own check:
 
 ```bash
@@ -123,5 +123,5 @@ spin smoke
 It creates a workspace of its own, runs a command in it, checks the workspace cannot reach the
 cloud's metadata service, suspends and resumes it, and erases it. It exits 0 when every step
 passed; [`spin smoke`](/reference/cli/smoke/) lists the other exit codes. No runner is up yet,
-so the first workspace waits a few minutes in *Waiting for a host* while the control plane
+so the first workspace waits a few minutes in *Waiting for a runner* while the control plane
 starts one.
