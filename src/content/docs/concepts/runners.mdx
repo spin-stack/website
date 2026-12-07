@@ -1,6 +1,6 @@
 ---
-title: Runners and hosts
-metaTitle: "Runners and hosts: placement, scaling and loss"
+title: Runners
+metaTitle: "Runners: placement, scaling and loss"
 description: What a runner is, how it joins, how workspaces are placed on it, how runners scale from zero, and what happens when one is lost.
 reads:
   - "spin:docs/runners.md@v20261206.02"
@@ -12,9 +12,8 @@ reads:
 
 import Value from '../../../components/Value.astro';
 
-A **runner** is a machine that runs workspaces. In the dashboard and the API a runner is also
-called a **host**. On AWS, runners are autoscaling groups of large EC2 machines with local
-NVMe disks and nested virtualization, spot by default: one group per host class, which the control
+A **runner** is a machine that runs workspaces. On AWS, runners are autoscaling groups of large EC2 machines with local
+NVMe disks and nested virtualization, spot by default: one group per runner class, which the control
 plane makes.
 
 ## What a runner does
@@ -50,7 +49,7 @@ memory. It prefers the runner holding fewer of the same team's workspaces, so on
 pile onto one machine. A runner whose local disk is more than 70% full stops taking new
 workspaces until it is back under 65%.
 
-A workspace size may name a **host class**, a kind of runner, and its workspaces are placed only on
+A workspace size may name a **runner class**, a kind of runner, and its workspaces are placed only on
 runners of that class. The module seeds one class,
 `default`, from its `runner_*` variables, beside any the installation file declares; the dashboard
 changes them after that. A spot class can be set to fall back: when AWS refuses spot
@@ -62,7 +61,7 @@ five minutes, then tries spot again. Each time AWS refuses again, the wait doubl
 On AWS [the control plane sizes the runners' groups itself](<feature:Runners start when a workspace waits for one, keep the room each kind is told to keep free for the next, and stop when nothing runs>). It knows what nothing else does: that
 a workspace is waiting, and when the last one stopped.
 
-- With no runner up, the first workspace to start waits in *Waiting for a host* while the control
+- With no runner up, the first workspace to start waits in *Waiting for a runner* while the control
   plane asks for one. It is placed on the runner as soon as it registers.
 - When workspaces wait, the control plane places them, as placement would, on the runners there
   are, the runners already coming, and new ones of the class, and asks at once for every new
@@ -75,7 +74,7 @@ a workspace is waiting, and when the last one stopped.
   to 30 minutes. A launch AWS refuses holds the class the same way, and a workspace waiting says
   why no runner comes.
 
-A host class can keep room free, its **buffer**, so that the next workspace does not wait for a
+A runner class can keep room free, its **buffer**, so that the next workspace does not wait for a
 runner to start: a number of workspaces of a size, or a share of the class's workspaces where that
 is more, up to limits in cores and memory. The control plane places that room as it places a
 waiting workspace, and keeps up the runners it needs, even with nothing running. A class's buffer
@@ -125,6 +124,6 @@ had not yet uploaded.
   turns this off.
 
 [The owner is told by email](<feature:A workspace's owner is told by email when it waits for them or something happened to it, each event switchable>):
-when a workspace is held after its host was lost, when a stop could not be taken, when it was
-stopped for not responding, and when it was moved off a lost host. Each event can be switched
+when a workspace is held after its runner was lost, when a stop could not be taken, when it was
+stopped for not responding, and when it was moved off a lost runner. Each event can be switched
 off.

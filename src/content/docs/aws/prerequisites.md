@@ -12,7 +12,7 @@ reads:
 
 - [OpenTofu](https://opentofu.org/docs/intro/install/) 1.11 or newer.
 - The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html),
-  signed in to the account: `aws sts get-caller-identity` answers.
+  logged in to the account: `aws sts get-caller-identity` answers.
 - The [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html),
   for a shell on a machine.
 

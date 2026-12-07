@@ -26,7 +26,7 @@ describe how, mechanism by mechanism; none of them is a guarantee.
 
 - **[Isolation](/security/isolation/).** Every workspace is a virtual machine with its own kernel.
   Its QEMU runs as its own user, in an empty network namespace and a bounded cgroup, and reaches
-  nothing on the host but what it is handed.
+  nothing on the runner but what it is handed.
 - **Network.** A workspace reaches nothing until a policy allows it, a DNS question for a name the
   policy does not name included. Its traffic to the runner's own networks and the cloud's metadata
   service is dropped before any policy is read, and nothing dials into it: what comes in is a

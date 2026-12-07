@@ -31,7 +31,7 @@ be destroyed by a plan.
 
 What the runner had not uploaded is lost. Every workspace can be moved to another runner by its
 owner (`spin workspace recover`), or automatically if the installation allows it. See
-[Runners and hosts](/concepts/runners/#when-a-runner-is-lost).
+[Runners](/concepts/runners/#when-a-runner-is-lost).
 
 ## Losing the control plane's or the proxy's machine
 

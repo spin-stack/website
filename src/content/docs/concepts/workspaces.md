@@ -27,8 +27,8 @@ Each returns once the workspace is running; `--no-wait` returns at once.
 - **Size.** `--size` names one of the installation's sizes, which `spin workspace sizes` lists;
   without it, the default one. See [Resources](#resources).
 - **Name.** Lower-case letters, digits and hyphens, starting with a letter, at most 55
-  characters. Names are unique in the installation, because a workspace's name is its host
-  name. Every command takes the name or the id.
+  characters. Names are unique in the installation, because a workspace's name is its hostname.
+  Every command takes the name or the id.
 - **Image.** Without `--image`, the installation's default: the base image of the machine the
   installation runs, which is Ubuntu. An administrator can limit which images may be used. See
   [Images](/concepts/images/).

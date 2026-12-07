@@ -49,7 +49,7 @@ logs, and what leaves the region, at EC2's price per GB; they depend on what you
 | KMS keys | Three: the installation's encryption, identity and volume keys | $1 a month per key version |
 | Route 53 | Two hosted zones | $0.50 a month each |
 | S3 | What the volumes, the database's archive, logs, documents and certificates hold | S3 Standard, $0.023 per GB a month |
-| CloudWatch | The flow log and the machines' boot logs, <Value name="logRetentionDays" /> | Cents a month at a few hosts |
+| CloudWatch | The flow log and the machines' boot logs, <Value name="logRetentionDays" /> | Cents a month at a few runners |
 
 There is no NAT gateway, no load balancer and no interface endpoint: every machine has its own
 public address, and the bucket is reached through a gateway endpoint, which is free.
@@ -75,12 +75,12 @@ and a gp3 root disk.
   once for every new runner they need, up to `max_runners`.
 - When no workspace has run, started or waited for
   [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), it empties the group,
-  unless the host class keeps room free (its buffer, Admin → Runners). The default class keeps
+  unless the runner class keeps room free (its buffer, Admin → Runners). The default class keeps
   none.
 - While workspaces run on other runners, it gives back a runner that has held nothing only it
   has for as long, one at a time, unless that runner keeps the class's buffer.
 
-[Runners and hosts](/concepts/runners/#scaling-from-zero) has the details. A workspace nobody uses
+[Runners](/concepts/runners/#scaling-from-zero) has the details. A workspace nobody uses
 is suspended, and so is one that runs past the installation's limit, so a forgotten workspace
 does not keep a runner up all night ([Workspaces](/concepts/workspaces/)).
 
@@ -101,7 +101,7 @@ at these prices an hour, against the on-demand list:
 | m8id.8xlarge | $2.09 | $0.72 ($0.47 to $1.32) | $0.75 ($0.62 to $1.05) |
 | r8id.8xlarge | $2.66 | $1.00 ($0.67 to $2.13) | $1.02 ($0.77 to $1.43) |
 
-The control plane makes a group for each host class, and the default class's asks for all six types the defaults match (the four above, and m8id and r8id 12xlarge), with the price-capacity-optimized strategy, in every
+The control plane makes a group for each runner class, and the default class's asks for all six types the defaults match (the four above, and m8id and r8id 12xlarge), with the price-capacity-optimized strategy, in every
 zone the installation has a subnet in (up to
 [`availability_zones`](/reference/terraform/controlplane/#availability_zones)), and with Capacity
 Rebalancing on; a runner it takes away is held for
@@ -119,7 +119,7 @@ aws ec2 get-spot-placement-scores --region us-east-1 --region-names us-east-1 --
   --instance-types c8id.8xlarge c8id.12xlarge m8id.8xlarge m8id.12xlarge r8id.8xlarge r8id.12xlarge
 ```
 
-When AWS has no spot capacity, the group keeps asking for it. A host class can be set to fall
+When AWS has no spot capacity, the group keeps asking for it. A runner class can be set to fall
 back instead: the control plane starts the group's new runners on demand for five minutes, then
 asks for spot again, and each time AWS refuses again the wait doubles, up to 30 minutes. Runners
 already started on demand stay until they are given back. It is off for the default
@@ -168,7 +168,7 @@ when it is passed.
 |---|---|
 | `runner_idle_minutes` | How long runners stay up once nothing runs, and how long a spare one is kept |
 | `max_runners` | The most runners at once, 2 by default |
-| A host class's buffer (Admin → Runners) | Room kept free so the next workspace does not wait for a runner to start: a runner kept up while nothing runs. The default class keeps none |
+| A runner class's buffer (Admin → Runners) | Room kept free so the next workspace does not wait for a runner to start: a runner kept up while nothing runs. The default class keeps none |
 | `runner_spot = false` | On-demand runners: more expensive, never reclaimed |
 | `runner_instance_types`, `runner_vcpus` | Smaller or larger runners |
 | `instance_type`, `proxy_instance_type` | The size of the control plane and the proxy |

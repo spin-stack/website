@@ -61,7 +61,7 @@ wrote. A snapshot's memory has a key of its own (above), destroyed at once.
 The database alone opens none of them, and no apply ever makes or sees the encryption key. The
 install writes two secrets to Parameter Store, which only the control plane's role reads. The first
 administrator's one-time password goes through a write-only attribute, so it never reaches
-OpenTofu's state, and it opens nothing after the first sign-in replaces it. The CA's key is in the
+OpenTofu's state, and it opens nothing after the first login replaces it. The CA's key is in the
 state on purpose, which is why the state is encrypted with KMS.
 
 ## In transit

@@ -31,7 +31,7 @@ which already sets `runner_idle_minutes` and `max_runners`). Its
 `runner_spot`. Every argument, with its default, is in the [module reference](/reference/terraform/root/).
 
 Some arguments seed the installation when it is made: `runner_instance_types`, `runner_vcpus` and
-`runner_spot` its default host class (Admin → Runners), and `max_runners` and
+`runner_spot` its default runner class (Admin → Runners), and `max_runners` and
 `runner_idle_minutes` its settings.
 On an installation already running, a change to one of them in the module is
 [a proposal an administrator applies or dismisses](/admin/configuration/#the-config-file-seeds),
@@ -83,8 +83,8 @@ module "spin" {
 **Trades.** The runner goes once nothing has run for `runner_idle_minutes`, at night as by day:
 no setting gives it back sooner at certain hours, so each evening it stays up that long after the
 last workspace stops. The first workspace after the runner has gone waits while a new one starts
-(*Waiting for a host*). A lower `runner_idle_minutes` saves runner hours and makes that wait more
-frequent. A buffer on the host class (Admin → Runners) would take the wait away and keep a runner
+(*Waiting for a runner*). A lower `runner_idle_minutes` saves runner hours and makes that wait more
+frequent. A buffer on the runner class (Admin → Runners) would take the wait away and keep a runner
 up all night; the default class keeps none.
 
 **A smaller runner.** Most of one person's bill is a runner of 32 vCPUs or more kept up for a few
@@ -96,7 +96,7 @@ cores of work, and the parts that run all the time. A runner of 8 vCPUs would cu
 
 The module accepts it, and the default class's group then asks for the 2xlarge sizes of the default families with
 local NVMe. In the model above, it takes one person from about $165 to about $100 a month. **No installation has run runners that small.** A size that grows as large as the runner leaves
-nothing for the host itself, so keep sizes well under it
+nothing for the runner itself, so keep sizes well under it
 ([Installation settings](/admin/configuration/)); with `max_runners` at its default, a workspace
 that does not fit on the first runner starts another, and once both are full it waits for room.
 
@@ -120,7 +120,7 @@ module "spin" {
   on the first ([Scaling from zero](/concepts/runners/#scaling-from-zero)).
 - `runner_rollout = "rolling"`: with the default, `idle`, a new release reaches the runners only
   once the fleet empties, which a fleet with a workspace that never stops does not. Rolling
-  replaces them at an update, each workspace suspended and resumed on the new host
+  replaces them at an update, each workspace suspended and resumed on the new runner
   ([Update](/aws/update/)).
 - A budget: a workspace that runs for days keeps a runner up for days, and the bill shows it.
 
@@ -166,7 +166,7 @@ module "spin" {
 
 **Trades.** On a busy morning the second runner is asked for as soon as a workspace does not fit
 on the first, and that workspace waits while it starts. Once every runner is up, a workspace that
-does not fit waits for room. A buffer of a workspace or two on the host class (Admin → Runners)
+does not fit waits for room. A buffer of a workspace or two on the runner class (Admin → Runners)
 would take away the first wait, and keep a runner up through the night.
 
 **Not tried.** How many workspaces fit on a runner. [The bill](/admin/operations/#the-bill) shows
@@ -230,7 +230,7 @@ module "spin" {
 
 **Trades.** Spot capacity for many runners at once is less sure than for one: AWS's placement
 score for the default types fell at 20 runners in us-east-1 and held in us-west-2 on the day it was
-read ([Spot](/aws/cost/#spot)). A host class can fall back to on demand when spot is refused
+read ([Spot](/aws/cost/#spot)). A runner class can fall back to on demand when spot is refused
 (Admin → Runners). The control plane and the proxy are still one machine each
 ([Limitations](/overview/limitations/#where-it-runs)). Prebuilds keep their disks in the bucket
 until retired, which an administrator can make automatic for unused ones in the installation's
