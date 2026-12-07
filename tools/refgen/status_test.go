@@ -141,13 +141,14 @@ func TestAProofLinksAProcedureOnlyWhereTheAPIHasPages(t *testing.T) {
 // its tests by are not words of it, and an acronym stays one.
 func TestATestIsCaptionedByTheSentenceItsNameIs(t *testing.T) {
 	for name, want := range map[string]string{
-		"TestAWorkspaceBootsARealGuest":                     "A workspace boots a real guest",
-		"TestE2E_APIKeyCRUD":                                "API key CRUD",
-		"TestE2E_AURLOpensTheWorkspaceItNames":              "A URL opens the workspace it names",
-		"TestHostsAMoveTakesARunningWorkspaceToAnotherHost": "A move takes a running workspace to another host",
-		"TestTheCarriedVSCodeServerRunsOffline":             "The carried VS Code server runs offline",
-		"TestHTTP2ToABrokeredNameIsTheRealHosts":            "HTTP/2 to a brokered name is the real hosts",
-		"TestTheAgentCLIsAreOnPath":                         "The agent CLIs are on path",
+		"TestAWorkspaceBootsARealGuest":                              "A workspace boots a real guest",
+		"TestE2E_APIKeyCRUD":                                         "API key CRUD",
+		"TestE2E_AURLOpensTheWorkspaceItNames":                       "A URL opens the workspace it names",
+		"TestHostsAMoveTakesARunningWorkspaceToAnotherHost":          "A move takes a running workspace to another host",
+		"TestTheCarriedVSCodeServerRunsOffline":                      "The carried VS Code server runs offline",
+		"TestHTTP2ToABrokeredNameIsTheRealHosts":                     "HTTP/2 to a brokered name is the real hosts",
+		"TestTheAgentCLIsAreOnPath":                                  "The agent CLIs are on path",
+		"TestAChatGPTPlanOpenAIRefusesToRefreshIsARefusedCredential": "A ChatGPT plan OpenAI refuses to refresh is a refused credential",
 	} {
 		if got, ok := testCaption(name); !ok || got != want {
 			t.Errorf("testCaption(%q) = %q, %v; want %q", name, got, ok, want)
