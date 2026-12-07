@@ -3,14 +3,14 @@ title: Projects and repositories
 metaTitle: "Projects: open a repository's workspace from a URL"
 description: How a project ties a repository to the shape of its workspace, and how you open one from a URL, prebuild its refs and connect your GitHub account.
 reads:
-  - "spin:cmd/cli/cmd/project.go@v20261114.01"
-  - "spin:cmd/cli/cmd/project_prebuild.go@v20261114.01"
-  - "spin:cmd/cli/cmd/open.go@v20261114.01"
-  - "spin:cmd/cli/cmd/git.go@v20261114.01"
+  - "spin:cmd/cli/cmd/project.go@v20261206.02"
+  - "spin:cmd/cli/cmd/project_prebuild.go@v20261206.02"
+  - "spin:cmd/cli/cmd/open.go@v20261206.02"
+  - "spin:cmd/cli/cmd/git.go@v20261206.02"
 ---
 
 A project is [a repository and the shape of the workspace that opens it](<feature:Projects of the installation: a repository and the shape of the workspace that opens it, shared with everyone or some>).
-The shape is the image, the preset and the network policies. The project also names the ref a
+The shape is the image, the size and the network policies. The project also names the ref a
 workspace opens at.
 
 The guest of a workspace made from a project clones the repository into
@@ -23,16 +23,21 @@ making projects to its administrators, with `project_creation` in the
 [configuration file](/reference/configuration/file/).
 
 ```bash
-spin project create --name <name> --repository <https-url> --ref <branch> --preset <preset>
+spin project create --name <name> --repository <https-url> --ref <branch> --size <size>
 spin project list
 ```
 
-Everybody signed in sees a project until its admins share it with only some people and teams.
-A share is saved whole: what you do not name is no longer shared. Admins always see the project.
+Everybody signed in sees a project until its admins stop sharing it with everyone and share it
+with some people and teams instead. Each share or unshare changes one person, one team or
+everyone, and leaves every other share as it is. A person is named by the email they log in with
+or by their user id, and `--admin` makes them an admin of the project too. A project keeps at
+least one admin.
 
 ```bash
-spin project share <slug> --team <team> --admin <user-id>
-spin project share <slug> --everyone --admin <user-id>
+spin project share <slug> --team <team>
+spin project share <slug> alice@example.com --admin
+spin project unshare <slug> --everyone
+spin project unshare <slug> alice@example.com
 ```
 
 Whoever sees a project opens workspaces from it, in a team of theirs. See
@@ -56,8 +61,8 @@ The project is found by its repository among the projects you see. When more tha
 A plain repository URL opens at the project's ref. A workspace can also be
 [opened at a commit or at a pull request, which is checked out as `pr-<n>`](<feature:A workspace opened at a commit or a pull request, checked out as pr-%3Cn%3E>).
 
-The workspace is made in `--team`, or in your personal team, and sized by the project's preset
-unless `--preset` names another. `spin open` ends in `spin ssh`, which logs in with a key you
+The workspace is made in `--team`, or in your personal team, and sized by the project's size
+unless `--size` names another. `spin open` ends in `spin ssh`, which logs in with a key you
 added (`spin ssh-key add`), unless you pass `--no-connect`.
 
 To open a project by its slug instead of a URL:

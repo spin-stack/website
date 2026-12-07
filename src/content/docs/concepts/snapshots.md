@@ -1,11 +1,11 @@
 ---
 title: Snapshots and rollback
 metaTitle: "Snapshots and rollback: memory, diff and clone"
-description: Disk and memory snapshots, restoring and resetting a workspace, diffing two snapshots, cloning, and sharing a snapshot with others.
+description: Disk and memory snapshots, restoring a workspace, diffing two snapshots, cloning, and sharing a snapshot with others.
 reads:
-  - "spin:cmd/cli/cmd/snapshot.go@v20261121.03"
-  - "spin:cmd/cli/cmd/share.go@v20261121.03"
-  - "spin:docs/storage/README.md@v20261121.03"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261206.02"
+  - "spin:cmd/cli/cmd/snapshot_share.go@v20261206.02"
+  - "spin:docs/storage/README.md@v20261206.02"
 ---
 
 A snapshot is a point in a workspace's life that you can come back to. It is read-only and
@@ -14,16 +14,16 @@ lives in the installation's bucket, so it does not depend on any runner.
 ## Taking one
 
 ```bash
-spin snapshot create api --description "before the migration" --wait
-spin snapshot create api --with-memory --wait
+spin snapshot create api --note "before the migration"
+spin snapshot create api --with-memory
 ```
 
 Both are built features with the tests that prove them: [disk snapshots](<feature:Snapshots of a running workspace's disk>) and [snapshots with memory](<feature:Snapshots with memory, resumed with their processes>).
 
 A snapshot is taken of a **running** workspace. The workspace is first asked to write what it
 holds in memory to its disk; then the runner seals the disk and uploads what changed since the last
-snapshot. It is usable once it is *published*; `--wait`
-returns then.
+snapshot. It is usable once it is *published*, which `spin snapshot create` waits for unless
+`--no-wait`.
 
 - **Disk only** (the default): the files, as the workspace had just saved them. A workspace that
   does not answer in time is snapshotted anyway, as a power cut would leave its disk.
@@ -36,10 +36,10 @@ key, so nothing can read it again, even from an older version of the object in t
 ## Going back
 
 ```bash
-spin workspace stop api --wait
+spin workspace stop api
 spin workspace restore api <snapshot-id>        # the disk only; the workspace must be stopped
 spin workspace restore api <snapshot-id> --with-memory   # the whole machine; may be running
-spin workspace reset api                        # back to what it was created from
+spin workspace restore api                      # back to what it was created from
 ```
 
 - A **disk restore** puts the disk back to the snapshot. The workspace keeps its name, keys,
@@ -50,8 +50,8 @@ spin workspace reset api                        # back to what it was created fr
 - A **memory restore** puts the whole machine back to the instant of the snapshot. It works on
   a stopped workspace, and on a running one, which is put back where it runs. It too gives up
   what the workspace wrote after the snapshot.
-- A **reset** goes back to the image or snapshot the workspace was created from. Nothing is
-  uploaded or downloaded, so it is the fastest way back.
+- A **restore with no snapshot** goes back to the image or snapshot the workspace was created
+  from. Nothing is uploaded or downloaded, so it is the fastest way back.
 
 ## Seeing what changed
 
@@ -76,7 +76,7 @@ filesystem, and one package install changes tens of thousands of files.
 Any published snapshot you can see is a starting point for a new workspace:
 
 ```bash
-spin workspace create --name retry --from-snapshot <snapshot-id> --wait
+spin workspace create retry --from <snapshot-id>
 ```
 
 The new workspace is a clone: it reads through the snapshot's layers and writes only its own.
@@ -84,13 +84,19 @@ This is how you run the same starting state many times, for an agent's attempts 
 
 ## Sharing
 
-[A snapshot can be shared with another user, or made public](<feature:Share a snapshot with a person or make it public, and create a workspace from it>):
+[A snapshot can be shared with a person, or with everyone](<feature:Share a snapshot with a person or with everyone, and create a workspace from it>)
+logged in to the installation. A person is named by the email they log in with or by their user id:
 
 ```bash
-spin share add <snapshot-id> alice@example.com
-spin share public <snapshot-id>
-spin share browse            # snapshots shared with you
+spin snapshot share <snapshot-id> alice@example.com
+spin snapshot share <snapshot-id> --everyone
+spin snapshot shares <snapshot-id>        # the people it is shared with
+spin snapshot unshare <snapshot-id> alice@example.com
+spin snapshot unshare <snapshot-id> --everyone
+spin snapshot shared                      # snapshots shared with you
 ```
+
+Unsharing with everyone keeps the people it is shared with by name.
 
 Sharing hands over the **whole disk**, including anything left on it, such as
 `/root/.ssh/authorized_keys` or a token in a dotfile. Before a snapshot is shared, Spinbox scans it
@@ -100,8 +106,8 @@ for credentials, and [refuses the share until you acknowledge what it found](<fe
 When someone creates a workspace from a snapshot you shared, the first boot removes your
 identity from it: SSH keys, shell history and credentials.
 
-An administrator decides whether sharing is allowed at all, and whether snapshots may be made
-public.
+An administrator decides whether sharing is allowed at all, and whether snapshots may be shared
+with everyone; sharing with everyone is off by default.
 
 ## Deleting
 
