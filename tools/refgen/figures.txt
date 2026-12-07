@@ -11,7 +11,7 @@
 admin/configuration.md | seven days | spin:internal/controlplane/settings/registry.go has "Key: SessionDurationHours, Type: spinv1.SettingType_SETTING_TYPE_INT, Default: "168""
 admin/hosts.mdx | 24 hours | spin:internal/controlplane/server/runnertokenserver/runnertoken.go#registrationTokenExpiry = 24h
 admin/hosts.mdx | 30 days | spin:internal/controlplane/server/runnertokenserver/runnertoken.go#maxRegistrationTokenExpiry = 720h
-admin/observability.md | fifteen minutes | spin:internal/installation/install/units/spin-vmbackup.timer has "OnUnitActiveSec=15min"
+admin/observability.md | fifteen minutes | spin:internal/controlplane/app/stores.go#rotateEvery = 15m
 admin/observability.md | 30 days | spin:internal/logstore/logstore.go has "PlatformLogs: 30,"
 admin/observability.md | 7 days | spin:internal/logstore/logstore.go has "WorkspaceLogs: 7,"
 admin/observability.md | 7 days | spin:internal/logstore/logstore.go has "Traces: 7}"
@@ -20,13 +20,15 @@ admin/observability.md | thirty seconds | spin:internal/installation/boot/files/
 admin/recovery.md | five minutes | spin:internal/pgserver/server.go#ArchiveTimeoutSeconds = 300
 admin/recovery.md | five minutes | spin:internal/pgserver/server.go#ArchiveTimeoutSeconds = 300
 admin/users.md | seven days | spin:internal/controlplane/settings/registry.go has "Key: SessionDurationHours, Type: spinv1.SettingType_SETTING_TYPE_INT, Default: "168""
+admin/users.md | 7 days | spin:internal/controlplane/server/teamserver/invitations.go#invitationLasts = 168h
 aws/cost.mdx | Three months | not a figure: a heading naming the period the cost table prices
 aws/cost.mdx | a month | not a figure: the unit of a price (S3's per GB, gp3's per GB, a KMS key, a Route 53 zone) and of the month the estimates add up to
 aws/cost.mdx | an hour | not a figure: the unit of a price (a public IPv4 address, a spot or on-demand instance)
 aws/cost.mdx | 20 GB | spin-terraform-aws:modules/controlplane/proxy.tf has "volume_size = 20"
 aws/cost.mdx | a day | spin-terraform-aws:bootstrap/cost.tf has "an installation has run for a day"
 aws/cost.mdx | 30 days | not held: the window of AWS's spot price history the table was read over, on 2026-11-19
-aws/cost.mdx | 30 minutes | spin:internal/controlplane/domain/autoscale/autoscale.go#OnDemandFor = 30m
+aws/cost.mdx | five minutes | spin:internal/controlplane/domain/autoscale/growth.go#firstBackoff = 5m
+aws/cost.mdx | 30 minutes | spin:internal/controlplane/domain/autoscale/growth.go#mostBackoff = 30m
 aws/cost.mdx | 50 TB | not held: an AWS fact, the first tier of S3 Standard's price
 aws/cost.mdx | a week | spin:internal/controlplane/settings/registry.go has "DefaultWorkspaceTrashDays = 7"
 aws/cost.mdx | 31 days | spin-terraform-aws:modules/controlplane/bucket.tf has "noncurrent_days = var.object_lock_days + 1"
@@ -41,22 +43,24 @@ aws/setup.md | ten minutes | not a figure: an estimate ("About") of the first br
 aws/setup.md | a few minutes | not a figure: an estimate of how long a first runner takes to come up
 aws/troubleshooting.md | a few minutes | not a figure: an estimate of how long certificate issuance takes after DNS resolves
 aws/troubleshooting.md | three times | spin:internal/lifecycle/budget.go#GenerationAttempts = 3
+aws/troubleshooting.md | 15 minutes | spin:internal/controlplane/domain/autoscale/growth.go#ProvisionWithin = 15m
 concepts/network.mdx | two minutes | spin:internal/runner/network/nft/resolved.go#resolvedFloor = 2m
 concepts/network.mdx | an hour | spin:internal/runner/network/nft/resolved.go#resolvedCeiling = 1h
 concepts/network.mdx | six hours | spin:internal/runner/network/nft/observe.go#observeWindow = 6h
-concepts/runners.mdx | 30 minutes | spin:internal/controlplane/domain/autoscale/autoscale.go#OnDemandFor = 30m
+concepts/runners.mdx | five minutes | spin:internal/controlplane/domain/autoscale/growth.go#firstBackoff = 5m
+concepts/runners.mdx | 15 minutes | spin:internal/controlplane/domain/autoscale/growth.go#ProvisionWithin = 15m
+concepts/runners.mdx | 30 minutes | spin:internal/controlplane/domain/autoscale/growth.go#mostBackoff = 30m
 concepts/runners.mdx | two minutes | not held: an AWS fact, the spot interruption notice (read from instance metadata in internal/runner/preempt/clouds.go)
 concepts/volumes.mdx | 5 minutes | spin:internal/controlplane/settings/registry.go#DefaultVolumeRPOSeconds = 300
 concepts/volumes.mdx | 30 days | not held: Terraform variable object_lock_days default 30 in modules/controlplane/variables.tf of spin-terraform-aws
 concepts/workspaces.md | 2 GB | spin:internal/controlplane/installconfig/config.go#MinMemoryMB = 2048
-concepts/workspaces.md | 10 GB | spin:internal/controlplane/server/workspaceserver/workspace.go#DefaultDiskGB = 10
 concepts/workspaces.md | three times | spin:internal/lifecycle/budget.go#GenerationAttempts = 3
 concepts/workspaces.md | Ten minutes | spin:internal/controlplane/server/workspaceserver/idle.go#WarnMinutes = 10
 overview/how-it-works.mdx | five minutes | spin:internal/pgserver/server.go#ArchiveTimeoutSeconds = 300
 overview/how-it-works.mdx | a minute | spin:internal/controlplane/domain/reconcile/reconcile.go#Every = 1m
 overview/how-it-works.mdx | three times | spin:internal/lifecycle/budget.go#GenerationAttempts = 3
 overview/how-it-works.mdx | five minutes | spin:internal/controlplane/settings/registry.go#DefaultVolumeRPOSeconds = 300
-overview/one-machine.md | 30 GB | spin:hack/lanes/cmd/lanes/ci.go has "fs.Int("free-gb", 30,"
+overview/one-machine.md | 30 GB | spin:hack/kvm-runner-check.sh has "need_gb=30"
 quickstart.md | few minutes | not a figure: an estimate of how long a runner takes to come up
 security/data.md | 64 KiB | spin:internal/storage/crypto/layer.go#LayerFrameBytes = 65536
 security/data.md | fifteen minutes | spin:internal/controlplane/server/volumeserver/storagecreds.go#StorageCredentialTTL = 15m
