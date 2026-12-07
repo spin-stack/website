@@ -3,8 +3,8 @@ title: Installation settings
 metaTitle: "Installation settings: the file and the dashboard"
 description: "How an installation is configured: the file that seeds it, the dashboard that edits it, and how a changed file becomes a proposal."
 reads:
-  - "spin:configs/spin-example.yaml@v20261121.03"
-  - "spin:internal/controlplane/installconfig/apply.go@v20261121.03"
+  - "spin:configs/spin-example.yaml@v20261206.02"
+  - "spin:internal/controlplane/installconfig/apply.go@v20261206.02"
 ---
 
 An installation's settings live in its database, and an administrator edits all of them in the
@@ -22,7 +22,7 @@ module "spin" {
 ```
 
 When the control plane starts, [it creates each item of the file that the installation does not
-have yet](<feature:Installation settings seeded from a file; a change in the file is a proposal to apply or dismiss>): a setting, a preset, a network policy. From then on, the dashboard is where they change.
+have yet](<feature:Installation settings seeded from a file; a change in the file is a proposal to apply or dismiss>): a setting, a size, a network policy, a host class. From then on, the dashboard is where they change.
 
 When the file later says something different about an item, the control plane does **not** write
 over what an administrator decided. It records the difference as a **proposal**, and the dashboard
@@ -44,8 +44,8 @@ The whole file, with the comment on every field, is in the
 
 ## What it holds
 
-The installation's settings, who may register, the sizes a workspace may be created with, and the
-network policies it may run under. Each block, with every field and its default, is in the
+The installation's settings, who may register, the sizes a workspace may be created with, the
+network policies it may run under, and the host classes, the kinds of runner. Each block, with every field and its default, is in the
 [config file reference](/reference/configuration/file/), written from the example file the
 control plane's own test reads.
 
@@ -68,8 +68,9 @@ and a few have a page of their own that checks them before they are written, suc
 store and the mail server. Among the ones an administrator changes:
 
 - **Session length**: seven days by default, at most fourteen.
-- **Sharing**: whether workspaces may be shared (on by default), and whether ports and snapshots
-  may be made public (off by default).
+- **Sharing**: whether workspaces may be shared (on by default), and whether a published port may
+  be reached by anybody with its address and a snapshot shared with everyone logged in, one
+  setting (off by default).
 - **Rate limits** on sign-in and on the API.
 - **Telemetry**: which traces and metrics are kept. See [Observability](/admin/observability/).
 - **A root shell on a runner**: whether another administrator approves each one, and how long it
