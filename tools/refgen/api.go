@@ -40,6 +40,21 @@ type apiOperation struct {
 	} `json:"responses"`
 }
 
+// A unary procedure's body is plain JSON; a streaming one's is only Connect's enveloped JSON, and
+// connect-openapi says that by giving it no application/json.
+func (op *apiOperation) stream() bool {
+	_, plain := op.RequestBody.Content["application/json"]
+	return !plain
+}
+
+// body is the schema of a request or response, by the content type the procedure is posted with.
+func (op *apiOperation) body(c map[string]struct{ Schema apiSchema }) apiSchema {
+	if op.stream() {
+		return c["application/connect+json"].Schema
+	}
+	return c["application/json"].Schema
+}
+
 type apiDoc struct {
 	Info  struct{ Description string }         `json:"info"`
 	Tags  []struct{ Name, Description string } `json:"tags"`
@@ -77,7 +92,7 @@ func apiPages(spin string) (map[string][]byte, error) {
 			return nil, fmt.Errorf("%s: %s is not one service's POST", openAPIPath, path)
 		}
 		byTag[op.Tags[0]] = append(byTag[op.Tags[0]], proc{path, op.Summary, op})
-		for _, s := range []apiSchema{op.RequestBody.Content["application/json"].Schema, op.Responses["200"].Content["application/json"].Schema} {
+		for _, s := range []apiSchema{op.body(op.RequestBody.Content), op.body(op.Responses["200"].Content)} {
 			link[s.Ref] = fmt.Sprintf("/reference/api/%s/#%s", strings.ToLower(op.Tags[0]), strings.ToLower(op.Summary))
 		}
 	}
@@ -128,12 +143,15 @@ func apiPages(spin string) (map[string][]byte, error) {
 			if d := oneLine(p.op.Description); d != "" {
 				fmt.Fprintf(&b, "%s\n\n", prose(d))
 			}
+			if p.op.stream() {
+				b.WriteString("A stream: Connect's streaming protocol, `application/connect+json`, not the plain JSON a unary procedure takes.\n\n")
+			}
 			for _, part := range []struct {
 				label string
 				s     apiSchema
 			}{
-				{"Request", p.op.RequestBody.Content["application/json"].Schema},
-				{"Response", p.op.Responses["200"].Content["application/json"].Schema},
+				{"Request", p.op.body(p.op.RequestBody.Content)},
+				{"Response", p.op.body(p.op.Responses["200"].Content)},
 			} {
 				fmt.Fprintf(&b, "**%s**\n\n", part.label)
 				if err := fields(&b, doc.Components.Schemas[strings.TrimPrefix(part.s.Ref, "#/components/schemas/")], link); err != nil {
