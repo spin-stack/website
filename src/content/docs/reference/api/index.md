@@ -21,11 +21,13 @@ curl -s https://app.example.com/spin.v1.WorkspaceService/ListWorkspaces \
 
 ## Services
 
+- [TaskService](/reference/api/taskservice/): TaskService is a person's agent tasks, as the Inbox reads and puts them away: their own, the. owner's of the workspace each ran in. A key bound to a team or projects reaches the tasks of. those alone. A team's tasks have no procedure yet.
+- [TeamService](/reference/api/teamservice/): 26 procedures
+- [SettingsService](/reference/api/settingsservice/): 10 procedures
 - [PasskeyService](/reference/api/passkeyservice/): PasskeyService is a person's passkeys: WebAuthn credentials of their account, under the. installation's base domain (internal/passkey). A passkey signs a challenge the control plane. issued, never a document: what turns a session into a key that logs in (SSHKeyService.AddSSHKey) is an assertion of one, so a session alone - stolen, or an agent's - is no shell.
 - [AuthService](/reference/api/authservice/): 17 procedures
-- [WorkspaceService](/reference/api/workspaceservice/): 58 procedures
-- [SettingsService](/reference/api/settingsservice/): 6 procedures
-- [AdminService](/reference/api/adminservice/): AdminService manages installation-wide settings, user management, and resource presets. Only accessible to instance administrators.
+- [AdminService](/reference/api/adminservice/): AdminService manages installation-wide settings, user management, and sizes. Only accessible to instance administrators.
+- [ChangeService](/reference/api/changeservice/): ChangeService tells a signed-in person which of their things changed, as the database writes. them. It says only what and which: the page reads the thing again with the procedure that. answers it, so who may read what is decided there, as for any other read.
 - [ExecService](/reference/api/execservice/): ExecService runs commands and moves files in a running workspace, as its root, for a caller who. is no terminal: a program or an agent holding a key with workspace:exec. The control plane logs. in over the same session a terminal's goes over (a host's stream from the guest's vsock, met at. the control plane rather than at the relay) with a certificate of its own for five minutes, and. every call is recorded with who made it and on which credential (audit: workspace_exec).
 - [ForgeService](/reference/api/forgeservice/): ForgeService is a person's account on a forge, connected through the installation's GitHub App. (spin#758): the control plane keeps the token, lists the person's repositories with it, and a. host's egress proxy sets it on their workspaces' brokered requests. No workspace holds it.
 - [HostService](/reference/api/hostservice/): 9 procedures
@@ -34,7 +36,7 @@ curl -s https://app.example.com/spin.v1.WorkspaceService/ListWorkspaces \
 - [ProjectService](/reference/api/projectservice/): ProjectService is the installation's projects (spin#720): a repository and the shape of the. workspace that opens it (CreateWorkspaceRequest.project_id). Anybody signed in makes one where. the installation lets everybody (the setting project_creation), and is its first admin. A project is seen by everybody while it is shared with everyone, and otherwise by its admins and. whom it is shared with; the instance's admins see and administer every one. Whoever sees one. opens workspaces from it, in a team of theirs.
 - [RunnerTokenService](/reference/api/runnertokenservice/): 4 procedures
 - [SetupService](/reference/api/setupservice/): SetupService handles initial platform setup and admin bootstrap. Most endpoints require admin authentication, except GetSetupStatus and PasswordLogin.
-- [ShareService](/reference/api/shareservice/): ShareService manages snapshot sharing. Snapshots can be shared with specific users or made public. Users can create new workspaces from shared snapshots.
+- [ShareService](/reference/api/shareservice/): Who may create a workspace from a snapshot besides its owner: the people it is shared with, or. everybody logged in to the installation.
 - [SSHKeyService](/reference/api/sshkeyservice/): SSHKeyService is the keys that log in as the person, to every workspace that lets them in: a key. of their own, for good, or a browser's or a CLI's enrolled for twelve hours. Each is added with an. assertion of a passkey of theirs (PasskeyService), so a session alone adds none.
-- [TeamService](/reference/api/teamservice/): 20 procedures
+- [WorkspaceService](/reference/api/workspaceservice/): 60 procedures
 - [Types](/reference/api/types/): every message and enum the procedures name
