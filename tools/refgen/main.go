@@ -309,6 +309,7 @@ func spinHalf(spin, docs, src string, pages map[string][]byte, outputsDir, featu
 	for _, c := range []func() ([]string, error){
 		func() ([]string, error) { return checkLimits(docs, rows) },
 		func() ([]string, error) { return checkEnv(docs, spin) },
+		func() ([]string, error) { return checkWords(docs, spin) },
 		func() ([]string, error) { return checkFeatureLinks(docs, rows) },
 		func() ([]string, error) { return checkCardFeatures(docs, src, rows) },
 		func() ([]string, error) { return checkSaid(docs, src, unsaidList, rows) },
