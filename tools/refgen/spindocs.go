@@ -19,7 +19,7 @@ import (
 // command the document quotes that the CLI no longer has fails here, and is fixed in spin.
 var spinDocs = []struct{ doc, page, metaTitle, description string }{
 	{"docs/access.md", "use/access.md", "Who gets into your workspaces: passkeys, keys, guests", "Who logs in to a workspace, the passkey that adds a key or a guest, and what a workspace applies of your settings."},
-	{"docs/runners.md", "admin/runners.md", "", "What draining, cordoning, activating and revoking a runner do, what each leaves behind, and how to bring the capacity back."},
+	{"docs/runners.md", "admin/runners.md", "Taking a runner out: cordon, drain, remove, revoke", "What cordoning, draining, removing and revoking a runner do, what each leaves behind, and how to undo it."},
 }
 
 // spinDocPages writes each of spinDocs under docs from the checkout spin, at commit, and says
