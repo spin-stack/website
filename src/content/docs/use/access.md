@@ -11,15 +11,12 @@ editUrl: false
 A workspace lets in you, its owner, and the guests you let in, each with a key that logs in as
 them. A key logs in as you only once you add it with your **passkey**: somebody with your session,
 an agent or an API key cannot add one, and so gets no shell in your workspace and lets nobody in.
-The one API key that runs commands in your workspaces is one you made with your passkey and the
-`workspace:exec` scope, for a program to use (`spin.v1.ExecService`); every call it makes is in
-the audit log. Give it `keys:delegate` and it makes keys of its own for the agents it starts
-(`spin mcp` serves them the API): each holds no more than it does - its scopes, team, projects,
-end, and how many workspaces and cores all of them hold - and goes when you revoke it.
+The one API key that runs commands in your workspaces is one you made with your passkey, for a
+program to use; [Agents](/use/agents/) says how.
 
 The control plane decides who logs in, at every session: it certifies a key of yours, for five
 minutes, into a workspace you own or are a guest of. It also holds what it needs to serve you: your
-token on a forge, within what its app may do, and your team's secrets. `docs/security/README.md`
+token on a forge, within what its app may do, and your team's secrets. [Known gaps](/reference/security/known-gaps/)
 says what this does not protect. Protect a repository's branches on the forge, and keep a team's
 secrets as references, which your cloud's own log records the reading of.
 
@@ -44,13 +41,17 @@ sign-in. Nothing you made is lost: your keys and workspaces are your account's.
 - **This browser's key.** The browser's terminal and editor make a key of their own, one no script
   can read out, and your passkey adds it for twelve hours. Until then they ask you nothing.
 
+Inside a workspace you logged in to, `spin` acts as you for twelve hours at most and only while a
+session of yours is open on your computer. It runs and trashes your workspaces and reads the rest,
+and it does nothing your passkey is asked for and nothing that cannot be undone.
+
 `spin ssh-key list` shows both, with when a browser's runs out. A key you delete logs in nowhere
 from the next session; one already open goes on until it ends.
 
 ## What you set, and what a workspace applies
 
 Your settings - your dotfiles and the command that installs them, your login shell, environment,
-editor settings and Taskfile, and a workspace's own environment (`--env`) - are what a workspace
+VS Code settings and Taskfile, and a workspace's own environment (`--env`) - are what a workspace
 applies. Each workspace is given only what is its own: another workspace's environment never
 reaches it, and a workspace with a guest in it, or cloned from somebody else's snapshot, is given
 none of your dotfiles, environment or Taskfile. Letting a guest into a workspace that already
@@ -65,12 +66,15 @@ whoever made it put there.
 
 ## Sharing a workspace
 
-`spin workspace guests add <workspace> <email>` (or the workspace's *Access* tab) lets a person in,
-confirmed with your passkey. They log in with a key of their own, as you do.
+`spin workspace share <workspace> <email | user id>` (or the workspace's *Access* tab) lets a person
+in, confirmed with your passkey. They log in with a key of their own, as you do. `spin workspace
+guests <workspace>` lists who you shared it with. A port, a snapshot and a project are shared the
+same way: `spin port share`, `spin snapshot share` and `spin project share`, each naming the person
+by their email or their user id, and `unshare` beside each.
 
 A guest can connect, see the workspace and open its ports as private. A guest cannot change who
 logs in, or the workspace itself through spin: no start, stop, snapshot or delete. Inside the
 machine, a guest is root, as you are: share a workspace with somebody you trust with it.
 
-`spin workspace guests remove` takes a guest out: their next session is refused, and one already
+`spin workspace unshare <workspace> <email | user id>` takes a guest out: their next session is refused, and one already
 open goes on until it ends.

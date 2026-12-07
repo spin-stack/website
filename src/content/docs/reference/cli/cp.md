@@ -17,24 +17,16 @@ One of the two is <workspace>:<path>, a path in the workspace (relative to the u
 home); the other is a path here. The copy is SFTP over the same brokered connection as
 'spin ssh', with the same key.
 
-Examples:
-  spin cp ./dist my-workspace:/srv/app/
-  spin cp my-workspace:build.log .
-
 Usage:
   spin cp <from> <to> [flags]
 
-Flags:
-  -h, --help[=true|false]    help for cp
-  -i, --identity string      Identity file (private key)
-      --start[=true|false]   Start the workspace first if it is stopped
-      --timeout duration     How long to wait for the workspace to be running; by default, until the control plane gives up on it
-  -u, --user string          User to copy as (default "root")
+Examples:
+  spin cp ./dist demo:/srv/app/
+  spin cp demo:build.log .
 
-Global Flags:
-      --config string        config file (default is $HOME/.spin/config.yaml)
-  -o, --output string        text for a person, or json: one document of what the API answered, and no prose (default "text")
-      --profile string       named profile to use; SPIN_PROFILE names it when this flag does not (default "default")
-      --traceparent string   the W3C traceparent of the span this command is part of; its own span is sent to the installation unless the profile says telemetry: false
+Flags:
+  -i, --identity string     The SSH private key to log in with
+  -u, --login-user string   The user in the workspace to copy as (default "root")
+      --start               Start the workspace first if it is stopped
 ```
 
