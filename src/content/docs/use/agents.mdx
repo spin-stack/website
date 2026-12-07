@@ -3,10 +3,11 @@ title: Automation and API keys
 metaTitle: "Automation and API keys for agents and CI"
 description: Give an agent or a CI job a key of its own and a whole machine to work in, and review and undo its work with snapshots, diffs and clones.
 reads:
-  - "spin:cmd/cli/cmd/apikey.go@v20261121.03"
-  - "spin:cmd/cli/cmd/exec.go@v20261121.03"
-  - "spin:cmd/cli/cmd/mcp.go@v20261121.03"
-  - "spin:docs/access.md@v20261121.03"
+  - "spin:cmd/cli/cmd/apikey.go@v20261206.02"
+  - "spin:cmd/cli/cmd/exec.go@v20261206.02"
+  - "spin:cmd/cli/cmd/mcp.go@v20261206.02"
+  - "spin:docs/access.md@v20261206.02"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261206.02"
 ---
 
 import Output from '../../../components/Output.astro';
@@ -20,16 +21,16 @@ so far.
 ## In four calls
 
 ```bash
-spin workspace create --name task-1 --wait -o json
+spin -o json workspace create task-1
 spin exec task-1 -- make test
-spin snapshot diff task-1 <after-id> --from <before-id> -o json
+spin -o json snapshot diff task-1 <after-id> --from <before-id>
 spin workspace delete task-1
 ```
 
-<Output name="diff.json" caption="spin snapshot diff task-1 <after-id> --from <before-id> -o json" lang="json" ins="FILE_CHANGE_KIND_ADDED" mark="FILE_CHANGE_KIND_MODIFIED" del="FILE_CHANGE_KIND_REMOVED" />
+<Output name="diff.json" caption="spin -o json snapshot diff task-1 <after-id> --from <before-id>" lang="json" ins="FILE_CHANGE_KIND_ADDED" mark="FILE_CHANGE_KIND_MODIFIED" del="FILE_CHANGE_KIND_REMOVED" />
 
-Every command prints JSON with `-o json`: the whole answer, each file's type, mode, size and hash
-on both sides. A model reading this site starts at
+`workspace create` waits until the workspace runs. With `-o json` the diff is the whole answer:
+each file's type, mode, size and hash on both sides. A model reading this site starts at
 [`/llms.txt`](/llms.txt), and every page has a Markdown twin. The control plane's API is in
 [the API reference](/reference/api/).
 
@@ -50,10 +51,13 @@ Two scopes are apart from the rest. `workspace:exec` [runs commands and reads an
 your workspaces through the API](<feature:A program runs a command and reads and writes files in a workspace through the API, with a key that holds workspace:exec, every call recorded with the key it came on>), as root: a key that holds it is made with your passkey, in the
 dashboard, and every call it makes is in the audit log. `keys:delegate` lets a key make keys of
 its own, for the agents it starts: each holds no more than it does - its scopes, team, projects,
-end, and how many workspaces and cores all of them have on runners at once (`--max-workspaces`,
-`--max-cores`; a stopped workspace counts for neither) -
-and goes when it is revoked. `spin mcp` [serves an agent the API on such a key](<feature:An agent works in workspaces through `spin mcp` on a key delegated to it: never more than the key it came from - scopes, team, projects, end, how many workspaces and cores its tree holds - and revoked with it>):
-see [its reference](/reference/cli/mcp/).
+end, how many workspaces all of them have running at once and how many cores those hold
+(`--max-workspaces`, `--max-cpu`), and how long each workspace they make lasts
+(`--max-workspace-minutes`) - and goes when it is revoked. `spin mcp` [serves an agent the API on
+such a key](<feature:An agent works in workspaces through `spin mcp` on a key delegated to it: never more than the key it came from - scopes, team, projects, end, how many workspaces and cores its tree holds, how long each workspace it makes lasts - and revoked with it>):
+see [its reference](/reference/cli/mcp/). [A chat app or a hosted agent reaches the same tools at
+the installation's `/mcp`](<feature:A chat app or a hosted agent works in workspaces through the installation's MCP server, by its URL (`/mcp`), on a key delegated to it: the tools `spin mcp` has, each reaching what the key does>),
+`https://app.<domain>/mcp`, on a key delegated to it.
 
 Give it to the agent through the environment:
 
@@ -63,17 +67,20 @@ export SPIN_TOKEN=<api-key>
 spin -o json workspace list
 ```
 
-The CLI needs no config file with these set. `-o json` makes every answer one JSON document.
+The CLI needs no config file with these set. `-o json` makes an answer one JSON document;
+`spin help output` names the few commands that write otherwise.
 
 ## What the agent can reach
 
 An agent that creates its own workspace usually names no network policy, so the workspace runs
-under the installation's `default_network_tags`, and under `offline` if there are none. This is
+under the installation's `default_network_policies`, with any its size adds, and under `offline`
+if all of that is none. This is
 where an administrator decides what an agent may reach: for example a policy that allows your
 Git host and your package registry, and nothing else. See [Network and
 egress](/concepts/network/).
 
-Afterwards, `spin workspace egress <workspace>` shows what it reached and what it was refused.
+Afterwards, `spin workspace egress <workspace>` shows what it reached, and an administrator's
+`spin workspace denials <workspace>` what its policy refused.
 
 The key the agent talks to its provider with need not be on the disk at all: see [An agent
 without keys](/use/agent-keys/).
@@ -83,18 +90,18 @@ without keys](/use/agent-keys/).
 The pattern for reviewing an agent's work before you accept it:
 
 ```bash
-spin workspace create --name task-142 --from-snapshot <base-snapshot> --wait
-spin snapshot create task-142 --description before --wait
+spin workspace create task-142 --from <base-snapshot>
+spin snapshot create task-142 --note before
 
 # ... the agent works in task-142, with spin exec or over SSH ...
 
-spin snapshot create task-142 --description after --wait
+spin snapshot create task-142 --note after
 spin snapshot diff task-142 <after> --from <before> --under /srv/app
 ```
 
 - Like the diff: keep the workspace, or take what it produced.
 - Do not like it: stop the workspace and `spin workspace restore task-142 <before>`.
-- Want to try again from the same point: create another workspace `--from-snapshot <before>`.
+- Want to try again from the same point: create another workspace `--from <before>`.
 
 ## Many attempts at once
 
@@ -110,7 +117,7 @@ spin exec task-142 -w /srv/app -- make test
 echo $?
 ```
 
-It exits with the command's exit status and needs no network path to the workspace, so it
+It exits with the command's exit status, or 255 for a failure of spin's own, as `ssh` does, and needs no network path to the workspace, so it
 composes with the agent's own tools ([Running one command](/use/editors/#running-one-command)).
 
 ## The API
