@@ -32,6 +32,16 @@
 	},
 	{
 		"area": "Workspaces",
+		"name": "A workspace given an end, by its create or the key that made it, within the installation's furthest: erased with its disk at it, or when deleted before it, never kept in the trash; spin workspace get and list say its time left, and its page in the dashboard counts it down beside End, which erases it now",
+		"state": "built",
+		"proof": "e2e:TestAWorkspaceGivenAnEndIsErasedAtIt",
+		"note": "The page's countdown and End are the dashboard's unit tests'; no lane opens the page of a workspace with an end in a browser.",
+		"endToEnd": [
+			"go:internal/e2e.TestAWorkspaceGivenAnEndIsErasedAtIt"
+		]
+	},
+	{
+		"area": "Workspaces",
 		"name": "Idle suspend, with a question before it that a keep answers",
 		"state": "built",
 		"proof": "e2e:TestAWorkspaceNobodyUsesIsSuspendedUnlessKeptOrHeld",
@@ -129,9 +139,10 @@
 		"name": "Open a repository, branch, commit or pull request from its URL, in the dashboard (/launch) and from the terminal",
 		"state": "built",
 		"proof": "cli:open --no-connect",
-		"note": "From the terminal; the dashboard's /launch page makes the same create and has no test of its own against the stack.",
+		"note": "",
 		"endToEnd": [
-			"go:cmd/cli.TestE2E_AURLOpensTheWorkspaceItNames"
+			"go:cmd/cli.TestE2E_AURLOpensTheWorkspaceItNames",
+			"pw:launch.spec.ts:A repository's URL pasted into /launch opens it in a workspace"
 		]
 	},
 	{
@@ -188,7 +199,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "The owner's shell, environment, editor settings, Taskfile and dotfiles reach the guest as they save them",
+		"name": "The owner's shell, environment, VS Code settings, Taskfile and dotfiles reach the guest as they save them",
 		"state": "built",
 		"proof": "e2e:TestAWorkspacesOwnEnvironmentIsInItsOwnersLoginShell",
 		"note": "",
@@ -199,17 +210,25 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "Reset a disk to what it was created from",
+		"name": "Restore a disk to what it was created from",
 		"state": "built",
-		"proof": "cli:workspace reset",
+		"proof": "cli:workspace restore",
 		"note": "",
 		"endToEnd": [
-			"go:cmd/cli.TestE2E_ResetPutsAWorkspaceBackToWhatItWasCreatedFrom"
+			"go:cmd/cli.TestE2E_ARestoreWithNoSnapshotPutsAWorkspaceBackToWhatItWasCreatedFrom"
 		]
 	},
 	{
 		"area": "Workspaces",
-		"name": "What a workspace grew to is asked for and never recorded",
+		"name": "A size recommended from what a workspace used each day, which placement sets aside",
+		"state": "built",
+		"proof": "cli:workspace get",
+		"note": "",
+		"endToEndGap": "No lane runs a workspace for the five days a recommendation is trusted after: the days through the usage sampler to the book and the book to placement are the recommend package's test against the database, the answer GetWorkspace and ListWorkspaces give its server test."
+	},
+	{
+		"area": "Workspaces",
+		"name": "A workspace's recommended size is its own, and never applied",
 		"state": "not",
 		"proof": "",
 		"note": ""
@@ -217,6 +236,51 @@
 	{
 		"area": "Workspaces",
 		"name": "Placement cannot be told which kind of host a workspace belongs on",
+		"state": "not",
+		"proof": "",
+		"note": ""
+	},
+	{
+		"area": "Workspaces",
+		"name": "A size that includes the desktop: an X server, openbox and Chromium served from boot as an agent's user, kept through a memory checkpoint, and a workspace with a viewer open is not idle",
+		"state": "built",
+		"proof": "e2e:TestAWorkspaceOfASizeThatIncludesTheDesktopServesItFromBoot",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAWorkspaceOfASizeThatIncludesTheDesktopServesItFromBoot",
+			"go:internal/e2e.TestAWorkspaceNobodyUsesIsSuspendedUnlessKeptOrHeld"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A workspace's desktop is a published port, private to its owner from its create, shared or made public as any port is",
+		"state": "built",
+		"proof": "e2e:TestTheDesktopIsAPrivatePortItsOwnerOpens",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestTheDesktopIsAPrivatePortItsOwnerOpens"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A workspace's page draws its desktop: KasmVNC's own client in a frame that logs in through the dashboard, with the keys and the clipboard both ways",
+		"state": "built",
+		"proof": "rpc:spin.v1.AuthService/ApproveWorkspaceSignIn",
+		"note": "",
+		"endToEnd": [
+			"pw:desktop.spec.ts:draws in its tab, takes keys and the clipboard both ways, and is measured while it scrolls"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "Nothing but the workspace's page shows a desktop: not a browser-only view or a terminal command",
+		"state": "not",
+		"proof": "",
+		"note": ""
+	},
+	{
+		"area": "Workspaces",
+		"name": "A desktop is ready only after a boot: nothing starts one from a snapshot with it drawn",
 		"state": "not",
 		"proof": "",
 		"note": ""
@@ -266,7 +330,7 @@
 	},
 	{
 		"area": "Snapshots",
-		"name": "Share a snapshot with a person or make it public, and create a workspace from it",
+		"name": "Share a snapshot with a person or with everyone, and create a workspace from it",
 		"state": "built",
 		"proof": "e2e:TestACloneOfASnapshotRegistersAsItself",
 		"note": "",
@@ -328,7 +392,17 @@
 	},
 	{
 		"area": "Network",
-		"name": "Brokered names: the host's proxy stands in and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role",
+		"name": "A size names policies its workspaces start under, beside what their create names or the installation's default",
+		"state": "built",
+		"proof": "e2e:TestAWorkspaceOfASizeUnderWebReachesTheWebUnasked",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAWorkspaceOfASizeUnderWebReachesTheWebUnasked"
+		]
+	},
+	{
+		"area": "Network",
+		"name": "Brokered names: the runner's egress proxy stands in and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role",
 		"state": "built",
 		"proof": "cli:team secret set",
 		"note": "The team secret's value is read at the origin; the forge token, identity and cloud role injections have no test against the stack.",
@@ -354,6 +428,39 @@
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestABrokeredRequestIsSeenAsTheProxyReadIt"
+		]
+	},
+	{
+		"area": "Network",
+		"name": "Each lookup refused and each brokered request, by who asked, found after the machine stops and across workspaces",
+		"state": "built",
+		"proof": "e2e:TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
+			"go:internal/e2e.TestABrokeredNameForTheAgentIsTheAgentsAlone"
+		]
+	},
+	{
+		"area": "Network",
+		"name": "Refused lookups and brokered requests across the installation, by name, who asked and outcome, over a window; an agent's failed run that was refused says so and leads to its workspace's record",
+		"state": "built",
+		"proof": "rpc:spin.v1.LogService/CountEgress",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
+			"pw:egress.spec.ts:a failed run says the agent was refused and leads to the record, and still says it after the machine stops; the admin finds it there too"
+		]
+	},
+	{
+		"area": "Network",
+		"name": "An agent's failed run that was refused still says so after its workspace stops, from the runner's egress lines of that workspace, which only its owner reads",
+		"state": "built",
+		"proof": "rpc:spin.v1.LogService/ListWorkspaceEgress",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
+			"pw:egress.spec.ts:a failed run says the agent was refused and leads to the record, and still says it after the machine stops; the admin finds it there too"
 		]
 	},
 	{
@@ -422,9 +529,9 @@
 	},
 	{
 		"area": "Network",
-		"name": "Published ports at https://{port}-{workspace}.{domain}: private, whitelisted or public",
+		"name": "Published ports at https://{port}-{workspace}.{domain}: private, shared or public",
 		"state": "built",
-		"proof": "cli:port expose",
+		"proof": "cli:port publish",
 		"note": "",
 		"endToEnd": [
 			"go:cmd/proxy.TestAPublicPortIsReachedWithNoSessionAtAll",
@@ -533,34 +640,91 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "An agent UI: T3 Code in a workspace as its agent user, over the owner's SSH session - from `spin agent` on the person's computer, or in the workspace's Agent tab in the dashboard, which frames the client and carries it over a passkey's session",
+		"name": "An agent UI: T3 Code in a workspace as its agent user, over the owner's SSH session - from `spin agent` on the person's computer, or in the dashboard's Agents, one client with every workspace of the person's as an environment, carried over a passkey's session",
 		"state": "built",
 		"proof": "cli:agent --port",
-		"note": "The lane has no provider credential, so no test has a model answer through the brokered egress: the server is reached, as the agent's user, and nothing is asked of it. The browser's test drives the page with a virtual authenticator, which no real passkey's maker vouches for.",
+		"note": "The lane has no provider credential: its agent opens on its team's key at hack/fakemodel beside the control plane, which accepted it. That fake answers a turn through the host's egress proxy in TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked; the tests that drive the agent's tasks and approvals have it answered by hack/fakemodel on the workspace's loopback, which a test holds and lets go turn by turn. The browser's test drives the page with a virtual authenticator, which no real passkey's maker vouches for.",
 		"endToEnd": [
 			"go:internal/e2e.TestTheSupervisorRunsTheAgentForItsOwner",
 			"go:cmd/cli.TestE2E_TheAgentIsServedOnThisComputerWhileTheSessionIsOpen",
-			"pw:agent.spec.ts:a passkey signs the person in, and the agent runs in their workspace from the dashboard"
+			"pw:agent.spec.ts:a first passkey made on the agent's page signs the person in, and the agent runs in their workspace",
+			"go:internal/e2e.TestAnAgentsTasksComeToEveryStateAndOutliveTheirWorkspace"
 		]
 	},
 	{
 		"area": "Workspaces",
-		"name": "Claude Code and Codex signed in from the agent's page: each CLI's own login, run by the supervisor as the agent's user, its credentials kept in the agent's home and never passing through the page",
+		"name": "Nothing signs Claude Code or Codex in inside a workspace: the agent's page shows a CLI without a credential as missing, with a link to the team's model keys",
 		"state": "built",
-		"proof": "rpc:spin.vm.v1.AgentService/BeginLogin",
-		"note": "The lane has no provider account: it begins a login and sees the provider's page, and finishing one is the unit tests' on each CLI's own output.",
+		"proof": "rpc:spin.vm.v1.AgentService/AuthStatus",
+		"note": "In a workspace whose team has no model key, AuthStatus answers each CLI missing, BeginLogin and FinishLogin answer unimplemented over the supervisor's socket, and no CLI's sign-in runs. The page's strip is the dashboard's unit tests'.",
 		"endToEnd": [
-			"go:internal/e2e.TestTheSupervisorRunsTheAgentForItsOwner"
+			"go:internal/e2e.TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked"
 		]
 	},
 	{
 		"area": "Workspaces",
-		"name": "A person signs Claude Code and Codex in once: every workspace of theirs, plain or a project's, is handed the same credentials and hands back each refresh and logout, and a workspace that names a guest holds none",
+		"name": "A workspace's agent opens only on a credential its provider accepted: the workspace page's Open is off with the reason and a link to the team's model keys until one is, the API's Start and `spin agent` refuse with the same reason, and one answer decides both that and the routes the guest is given",
 		"state": "built",
-		"proof": "e2e:TestAPersonSignsInToTheAgentOnceForEveryWorkspaceOfTheirs",
-		"note": "The lane has no provider account: its login is the file the CLI writes, written as the agent's user. Only a workspace its owner's alone through all it came from holds them: a project opened from its prebuild does, but not a prebuild's build, a copy of another person's snapshot, or one made before the release that keeps the mark.",
+		"proof": "rpc:spin.v1.WorkspaceService/GetAgentReadiness",
+		"note": "The lane's provider is hack/fakemodel beside the control plane; a key it refuses is not kept, so the Go lane has it refuse a key it took and checks the key again, and the browser's makes a kept key refused in the database, as that check would. A key never asked and one whose provider gave no answer are the reader's unit tests'.",
 		"endToEnd": [
-			"go:internal/e2e.TestAPersonSignsInToTheAgentOnceForEveryWorkspaceOfTheirs"
+			"go:internal/e2e.TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked",
+			"go:cmd/cli.TestE2E_TheAgentIsRefusedWhereNoKeyItsProviderAcceptedOpensIt",
+			"pw:agent-readiness.spec.ts:the agent opens only once its team's key is one its provider accepted, without a reload"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A person's own Claude subscription signs Claude Code in, in the workspaces they keep alone where the team gives no Anthropic key: the runner's egress proxy sets its token on the agent's requests, and no workspace holds it",
+		"state": "built",
+		"proof": "e2e:TestAPersonsSubscriptionIsSetOnlyOnTheirOwnAgentsRequests",
+		"note": "The lane has no Anthropic account: the token is checked with hack/fakemodel, and the proxy sets it on the echo gateway a policy brokers, where the request is seen as it arrived. The real check of a token against Anthropic is #2376.",
+		"endToEnd": [
+			"go:internal/e2e.TestAPersonsSubscriptionIsSetOnlyOnTheirOwnAgentsRequests",
+			"go:internal/e2e.TestASubscriptionAnthropicRefusesIsNotKept"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A person's own ChatGPT plan signs Codex in, in the workspaces they keep alone where the team gives no OpenAI key: the control plane holds and refreshes its tokens, one refresh at a time, the runner's egress proxy sets the access token on the agent's requests, and the workspace holds a placeholder auth.json",
+		"state": "built",
+		"proof": "e2e:TestCodexTakesAPersonsChatGPTPlanThroughTheProxy",
+		"note": "The lane has no ChatGPT account: the plan is checked at the echo, which stands in for chatgpt.com under a policy that brokers it, and refreshed at hack/fakemodel, which rotates a refresh token and refuses one it rotated or one with spin-fake-refused in it. Codex sends a turn only once the backend answers its workspace routing discovery, which the echo cannot, so the lane sees what Codex sends as a turn starts and not the turn; that the turn follows openai_base_url to the plan's URL is the guest's unit tests'. That two workspaces asking at once refresh once is the unit tests'.",
+		"endToEnd": [
+			"go:internal/e2e.TestCodexTakesAPersonsChatGPTPlanThroughTheProxy",
+			"go:internal/e2e.TestAPersonsChatGPTPlanIsRefreshedWhileTheAgentWorks",
+			"go:internal/e2e.TestAChatGPTPlanOpenAIRefusesToRefreshIsARefusedCredential"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A team's own model key is the credential of Claude Code and Codex: the runner's egress proxy sets it on the agent's requests to the provider or the team's gateway, and the workspace holds a placeholder",
+		"state": "built",
+		"proof": "rpc:spin.v1.TeamService/SetModelKey",
+		"note": "Where a brokered rule of the installation's injects the provider's model_key. The lane's provider is hack/fakemodel beside the stack, at model.test: Claude Code's turn reaches it through the egress proxy with the team's key, and is refused once the fake refuses that key. A gateway's bearer token, and Codex's configuration, are the unit tests'.",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "How much a workspace's agent does without asking is the installation's and its team's to decide: each new T3 Code thread starts in their runtime mode, auto-accept-edits unless they say otherwise, and none goes above their ceiling",
+		"state": "built",
+		"proof": "rpc:spin.v1.TeamService/SetAgentPolicy",
+		"note": "The guest writes T3 Code's managed policy as root, which T3 Code reads as it starts: it holds the agent, not the owner, who is root in the workspace. The lane sets a team's ceiling at approval-required and has the agent's command wait on its person; that the document is one T3 Code's schema takes, for every policy, is the unit tests'. A team's admin sets it on the team's page, which says who decides each value in force.",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentUnderItsTeamsCeilingAsksBeforeItsCommandRuns",
+			"pw:teams.spec.ts:an owner sets the team's ceiling, and reads back what is in force"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A team's model key is asked of its provider when it is saved and again on request: a key the provider refuses is not kept, one it could not be asked of is kept unchecked with why, and the answer is listed",
+		"state": "built",
+		"proof": "rpc:spin.v1.TeamService/CheckModelKey",
+		"note": "The lane's provider is hack/fakemodel beside the stack, at model.test, which stands in for Anthropic's API: no lane holds a provider key. OpenAI's request, a timeout and a certificate the control plane does not trust are the unit tests'.",
+		"endToEnd": [
+			"go:internal/e2e.TestATeamsModelKeyIsAskedOfItsProviderBeforeItIsKept"
 		]
 	},
 	{
@@ -575,12 +739,54 @@
 	},
 	{
 		"area": "Workspaces",
+		"name": "A size can include the agent: its workspaces serve T3 Code from boot and keep it serving while they run, an open finds it there, and a memory checkpoint resumes it serving",
+		"state": "built",
+		"proof": "e2e:TestAWorkspaceOfASizeThatIncludesTheAgentServesItFromBoot",
+		"note": "That a kept server is never stopped for being idle is the sweep's unit test on a clock the test moves: no lane waits half an hour.",
+		"endToEnd": [
+			"go:internal/e2e.TestAWorkspaceOfASizeThatIncludesTheAgentServesItFromBoot"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A size can boot shirudo: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, and placement keeps them to runners that hold one",
+		"state": "built",
+		"proof": "rpc:spin.v1.AdminService/CreateSize",
+		"note": "The create's refusal while the installation has no bootstrap, and placement on a runner that holds one, are the workspace server's test against the database: the e2e stack's one runner holds the bootstrap from the control plane's start.",
+		"endToEnd": [
+			"go:internal/e2e.TestAShirudoWorkspaceRunsItsInstallationsSealAndItsRootCannotMoveTheMark",
+			"go:internal/e2e.TestTheControlPlaneMakesItsHostsShirudoBootstrapOnceAndNoKeyLeavesIt"
+		]
+	},
+	{
+		"area": "Workspaces",
 		"name": "The agent's chats listed on the workspace - titles, paths and times, never a message - reported by its supervisor",
 		"state": "built",
 		"proof": "rpc:spin.v1.WorkspaceService/ListAgentThreads",
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestTheAgentsThreadsAreListed"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "Wherever a workspace is shown - the workspace list, its page - its agent says whether it is working, waiting for you and on what (an approval, a question, a card left open after its turn), or idle, and opens that thread in one click",
+		"state": "built",
+		"proof": "rpc:spin.v1.WorkspaceService/ListWorkspaces",
+		"note": "The lane's agent works and waits on hack/fakemodel, which stands in for Anthropic's API: the workspace says it works, waits on a command, and is idle. A question and a card left open after a turn are the reader's unit tests' on fixtures of T3 Code's schema, and the page's half the dashboard's.",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsTasksComeToEveryStateAndOutliveTheirWorkspace"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A person's agent tasks: each thread that ran is a task past its workspace, listed open, done today or all, with its workspace's state and since when, and marked done, snoozed until a time or taken back - the Inbox at /, grouped by what each asks of the person, with how many need them in the sidebar; `spin task` lists them with each run's state and what it asks of the person, shows one and what happened to it, and puts it away",
+		"state": "built",
+		"proof": "rpc:spin.v1.TaskService/ListTasks",
+		"note": "The lane's agent, on hack/fakemodel, which stands in for Anthropic's API, takes a task through working, waiting on an approval and finished, and another to failed, each with its events, and both are closed and kept once their workspace is erased. In the dashboard's lane the same agent asks for approval 20 times, and each request comes into Needs you on an open Inbox, the sidebar's count and the tab's title with it, timed against 2 s at p95; every other kind of row is inbox.spec.ts's, from answers of its own. Done, snooze and undo are the procedures' unit tests' and the cross-account test's.",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsTasksComeToEveryStateAndOutliveTheirWorkspace",
+			"pw:guest-to-inbox.spec.ts:a request in the guest is a row in Needs you in under 2 s at p95"
 		]
 	},
 	{
@@ -623,12 +829,22 @@
 	},
 	{
 		"area": "Access",
-		"name": "An agent works in workspaces through `spin mcp` on a key delegated to it: never more than the key it came from - scopes, team, projects, end, how many workspaces and cores its tree holds - and revoked with it",
+		"name": "An agent works in workspaces through `spin mcp` on a key delegated to it: never more than the key it came from - scopes, team, projects, end, how many workspaces and cores its tree holds, how long each workspace it makes lasts - and revoked with it",
 		"state": "built",
 		"proof": "cli:mcp",
 		"note": "",
 		"endToEnd": [
 			"go:cmd/cli.TestE2E_AnAgentDrivesAWorkspaceThroughMCPOnADelegatedKey"
+		]
+	},
+	{
+		"area": "Access",
+		"name": "A chat app or a hosted agent works in workspaces through the installation's MCP server, by its URL (`/mcp`), on a key delegated to it: the tools `spin mcp` has, each reaching what the key does",
+		"state": "built",
+		"proof": "e2e:TestAnAgentDrivesAWorkspaceThroughTheMCPURLOnADelegatedKey",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentDrivesAWorkspaceThroughTheMCPURLOnADelegatedKey"
 		]
 	},
 	{
@@ -642,6 +858,20 @@
 		]
 	},
 	{
+		"area": "Access",
+		"name": "An agent cannot see or drive a desktop: `spin mcp` has no screenshot, click or keys",
+		"state": "not",
+		"proof": "",
+		"note": ""
+	},
+	{
+		"area": "Access",
+		"name": "Spin is not an OAuth provider: no app acts for a person within the scopes they grant",
+		"state": "not",
+		"proof": "",
+		"note": ""
+	},
+	{
 		"area": "Teams and projects",
 		"name": "Teams, with owner, admin and member",
 		"state": "built",
@@ -649,6 +879,16 @@
 		"note": "",
 		"endToEnd": [
 			"go:cmd/cli.TestE2E_ATeamRoleIsWhatItsHolderMayDo"
+		]
+	},
+	{
+		"area": "Teams and projects",
+		"name": "A team invites an address with no account: it is a member at its first login within 7 days, admitted past the allowlist",
+		"state": "built",
+		"proof": "rpc:spin.v1.TeamService/AddMember",
+		"note": "Mailed when the installation has a mail server; without one, whoever invited sends the person the team's page. Not when registration is closed. A workspace, port, snapshot or project is still shared only with somebody who has signed in.",
+		"endToEnd": [
+			"go:cmd/cli.TestE2E_AnAddressATeamInvitesIsAMemberOnceItLogsIn"
 		]
 	},
 	{
@@ -740,6 +980,17 @@
 	},
 	{
 		"area": "Administration",
+		"name": "The egress proxy's brokered rules - the names it stands in for, for whom, and the header it sets from which credential - edited by an administrator in Admin → Network or with `spin admin policy set`, each saying the credential it sets, whether the provider took it, and who runs under it",
+		"state": "built",
+		"proof": "cli:admin policy set",
+		"note": "Hosts take the rule with the rest of the policies on their next heartbeat. The lane's origin is httpbin.org, which echoes the header the proxy set: hack/fakemodel is on the node, which no machine reaches.",
+		"endToEnd": [
+			"go:internal/e2e.TestABrokeredRuleAnAdministratorAddsIsWhatAnAgentUnderItReachesWithItsTeamsKey",
+			"pw:brokered-rules.spec.ts:an admin brokers a name for the agent with the team's model key, and a save keeps it brokered"
+		]
+	},
+	{
+		"area": "Administration",
 		"name": "Every installation setting read and changed from the terminal, by the definitions the dashboard and the file use",
 		"state": "built",
 		"proof": "cli:admin settings set",
@@ -748,12 +999,12 @@
 	},
 	{
 		"area": "Administration",
-		"name": "Resource presets",
+		"name": "Workspace sizes: a floor held, a ceiling grown to",
 		"state": "built",
-		"proof": "rpc:spin.v1.AdminService/CreateResourcePreset",
+		"proof": "rpc:spin.v1.AdminService/CreateSize",
 		"note": "",
 		"endToEnd": [
-			"pw:admin.spec.ts:an admin's preset sizes a person's workspace, and is gone once deleted"
+			"pw:admin.spec.ts:an admin's size is offered for a person's workspace, and is gone once deleted"
 		]
 	},
 	{
@@ -854,7 +1105,7 @@
 	},
 	{
 		"area": "Administration",
-		"name": "Runners start when a workspace waits for one and stop when nothing runs",
+		"name": "Runners start when a workspace waits for one, keep the room each kind is told to keep free for the next, and stop when nothing runs",
 		"state": "built",
 		"proof": "rpc:spin.v1.HostService/GetFleet",
 		"note": "",
@@ -884,10 +1135,20 @@
 		"area": "Administration",
 		"name": "A cloud's reclaim warning empties the host before the machine goes",
 		"state": "built",
-		"proof": "e2e:TestACloudsReclaimWarningEmptiesTheHostBeforeAnySignal",
+		"proof": "e2e:TestHostsASpotReclaimLosesNothingAWorkspacePublished",
 		"note": "",
 		"endToEnd": [
-			"go:internal/e2e.TestACloudsReclaimWarningEmptiesTheHostBeforeAnySignal"
+			"go:internal/e2e.TestHostsASpotReclaimLosesNothingAWorkspacePublished"
+		]
+	},
+	{
+		"area": "Administration",
+		"name": "A machine its cloud says is at risk takes nothing new and suspends what nobody uses before any reclaim",
+		"state": "built",
+		"proof": "e2e:TestHostsAMachineAtRiskSuspendsWhatNobodyUsesBeforeAnyReclaim",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestHostsAMachineAtRiskSuspendsWhatNobodyUsesBeforeAnyReclaim"
 		]
 	},
 	{
@@ -1022,7 +1283,7 @@
 		"name": "No GPUs",
 		"state": "limit",
 		"proof": "",
-		"note": "A preset names the class of runner its workspaces run on, and no class hands a workspace a GPU."
+		"note": "A size names the class of runner its workspaces run on, and no class hands a workspace a GPU."
 	},
 	{
 		"area": "Workspaces",
@@ -1082,13 +1343,6 @@
 	},
 	{
 		"area": "Access",
-		"name": "No team invitations",
-		"state": "limit",
-		"proof": "",
-		"note": "A person signs in once before they can be added to a team; a workspace's guests are invited by email."
-	},
-	{
-		"area": "Access",
 		"name": "Team roles are fixed",
 		"state": "limit",
 		"proof": "",
@@ -1099,7 +1353,7 @@
 		"name": "Nothing pages the operator",
 		"state": "limit",
 		"proof": "",
-		"note": "Metrics, logs and traces stay inside the installation; alert rules fire in its Grafana and no contact point tells anyone. A workspace's owner is emailed when it waits for them."
+		"note": "Metrics, logs and traces stay inside the installation; an alert rule fires in its Grafana, whose one contact point is the control plane, and the control plane emails the administrators when the installation has an email server set. An alert is an email, nothing louder. A workspace's owner is emailed when it waits for them."
 	},
 	{
 		"area": "Administration",

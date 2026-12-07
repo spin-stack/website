@@ -13,76 +13,89 @@ sidebar:
 The `spin` command line, one page per command. Each page is the command's own `--help`, and the help of every command under it.
 
 ```
-spin is a CLI tool for managing workspaces on the
-spin platform. Create, start, stop, and share workspaces with ease.
+Spinbox runs your development workspaces: machines with your code, tools and settings
+that you create, open and share from here.
+
+Start here:
+  spin login                   log in to your installation
+  spin workspace create demo   make a workspace, and wait until it runs
+  spin ssh demo                open a shell in it
+  spin code demo               open it in your editor
 
 Usage:
-  spin [flags]
   spin [command]
 
-Available Commands:
-  admin       Administrative commands
-  agent       Run T3 Code in a workspace and use it from this computer
-  api-key     Manage API keys
-  code        Open a workspace in your editor over SSH
-  completion  Generate the autocompletion script for the specified shell
-  cp          Copy files to or from a workspace
-  exec        Run a command in a workspace
-  git         Your accounts on forges: GitHub, connected through this installation's app
-  help        Help about any command
-  login       Authenticate with the platform
-  logout      End the profile's session and forget its login
-  mcp         Serve the Model Context Protocol on stdin and stdout, for an agent to work in workspaces
+Work in a workspace:
   open        Open a repository, branch, commit or pull request from its URL
-  port        Manage exposed ports for workspaces
-  project     Manage projects: a repository and the workspace that opens it
-  settings    Manage user settings
-  share       Manage snapshot sharing
-  smoke       Check an installation does what its API promises, with a workspace of its own
-  snapshot    Take, list and delete a workspace's snapshots
   ssh         SSH into a workspace
-  ssh-config  Make every workspace reachable with plain ssh, as the host spin.<workspace>
-  ssh-key     Manage SSH keys
-  team        Manage teams
-  update      Install the CLI of the release your installation runs
-  version     Print version information
+  code        Open a workspace in your editor over SSH
+  exec        Run a command in a workspace
+  cp          Copy files to or from a workspace
+  agent       Run T3 Code in a workspace and use it from this computer
+
+Workspaces and what they hold:
+  workspace   Create, start, stop and delete workspaces, and see why one is not running
+  snapshot    Take, list, share and delete a workspace's snapshots
+  port        Publish a workspace's ports, and say who reaches them
+  project     Projects: a repository, and the workspace that opens it
+  task        Your agents' tasks, the ones the dashboard's Inbox lists
+
+You and your team:
+  login       Log in to an installation
+  logout      End the profile's session and forget its login
+  whoami      Show who this profile is logged in as
+  team        Teams, who is in them, and what their workspaces share
+  settings    Your shell, environment, dotfiles and editor in every workspace
+  ssh-key     The SSH keys you log in to workspaces with
+  api-key     Keys for scripts and agents to act as you
+  git         Your accounts on forges: GitHub, connected through this installation's app
+
+This computer:
+  ssh-config  Make every workspace reachable with plain ssh, as spin.<workspace>
   vscode      The Spinbox extension for VS Code
-  whoami      Show current user info
-  workspace   Manage workspaces
+  update      Install the CLI of the release your installation runs
+  version     Print this CLI's release, commit and build date
+  completion  Print the script that makes your shell complete spin's commands
+  help        Show the help of a command or a topic
+
+Automation and operators:
+  mcp         Let an agent work in workspaces, over MCP on stdin and stdout
+  smoke       Check an installation does what its API promises, with a workspace of its own
+  admin       Run the installation: its runners, storage, costs, settings and health
 
 Flags:
-      --config string        config file (default is $HOME/.spin/config.yaml)
-  -h, --help[=true|false]    help for spin
-  -o, --output string        text for a person, or json: one document of what the API answered, and no prose (default "text")
-      --profile string       named profile to use; SPIN_PROFILE names it when this flag does not (default "default")
-      --traceparent string   the W3C traceparent of the span this command is part of; its own span is sent to the installation unless the profile says telemetry: false
+      --config string      The config file (default: $HOME/.spin/config.yaml)
+  -h, --help               Show the help of the command it follows
+  -o, --output string      Output format: text, or json for a program ('spin help output') (default "text")
+      --profile string     The login to use, or SPIN_PROFILE's when this flag is not given (default "default")
+      --timeout duration   The longest spin waits for an answer or a state (default: SPIN_TIMEOUT, or each wait's own)
 
 Use "spin [command] --help" for more information about a command.
 ```
 
-- [`spin admin`](/reference/cli/admin/): Administrative commands
-- [`spin agent`](/reference/cli/agent/): Run T3 Code in a workspace and use it from this computer
-- [`spin api-key`](/reference/cli/api-key/): Manage API keys
-- [`spin code`](/reference/cli/code/): Open a workspace in your editor over SSH
-- [`spin cp`](/reference/cli/cp/): Copy files to or from a workspace
-- [`spin exec`](/reference/cli/exec/): Run a command in a workspace
-- [`spin git`](/reference/cli/git/): Your accounts on forges: GitHub, connected through this installation's app
-- [`spin login`](/reference/cli/login/): Authenticate with the platform
-- [`spin logout`](/reference/cli/logout/): End the profile's session and forget its login
-- [`spin mcp`](/reference/cli/mcp/): Serve the Model Context Protocol on stdin and stdout, for an agent to work in workspaces
 - [`spin open`](/reference/cli/open/): Open a repository, branch, commit or pull request from its URL
-- [`spin port`](/reference/cli/port/): Manage exposed ports for workspaces
-- [`spin project`](/reference/cli/project/): Manage projects: a repository and the workspace that opens it
-- [`spin settings`](/reference/cli/settings/): Manage user settings
-- [`spin share`](/reference/cli/share/): Manage snapshot sharing
-- [`spin smoke`](/reference/cli/smoke/): Check an installation does what its API promises, with a workspace of its own
-- [`spin snapshot`](/reference/cli/snapshot/): Take, list and delete a workspace's snapshots
 - [`spin ssh`](/reference/cli/ssh/): SSH into a workspace
-- [`spin ssh-config`](/reference/cli/ssh-config/): Make every workspace reachable with plain ssh, as the host spin.<workspace>
-- [`spin ssh-key`](/reference/cli/ssh-key/): Manage SSH keys
-- [`spin team`](/reference/cli/team/): Manage teams
-- [`spin update`](/reference/cli/update/): Install the CLI of the release your installation runs
-- [`spin version`](/reference/cli/version/): Print version information
+- [`spin code`](/reference/cli/code/): Open a workspace in your editor over SSH
+- [`spin exec`](/reference/cli/exec/): Run a command in a workspace
+- [`spin cp`](/reference/cli/cp/): Copy files to or from a workspace
+- [`spin agent`](/reference/cli/agent/): Run T3 Code in a workspace and use it from this computer
+- [`spin workspace`](/reference/cli/workspace/): Create, start, stop and delete workspaces, and see why one is not running
+- [`spin snapshot`](/reference/cli/snapshot/): Take, list, share and delete a workspace's snapshots
+- [`spin port`](/reference/cli/port/): Publish a workspace's ports, and say who reaches them
+- [`spin project`](/reference/cli/project/): Projects: a repository, and the workspace that opens it
+- [`spin task`](/reference/cli/task/): Your agents' tasks, the ones the dashboard's Inbox lists
+- [`spin login`](/reference/cli/login/): Log in to an installation
+- [`spin logout`](/reference/cli/logout/): End the profile's session and forget its login
+- [`spin whoami`](/reference/cli/whoami/): Show who this profile is logged in as
+- [`spin team`](/reference/cli/team/): Teams, who is in them, and what their workspaces share
+- [`spin settings`](/reference/cli/settings/): Your shell, environment, dotfiles and editor in every workspace
+- [`spin ssh-key`](/reference/cli/ssh-key/): The SSH keys you log in to workspaces with
+- [`spin api-key`](/reference/cli/api-key/): Keys for scripts and agents to act as you
+- [`spin git`](/reference/cli/git/): Your accounts on forges: GitHub, connected through this installation's app
+- [`spin ssh-config`](/reference/cli/ssh-config/): Make every workspace reachable with plain ssh, as spin.<workspace>
 - [`spin vscode`](/reference/cli/vscode/): The Spinbox extension for VS Code
-- [`spin whoami`](/reference/cli/whoami/): Show current user info
-- [`spin workspace`](/reference/cli/workspace/): Manage workspaces
+- [`spin update`](/reference/cli/update/): Install the CLI of the release your installation runs
+- [`spin version`](/reference/cli/version/): Print this CLI's release, commit and build date
+- [`spin mcp`](/reference/cli/mcp/): Let an agent work in workspaces, over MCP on stdin and stdout
+- [`spin smoke`](/reference/cli/smoke/): Check an installation does what its API promises, with a workspace of its own
+- [`spin admin`](/reference/cli/admin/): Run the installation: its runners, storage, costs, settings and health
