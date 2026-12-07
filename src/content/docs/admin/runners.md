@@ -1,6 +1,7 @@
 ---
 title: "Taking a runner out"
-description: "What draining, cordoning, activating and revoking a runner do, what each leaves behind, and how to bring the capacity back."
+metaTitle: "Taking a runner out: cordon, drain, remove, revoke"
+description: "What cordoning, draining, removing and revoking a runner do, what each leaves behind, and how to undo it."
 source: "spin:docs/runners.md"
 editUrl: false
 ---
