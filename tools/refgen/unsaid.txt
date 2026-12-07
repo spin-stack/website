@@ -15,3 +15,13 @@ A host that reboots brings its workspaces back
 A workspace's last hour of CPU, memory and network against what it holds, for its owner
 A host serves only the releases it carries
 Chat mode: the dashboard flips to the person's own chats across their workspaces, grouped by project, with the agent full height and a new chat that makes its workspace
+A workspace given an end, by its create or the key that made it, within the installation's furthest: erased with its disk at it, or when deleted before it, never kept in the trash; spin workspace get and list say its time left, and its page in the dashboard counts it down beside End, which erases it now
+A size recommended from what a workspace used each day, which placement sets aside
+A size that includes the desktop: an X server, openbox and Chromium served from boot as an agent's user, kept through a memory checkpoint, and a workspace with a viewer open is not idle
+A workspace's desktop is a published port, private to its owner from its create, shared or made public as any port is
+A workspace's page draws its desktop: KasmVNC's own client in a frame that logs in through the dashboard, with the keys and the clipboard both ways
+Each lookup refused and each brokered request, by who asked, found after the machine stops and across workspaces
+Refused lookups and brokered requests across the installation, by name, who asked and outcome, over a window; an agent's failed run that was refused says so and leads to its workspace's record
+A size can boot shirudo: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, and placement keeps them to runners that hold one
+The egress proxy's brokered rules - the names it stands in for, for whom, and the header it sets from which credential - edited by an administrator in Admin → Network or with `spin admin policy set`, each saying the credential it sets, whether the provider took it, and who runs under it
+A machine its cloud says is at risk takes nothing new and suspends what nobody uses before any reclaim
