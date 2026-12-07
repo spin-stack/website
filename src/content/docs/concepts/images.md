@@ -3,8 +3,8 @@ title: Images
 metaTitle: "Images: the default, publishing and your own"
 description: "What an image is, the default image, how an administrator publishes and retires images, and how to build your own starting point from a snapshot."
 reads:
-  - "spin:docs/storage/README.md@v20261114.01"
-  - "spin:cmd/cli/cmd/admin_storage.go@v20261114.01"
+  - "spin:docs/storage/README.md@v20261206.02"
+  - "spin:cmd/cli/cmd/admin_storage.go@v20261206.02"
 ---
 
 An image is a disk a workspace can start from. In Spinbox an image **is** a published snapshot
@@ -12,7 +12,7 @@ with a name, its **ref**, such as `python:3.12`. There is no registry and no ima
 workspace from an image clones the snapshot, which copies nothing.
 
 ```bash
-spin workspace create --name web --image <ref> --wait
+spin workspace create web --image <ref>
 ```
 
 ## The default image
@@ -29,7 +29,7 @@ The simplest way to have a workspace start with your tools already installed is 
 
 1. Create a workspace, and install and configure what you need.
 2. Take a snapshot of it.
-3. Create new workspaces from that snapshot with `--from-snapshot`, or share it with your team.
+3. Create new workspaces from that snapshot with `--from`, or share it with your team.
 
 Every workspace created this way is a clone of the same layers, so a hundred of them cost the
 disk space of one, plus what each writes.

@@ -3,8 +3,8 @@ title: Try it on one machine
 metaTitle: "Try Spinbox on one Linux machine with KVM"
 description: The development stack on a single Linux host with KVM - from git clone to a running workspace and a command in it. Not an installation.
 reads:
-  - "spin:taskfiles/e2e.yml@v20261110.01"
-  - "spin:hack/kvm-runner-check.sh@v20261110.01"
+  - "spin:taskfiles/e2e.yml@v20261206.02"
+  - "spin:hack/kvm-runner-check.sh@v20261206.02"
 ---
 
 This is the **development stack**: the control plane, the proxy and the stores in containers,
@@ -17,7 +17,8 @@ nothing in it is backed up, its credentials are public test fixtures, and it ans
 
 - Linux on x86_64, with `/dev/kvm`, `/dev/vhost-vsock` and `/dev/net/tun` usable by you
 - `sudo` without a password: the runner and its machines run as root
-- Docker, with the `compose` and `buildx` plugins
+- Docker, with the `compose` and `buildx` plugins, logged in to `ghcr.io` with a token that reads
+  packages: the stack's stores come from a private package there
 - Go (the version in `go.mod`), [Task](https://taskfile.dev), `pnpm` and `mkcert`
 - 30 GB free on the disk the checkout is on
 
@@ -29,8 +30,8 @@ cd spin
 task doctor
 ```
 
-`task doctor` says what the machine has and fails on the first thing the stack cannot do
-without. `task e2e:up` runs it before building anything.
+`task doctor` says what the machine has, names everything the stack cannot do without, with the
+command that mends each, and then fails. `task e2e:up` runs it before building anything.
 
 ## 2. Bring the stack up
 
@@ -52,7 +53,7 @@ The stack signs in its test user, with an SSH key of their own, in
 ```bash
 root=$PWD user=$PWD/_output/run/e2e/people/user
 spin() { HOME="$user" SSL_CERT_DIR="/etc/ssl/certs:$user/.trust" "$root/bin/spin" "$@"; }
-spin workspace create --name demo --wait --timeout 3m
+spin --timeout 3m workspace create demo
 spin exec demo --no-tty -- uname -a
 ```
 
