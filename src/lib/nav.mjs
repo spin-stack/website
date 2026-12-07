@@ -33,7 +33,7 @@ export const nav = [
 			['Images', 'concepts/images'],
 			['Network and egress', 'concepts/network'],
 			['Ports and sharing', 'concepts/ports'],
-			['Runners and hosts', 'concepts/runners'],
+			['Runners', 'concepts/runners'],
 			['Projects and repositories', 'concepts/projects'],
 		],
 	},
