@@ -58,7 +58,7 @@ jobs:
           cache-dependency-path: |
             go.sum
             versions.yaml
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@d16be7bf91b03b228e6e2caeb2fdf1c53254010f # v20261129.06
       # Read-only, on spin alone: the public sources need no token.
       - id: sources-token
         if: env.SOURCES_APP == 'true'
