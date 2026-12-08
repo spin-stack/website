@@ -1,5 +1,5 @@
 {
-	"generated": "2026-12-07",
+	"generated": "2026-12-08",
 	"blog": "https://blog.spinbox.dev",
 	"posts": [
 		{
@@ -55,6 +55,12 @@
 			"path": "/kitchen/writing-got-cheap-proving-didnt/",
 			"title": "Writing got cheap. Proving didn't.",
 			"date": "2026-12-04"
+		},
+		{
+			"slug": "the-engine-that-served-zeros",
+			"path": "/spinbox/the-engine-that-served-zeros/",
+			"title": "The engine that served zeros",
+			"date": "2026-12-08"
 		}
 	]
 }
