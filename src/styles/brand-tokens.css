@@ -291,3 +291,13 @@
 	--spin-row-item: 52px;
 	--spin-tile: 24px;
 }
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--spin-duration-fast: 0ms;
+		--spin-duration: 0ms;
+		--spin-duration-slow: 0ms;
+		--spin-duration-draw: 0ms;
+		--spin-blink-times: 0;
+		--spin-breathe-times: 0;
+	}
+}

@@ -1,5 +1,5 @@
 {
-	"generated": "2026-12-08",
+	"generated": "2026-12-12",
 	"blog": "https://blog.spinbox.dev",
 	"posts": [
 		{
@@ -61,6 +61,12 @@
 			"path": "/spinbox/the-engine-that-served-zeros/",
 			"title": "The engine that served zeros",
 			"date": "2026-12-08"
+		},
+		{
+			"slug": "a-machine-that-grows-while-it-runs",
+			"path": "/spinbox/a-machine-that-grows-while-it-runs/",
+			"title": "A machine that grows while it runs",
+			"date": "2026-12-09"
 		}
 	]
 }
