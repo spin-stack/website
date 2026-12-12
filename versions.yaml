@@ -31,8 +31,8 @@
 - name: brand
   kind: git
   source: https://github.com/spin-stack/brand
-  version: v20261205.02
-  pin: 9f48e52f6290f0bbb9883c086baa28f0ab83bcf6
+  version: v20261210.01
+  pin: 70a55bb1de16644f07a101839e51e79b69d235e2
   track: github-release
   bump: task sources:bump
   note: >-
