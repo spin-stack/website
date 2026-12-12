@@ -30,16 +30,21 @@ passkey is added with one you already have.
 A passkey your password manager syncs is as safe as that manager's account: whoever gets into it
 asserts as you. A security key stays on the device.
 
-If you lose every passkey, ask an administrator to clear them, and register a new one from your
+If you lose every passkey, ask another administrator to clear them, and register a new one from your
 sign-in. Nothing you made is lost: your keys and workspaces are your account's.
 
 ## Your keys
 
 - **A key of your own** - an SSH key on a laptop, a FIDO2 key - is added once with your passkey and
   stays until you delete it. From a terminal, `spin ssh-key add <name> <key.pub>` opens the page
-  where your passkey confirms it, and waits.
+  where your passkey confirms it, and waits. A key that logs in is post-quantum, ML-DSA-44 with
+  Ed25519 (`ssh-keygen -t mldsa44-ed25519`, OpenSSH 10.6 or newer), or a security key's Ed25519
+  (`ssh-keygen -t ed25519-sk`), kept while FIDO has no post-quantum key. RSA, Ed25519 and ECDSA
+  keys are refused.
 - **This browser's key.** The browser's terminal and editor make a key of their own, one no script
-  can read out, and your passkey adds it for twelve hours. Until then they ask you nothing.
+  can read out, and your passkey adds it for twelve hours. Until then they ask you nothing. It is
+  ML-DSA-44 with Ed25519 too, which only a Chromium-based browser (Chrome, Edge) can make; from
+  another, `spin ssh` reaches the same shell.
 
 Inside a workspace you logged in to, `spin` acts as you for twelve hours at most and only while a
 session of yours is open on your computer. It runs and trashes your workspaces and reads the rest,
@@ -68,9 +73,15 @@ whoever made it put there.
 
 `spin workspace share <workspace> <email | user id>` (or the workspace's *Access* tab) lets a person
 in, confirmed with your passkey. They log in with a key of their own, as you do. `spin workspace
-guests <workspace>` lists who you shared it with. A port, a snapshot and a project are shared the
-same way: `spin port share`, `spin snapshot share` and `spin project share`, each naming the person
-by their email or their user id, and `unshare` beside each.
+guests <workspace>` lists who you shared it with. A port and a snapshot are shared the same way:
+`spin port share` and `spin snapshot share`, each naming the person by their email or their user
+id, and `unshare` beside each. A snapshot is used in its team alone: it is shared with somebody who
+is in it, or with the whole team (`--team`), and one of your personal team with nobody until its
+project is moved to a team (`spin project move`). A project is not shared: it is its team's, and the members of that
+team and of every team below it see it. A workspace or agent task opened from it is in its team,
+whoever opens it, under that team's secrets, model keys and policies: a member of a team below owns
+the workspace they opened there, and nothing else of the team. A key bound to a team opens the
+projects of its team and of the teams above it.
 
 A guest can connect, see the workspace and open its ports as private. A guest cannot change who
 logs in, or the workspace itself through spin: no start, stop, snapshot or delete. Inside the

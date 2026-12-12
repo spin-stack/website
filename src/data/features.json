@@ -273,10 +273,23 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "Nothing but the workspace's page shows a desktop: not a browser-only view or a terminal command",
-		"state": "not",
-		"proof": "",
-		"note": ""
+		"name": "A browser-only view: Chromium alone on a display of its own, filling the screen with its tabs and address bar, chosen each time the desktop is opened",
+		"state": "built",
+		"proof": "e2e:TestTheBrowserOnlyViewShowsChromiumAlone",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestTheBrowserOnlyViewShowsChromiumAlone"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "spin desktop and spin browser open a workspace's desktop, or its browser alone, in the dashboard's Desktop tab, and print its address for a machine with no browser",
+		"state": "built",
+		"proof": "cli:desktop",
+		"note": "",
+		"endToEnd": [
+			"go:cmd/cli.TestE2E_ThePageSpinDesktopPrintsOpensTheWorkspacesDesktop"
+		]
 	},
 	{
 		"area": "Workspaces",
@@ -330,7 +343,7 @@
 	},
 	{
 		"area": "Snapshots",
-		"name": "Share a snapshot with a person or with everyone, and create a workspace from it",
+		"name": "Share a snapshot with a person of its team or with the whole team, and create a workspace from it",
 		"state": "built",
 		"proof": "e2e:TestACloneOfASnapshotRegistersAsItself",
 		"note": "",
@@ -640,6 +653,16 @@
 	},
 	{
 		"area": "Workspaces",
+		"name": "Nothing starts or opens an agent until an administrator accepts the third-party software terms its CLIs come under: a task's start, a workspace for the agent, `spin task new`, `spin agent` and the agent's own server in the guest are each refused with one reason and one sentence, which the New task page, the workspace page and the Inbox say before the press",
+		"state": "built",
+		"proof": "rpc:spin.v1.WorkspaceService/GetAgentTerms",
+		"note": "The acceptance is the installation's, which no member grants: GetAgentTerms is the one answer a member may read without naming a workspace, and the dashboard shows an administrator the way to Admin → Extensions. Revoking it, or a change to the text an installation accepted, stops the agents already published too: agentreadiness is the one reader, and the routes and whether the supervisor serves an agent at all are made from it.",
+		"endToEnd": [
+			"go:internal/e2e.TestAnInstallationThatAcceptsNoAgentTermsStartsNoTaskAndOneThatAcceptsThemDoes"
+		]
+	},
+	{
+		"area": "Workspaces",
 		"name": "An agent UI: T3 Code in a workspace as its agent user, over the owner's SSH session - from `spin agent` on the person's computer, or in the dashboard's Agents, one client with every workspace of the person's as an environment, carried over a passkey's session",
 		"state": "built",
 		"proof": "cli:agent --port",
@@ -729,7 +752,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "The supervisor runs the agent for its owner while it is used: started, paired and listed over the owner's own session on a socket only root opens, and stopped once nobody has used it for half an hour and no chat is at work",
+		"name": "The supervisor runs the agent for its owner while it is used: started and paired over the owner's own session on a socket only root opens, and stopped once nobody has used it for half an hour and no chat is at work",
 		"state": "built",
 		"proof": "rpc:spin.vm.v1.AgentService/Start",
 		"note": "That it stops once idle is the sweep's unit test on a clock the test moves: no lane waits half an hour.",
@@ -756,6 +779,36 @@
 		"endToEnd": [
 			"go:internal/e2e.TestAShirudoWorkspaceRunsItsInstallationsSealAndItsRootCannotMoveTheMark",
 			"go:internal/e2e.TestTheControlPlaneMakesItsHostsShirudoBootstrapOnceAndNoKeyLeavesIt"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A shirudo workspace's kernel is checked after its boot, not only at it: its own TPM signs what it has loaded, for a nonce the control plane chose, and a workspace whose evidence is not of the seal payload and the config image root its installation expects has its agents stopped and is given no model credential",
+		"state": "built",
+		"proof": "rpc:spin.v1.WorkspaceService/GetAgentReadiness",
+		"note": "The signed round trip is the vm lane's TestAShirudoWorkspacesAttestationHoldsOnlyForTheSealAndConfigItsInstallationExpects, on a real swtpm the runner enrolled as the TPM's builder: the guest's own shirudo writes the evidence and the release's own attest verify reads it, and a seal payload or a config root the evidence does not carry fails. Only that evidence stops agents, never the supervisor's report (shirudo's R17). That a guest which answers nothing does not hold either is the sweep's unit test on a clock the test moves.",
+		"endToEnd": [
+			"go:internal/e2e.TestAShirudoWorkspaceWhoseAttestationDoesNotHoldOpensNoAgent"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "An administrator loads a kernel patch into the installation's running shirudo workspaces, with their passkey and no reboot: the installation signs an object of its own release onto its own append-only upatch tree, every shirudo workspace reads it from the installation's own registry, and the tree says per workspace what each did with each operation - applied, passed over, waiting, or stale where it stopped reporting",
+		"state": "built",
+		"proof": "rpc:spin.v1.AdminService/AppendUpatchTree",
+		"note": "The per-workspace half is each supervisor's own report and is taken as no more (spin-stack/spin#2043 R17): guest root can stop its supervisor or withhold a load, so the e2e puts a supervisor away and holds the record to stale rather than to a workspace that applied nothing. Only attestation evidence stops a workspace's agents, which is the row above. That an append naming an enforcement upatch, an unlisted name or no passkey publishes nothing is in that e2e too, and the signing and publishing of one operation is internal/controlplane/upatchregistry's test against the real bpm client.",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAppendedUpatchReachesARunningShirudoWorkspaceAndADeleteTakesItBack"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its import key and serves it from its own tree, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or a security decision, and a name the installation's own upatches hold are refused",
+		"state": "built",
+		"proof": "rpc:spin.v1.AdminService/PullUpatch",
+		"note": "The publisher is the lane's own: hack/fakeregistry in the control plane's container, with a key the test makes, stopped before the append so the workspace loads it with the publisher gone. Every rule of the import policy is internal/controlplane/publishers' test.",
+		"endToEnd": [
+			"go:internal/e2e.TestAPublishersUpatchIsPulledOnceAndLoadedWithThePublisherGone"
 		]
 	},
 	{
@@ -859,10 +912,13 @@
 	},
 	{
 		"area": "Access",
-		"name": "An agent cannot see or drive a desktop: `spin mcp` has no screenshot, click or keys",
-		"state": "not",
-		"proof": "",
-		"note": ""
+		"name": "An agent sees and drives a workspace's desktop through `spin mcp` and the MCP URL - a screenshot, a click, text, keys and a scroll - on a key with desktop:view to see and desktop:control to act, every call recorded with the key it came on",
+		"state": "built",
+		"proof": "e2e:TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL"
+		]
 	},
 	{
 		"area": "Access",
@@ -889,16 +945,6 @@
 		"note": "Mailed when the installation has a mail server; without one, whoever invited sends the person the team's page. Not when registration is closed. A workspace, port, snapshot or project is still shared only with somebody who has signed in.",
 		"endToEnd": [
 			"go:cmd/cli.TestE2E_AnAddressATeamInvitesIsAMemberOnceItLogsIn"
-		]
-	},
-	{
-		"area": "Teams and projects",
-		"name": "A team's own identity providers",
-		"state": "built",
-		"proof": "rpc:spin.v1.TeamService/CreateIdentityProvider",
-		"note": "",
-		"endToEnd": [
-			"go:cmd/cli.TestE2E_ATeamsIdentityProviderIsItsAdminsAndSignsNobodyIn"
 		]
 	},
 	{
@@ -1076,16 +1122,6 @@
 	},
 	{
 		"area": "Administration",
-		"name": "Re-key a workspace's disk",
-		"state": "built",
-		"proof": "cli:admin volume rekey",
-		"note": "",
-		"endToEnd": [
-			"go:internal/e2e.TestARekeyedDiskBootsWithWhatItHeldUnderANewKey"
-		]
-	},
-	{
-		"area": "Administration",
 		"name": "An administrator stops a workspace that is not theirs, moves it off a lost host with a reason its owner reads on its history, reads where it sends, and lists the disks hosts refuse: each audited",
 		"state": "built",
 		"proof": "cli:admin workspace recover",
@@ -1133,12 +1169,12 @@
 	},
 	{
 		"area": "Administration",
-		"name": "A cloud's reclaim warning empties the host before the machine goes",
+		"name": "A cloud's reclaim publishes every workspace's disk and boots it on another runner before the machine goes",
 		"state": "built",
-		"proof": "e2e:TestHostsASpotReclaimLosesNothingAWorkspacePublished",
+		"proof": "e2e:TestHostsASpotReclaimPublishesEveryDiskAndBootsItElsewhere",
 		"note": "",
 		"endToEnd": [
-			"go:internal/e2e.TestHostsASpotReclaimLosesNothingAWorkspacePublished"
+			"go:internal/e2e.TestHostsASpotReclaimPublishesEveryDiskAndBootsItElsewhere"
 		]
 	},
 	{
