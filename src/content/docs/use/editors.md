@@ -3,12 +3,12 @@ title: Editors and SSH
 metaTitle: "Editors and SSH: VS Code, ssh, scp and rsync"
 description: Connect to a workspace with spin ssh, plain ssh, scp and rsync, VS Code Remote-SSH, or the terminal in the dashboard.
 reads:
-  - "spin:cmd/cli/cmd/ssh.go@v20261206.02"
-  - "spin:cmd/cli/cmd/sshconfig.go@v20261206.02"
-  - "spin:cmd/cli/cmd/code.go@v20261206.02"
-  - "spin:cmd/cli/cmd/exec.go@v20261206.02"
-  - "spin:cmd/cli/remote/openssh.go@v20261206.02"
-  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20261206.02"
+  - "spin:cmd/cli/cmd/ssh.go@v20261213.02"
+  - "spin:cmd/cli/cmd/sshconfig.go@v20261213.02"
+  - "spin:cmd/cli/cmd/code.go@v20261213.02"
+  - "spin:cmd/cli/cmd/exec.go@v20261213.02"
+  - "spin:cmd/cli/remote/openssh.go@v20261213.02"
+  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20261213.02"
 ---
 
 Every way into a workspace goes through the installation's relay. You never need network access
@@ -20,10 +20,10 @@ Everything below - `spin ssh`, plain `ssh`, `spin exec`, VS Code - [logs in with
 added once, with your passkey](<feature:A key logs in only once its person adds it with a passkey: their own for good, a browser's for twelve hours>).
 [A computer's key is added as it logs in, and as it first connects](<feature:A computer's key is added as it signs in, with the passkey that authorizes it, and as it first connects>):
 `spin login` offers it, and the page that confirms the login adds it with your passkey. Any other
-key is added the same way from a terminal:
+key of a type that logs in is added the same way from a terminal:
 
 ```bash
-spin ssh-key add laptop ~/.ssh/id_ed25519.pub
+spin ssh-key add laptop ~/.ssh/id_mldsa44_ed25519.pub
 ```
 
 [Who gets into your workspaces](/use/access/) says what a passkey is for, which keys log in,
@@ -38,12 +38,14 @@ spin ssh api -- -L 8080:localhost:80 # anything after -- goes to ssh
 ```
 
 You are `root`. The CLI carries the connection over a WebSocket to the relay, and SSH itself
-stays end to end between your client and the workspace's `sshd`.
+stays end to end between your client and the workspace's `sshd`. At a terminal you log in to a
+session that outlives its connection: where a restore of the workspace resets it, `spin ssh`
+connects again. `--no-session` logs in to a shell of its own, and never reconnects.
 
-It runs your own `ssh`, which has to be OpenSSH 9.9 or newer: a workspace accepts only the
-post-quantum key exchange `mlkem768x25519-sha256`, so `spin ssh`, `spin ssh-config` and
-`spin code` check your `ssh` first and refuse an older one before asking anything of the
-workspace.
+It runs your own `ssh`, which has to be OpenSSH 10.6 or newer: a workspace proves itself only
+with the post-quantum key `ssh-mldsa44-ed25519`, and accepts only the post-quantum key
+exchange `mlkem768x25519-sha256`, so `spin ssh`, `spin ssh-config` and `spin code` check your
+`ssh` first and refuse an older one before asking anything of the workspace.
 
 ## Plain `ssh`, `scp` and `rsync`
 
@@ -54,16 +56,17 @@ scp ./notes.txt spin.api:/root/
 rsync -a ./src/ spin.api:/root/src/
 ```
 
-`spin ssh-config` writes `~/.spin/ssh/config`, with that key exchange in its block, and includes
-it from `~/.ssh/config`; for an older `ssh` it writes nothing, since one would refuse the whole
-file over that line. From then on,
+`spin ssh-config` writes `~/.spin/ssh/config`, with that key and that key exchange in its block,
+and includes it from `~/.ssh/config`; for an older `ssh` it writes nothing, since one would refuse
+the whole file over those lines. From then on,
 [any program that runs `ssh` reaches a workspace as the hostname `spin.<workspace>`](<feature:SSH keys, and plain ssh to spin.%3Cworkspace%3E>). Each connection
 gets a new certificate for your key that is valid for five minutes, so a certificate that leaks
 is useless minutes later; what lasts is the key itself, which stays on your machine.
 
 It uses the key you name with `-i`, or the first key this machine holds that you have added:
-`~/.ssh`'s, a FIDO2 key's among them, then `ssh-agent`'s. If the machine has none, the CLI makes
-one of its own. `spin ssh`, `spin exec` and `spin code` add a key they settle on that you have not added before
+`~/.ssh`'s, a FIDO2 key's among them, then `ssh-agent`'s. If you have added none of them, it takes
+`~/.ssh/id_mldsa44_ed25519`, or a security key's `~/.ssh/id_ed25519_sk`, and with neither the CLI
+makes an ML-DSA-44 with Ed25519 key of its own. `spin ssh`, `spin exec` and `spin code` add a key they settle on that you have not added before
 they connect, opening the page where your passkey confirms it; a key named with `-i`, or one on a
 session logged in with an API key, is not added, and the workspace refuses it. The private half never leaves your machine: the control
 plane signs a short certificate for the public half, per connection.

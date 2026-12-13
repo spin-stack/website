@@ -3,11 +3,11 @@ title: The CLI
 metaTitle: "Install and use the spin CLI"
 description: Install the spin CLI, log in, use profiles for several installations, and get JSON output for scripts.
 reads:
-  - "spin:cmd/cli/cmd/root.go@v20261206.02"
-  - "spin:cmd/cli/cmd/auth.go@v20261206.02"
-  - "spin:cmd/cli/cmd/errcode.go@v20261206.02"
-  - "spin:cmd/cli/cmd/exitcodes.go@v20261206.02"
-  - "spin:taskfiles/release.yml@v20261206.02"
+  - "spin:cmd/cli/cmd/root.go@v20261213.02"
+  - "spin:cmd/cli/cmd/auth.go@v20261213.02"
+  - "spin:cmd/cli/cmd/errcode.go@v20261213.02"
+  - "spin:cmd/cli/cmd/exitcodes.go@v20261213.02"
+  - "spin:taskfiles/release.yml@v20261213.02"
 ---
 
 `spin` is one binary. It does everything the dashboard does for a user, and the

@@ -3,10 +3,10 @@ title: Quickstart
 metaTitle: "Spinbox quickstart: workspace, snapshot, diff, rollback"
 description: Log in to an installation, create a workspace, take a snapshot, change something, see the diff, and go back.
 reads:
-  - "spin:cmd/cli/cmd/auth.go@v20261206.02"
-  - "spin:cmd/cli/cmd/sshkey.go@v20261206.02"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261206.02"
-  - "spin:cmd/cli/cmd/port.go@v20261206.02"
+  - "spin:cmd/cli/cmd/auth.go@v20261213.02"
+  - "spin:cmd/cli/cmd/sshkey.go@v20261213.02"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261213.02"
+  - "spin:cmd/cli/cmd/port.go@v20261213.02"
 ---
 
 This page uses an installation that already exists. To make one, see
@@ -54,8 +54,10 @@ waits that out too; `--no-wait` returns at once.
 
 A workspace lets you in with an SSH key you added with your passkey: the one this machine offered
 as you logged in. A key it connects with that you have not added is added the first time it
-connects, with your passkey in the browser, and `spin ssh-key add` adds any other. See
-[Who gets into your workspaces](/use/access/).
+connects, with your passkey in the browser, and `spin ssh-key add` adds any other of a type that
+logs in. See
+[Who gets into your workspaces](/use/access/). `spin ssh` runs your own `ssh`, which has to be
+[OpenSSH 10.6 or newer](/use/editors/#spin-ssh).
 
 ```bash
 spin workspace list

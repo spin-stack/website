@@ -3,12 +3,12 @@ title: An agent UI in a workspace
 metaTitle: "An agent UI in a workspace with T3 Code"
 description: Open T3 Code in a workspace, see what credential its agent uses and what it reaches, where its chats live and how it drives other workspaces.
 reads:
-  - "spin:cmd/cli/cmd/agent.go@v20261206.02"
-  - "spin:cmd/cli/cmd/agent_home.go@v20261206.02"
-  - "spin:cmd/cli/cmd/workspace_threads.go@v20261206.02"
-  - "spin:cmd/cli/cmd/workload.go@v20261206.02"
-  - "spin:cmd/cli/cmd/task.go@v20261206.02"
-  - "spin:cmd/cli/cmd/team_agent_policy.go@v20261206.02"
+  - "spin:cmd/cli/cmd/agent.go@v20261213.02"
+  - "spin:cmd/cli/cmd/agent_home.go@v20261213.02"
+  - "spin:cmd/cli/cmd/workspace_threads.go@v20261213.02"
+  - "spin:cmd/cli/cmd/workload.go@v20261213.02"
+  - "spin:cmd/cli/cmd/task.go@v20261213.02"
+  - "spin:cmd/cli/cmd/team_agent_policy.go@v20261213.02"
 ---
 
 A workspace can run an agent UI of its own. [T3 Code runs in the workspace as its agent
@@ -34,7 +34,7 @@ environment, carried over your passkey's session.
 
 You do not start or stop the server yourself. [The supervisor starts it when you ask, and stops
 it once nobody uses it and no chat is at
-work](<feature:The supervisor runs the agent for its owner while it is used: started, paired and listed over the owner's own session on a socket only root opens, and stopped once nobody has used it for half an hour and no chat is at work>).
+work](<feature:The supervisor runs the agent for its owner while it is used: started and paired over the owner's own session on a socket only root opens, and stopped once nobody has used it for half an hour and no chat is at work>).
 [A size can include the
 agent](<feature:A size can include the agent: its workspaces serve T3 Code from boot and keep it serving while they run, an open finds it there, and a memory checkpoint resumes it serving>):
 its workspaces serve it from boot and keep it serving while they run, and `spin agent` opens the
@@ -52,6 +52,12 @@ keys](/use/agent-keys/) says how to set either.
 
 The agent opens only once its provider accepted that credential. Until then the workspace's page
 says why, with a link to the team's model keys, and `spin agent` refuses with the same reason.
+
+Before any credential, [nothing starts or opens an agent until an administrator accepts the
+third-party software terms its CLIs come
+under](<feature:Nothing starts or opens an agent until an administrator accepts the third-party software terms its CLIs come under: a task's start, a workspace for the agent, `spin task new`, `spin agent` and the agent's own server in the guest are each refused with one reason and one sentence, which the New task page, the workspace page and the Inbox say before the press>):
+until then `spin agent` and `spin task new` refuse, and say so. An administrator accepts them in
+Admin → Extensions.
 
 ## How much it does without asking
 
@@ -87,10 +93,13 @@ yours](<feature:A person's agent tasks: each thread that ran is a task past its 
 kept past its workspace: the dashboard's Inbox, or `spin task`, lists them with what each asks of
 you, and done and snooze put one away. [Wherever a workspace is
 shown](<feature:Wherever a workspace is shown - the workspace list, its page - its agent says whether it is working, waiting for you and on what (an approval, a question, a card left open after its turn), or idle, and opens that thread in one click>),
-its agent says whether it is working, waiting for you, or idle.
+its agent says whether it is working, waiting for you, or idle. `spin task new` gives an agent a
+task, as the dashboard's New task does: T3 Code starts a chat on your text, in a workspace of the
+project.
 
 ```bash
 spin task list
+spin task new "Fix the flaky login test" --project <project>
 ```
 
 [The agent's home is a volume of its
