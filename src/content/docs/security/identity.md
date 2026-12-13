@@ -3,9 +3,9 @@ title: Identity and access
 metaTitle: "Identity and access: how every request is authorized"
 description: How users, API keys, runners and machines prove who they are, how every request is authorized, and what limits each machine's cloud role.
 reads:
-  - "spin:docs/security/README.md@v20261206.02"
-  - "spin:internal/controlplane/server/middleware/scopes.go@v20261206.02"
-  - "spin:docs/security/traffic.md@v20261206.02"
+  - "spin:docs/security/README.md@v20261213.02"
+  - "spin:internal/controlplane/server/middleware/scopes.go@v20261213.02"
+  - "spin:docs/security/traffic.md@v20261213.02"
   - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261123.01"
 ---
 
@@ -31,14 +31,15 @@ new endpoint forgets it:
    with it.
 3. **"Not yours" is answered as "not found"**, so a caller cannot learn what exists.
 4. **Membership is checked at the time of the action**, not when the resource was made. A
-   member removed from a team loses its workspaces at once, including streams already open.
+   member removed from a team loses its workspaces at once, and a stream it already has open is
+   asked again, and closed, at the next periodic sweep.
 
 A published port is decided the same way: the owner, and the people it is shared with while its
 access is `shared`, each still a member of the workspace's team, unless the port is public.
 
 An administrator acts on a workspace that is not theirs only through the procedures that say so,
 each from a session and audited with whose workspace it was: holding it in quarantine, bounding its
-bandwidth, re-keying its disk, stopping it, moving it off a runner that is gone (with a reason its
+bandwidth, stopping it, moving it off a runner that is gone (with a reason its
 owner reads on the workspace's history), and reading where it sends. Listing a person's or a
 runner's workspaces, to find the one to act on, shows each one's name, state and place, and
 nothing in it. Being an administrator opens
