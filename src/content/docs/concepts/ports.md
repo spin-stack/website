@@ -3,8 +3,8 @@ title: Ports and sharing
 metaTitle: "Ports and sharing: reach a workspace's services"
 description: How to reach a service running in a workspace over HTTPS, who can reach it, and how to share it with other people or make it public.
 reads:
-  - "spin:cmd/cli/cmd/port.go@v20261206.02"
-  - "spin:cmd/cli/cmd/portaccess.go@v20261206.02"
+  - "spin:cmd/cli/cmd/port.go@v20261213.02"
+  - "spin:cmd/cli/cmd/portaccess.go@v20261213.02"
 ---
 
 A service listening on a TCP port in a workspace [can be reached through the installation's
@@ -20,11 +20,15 @@ the runner carries each connection over the machine's vsock to the relay.
 ## Publishing a port
 
 ```bash
+spin port listening api
 spin port publish api 3000
 spin port publish api 3000 --description "dev server"
 spin port list api
 spin port unpublish api 3000
 ```
+
+`spin port listening` lists the TCP ports something in a running workspace listens on, as its
+guest last said: what `spin port publish` can open at an address.
 
 A published port is **private** unless `--access` says otherwise: only you can reach it,
 after logging in to the dashboard in the same browser.

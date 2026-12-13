@@ -3,8 +3,8 @@ title: Images
 metaTitle: "Images: the default, publishing and your own"
 description: "What an image is, the default image, how an administrator publishes and retires images, and how to build your own starting point from a snapshot."
 reads:
-  - "spin:docs/storage/README.md@v20261206.02"
-  - "spin:cmd/cli/cmd/admin_storage.go@v20261206.02"
+  - "spin:docs/storage/README.md@v20261213.02"
+  - "spin:cmd/cli/cmd/admin_storage.go@v20261213.02"
 ---
 
 An image is a disk a workspace can start from. In Spinbox an image **is** a published snapshot
@@ -43,8 +43,9 @@ controlplane storage publish-image ./python.qcow2 python:3.12 \
   --name "Python 3.12" --description "Python workloads"
 ```
 
-A reference names one image forever. Publishing the same bytes again does nothing; publishing
-different bytes under the same reference is refused, so a new version is a new reference.
+A reference names the newest image published under it. Publishing the same bytes again does
+nothing; publishing different bytes moves the reference to them. A workspace keeps the disk it
+began as, which no publish moves.
 
 Administrators can also:
 
