@@ -3,8 +3,10 @@ title: Observability
 metaTitle: "Observability: logs, traces and metrics"
 description: The logs, traces and metrics an installation keeps about itself and its workspaces, where they are kept, how long, and how administrators read them.
 reads:
-  - "spin:internal/metricstore/metricstore.go@v20261206.02"
-  - "spin:internal/controlplane/app/stores.go@v20261206.02"
+  - "spin:internal/metricstore/metricstore.go@v20261213.02"
+  - "spin:internal/controlplane/app/stores.go@v20261213.02"
+  - "spin:internal/metricstore/profile.go@v20261213.02"
+  - "spin:internal/db/queries/installation_events.sql@v20261213.02"
   - "spin-terraform-aws:modules/controlplane/telemetry.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/logging.tf@v20261123.01"
 ---
@@ -23,6 +25,11 @@ machine. Alloy keeps:
 both on the control plane's machine, listening only on loopback, with their data in the logs
 bucket. The metric store is backed up to the bucket every fifteen minutes and when the machine
 stops, so a machine replaced by an update takes nothing with it.
+
+An installation whose file names an Amazon Managed Service for Prometheus workspace
+(`metrics_store_endpoint` and `metrics_store_region`) keeps its metrics there instead: Alloy writes
+to it, Grafana reads it through the control plane, each request signed with the machine's role,
+and VictoriaMetrics does not run. The AWS module names none.
 
 | What | Kept for |
 |---|---|
@@ -71,9 +78,9 @@ minute.
 ## Alerts, and what is outside
 
 - **No pager.** Alert rules fire in the installation's Grafana, whose one contact point is the
-  control plane: it records each firing and resolution once, and emails every administrator who
-  has not turned that kind off, with the rule and its runbook. An alert is an email, nothing
-  louder. A workspace's owner is emailed when it waits for them.
+  control plane: it records each firing and resolution once, and emails every
+  [operator](/admin/users/#administrators) who has not turned that kind off, with the rule and its
+  runbook. An alert is an email, nothing louder. A workspace's owner is emailed when it waits for them.
 - The collector accepts OpenTelemetry from whatever its security group lets in: the proxy and the
   runners.
 - AWS keeps its own records outside the installation: the VPC flow log and every machine's boot
