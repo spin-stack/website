@@ -10136,6 +10136,68 @@
         }
       }
     },
+    "/spin.v1.SSHKeyService/CheckSSHKey": {
+      "post": {
+        "tags": [
+          "SSHKeyService"
+        ],
+        "summary": "CheckSSHKey",
+        "description": "Reads a public key as AddSSHKey takes it, asking no passkey: its type, its comment and the\n fingerprint a step-up names it by, or AddSSHKey's refusal of it. What a client shows of a pasted\n key before the passkey is asked, so no client parses one of its own.",
+        "operationId": "spin.v1.SSHKeyService.CheckSSHKey",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.CheckSSHKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.CheckSSHKeyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/spin.v1.SSHKeyService/DeleteSSHKey": {
       "post": {
         "tags": [
@@ -19955,12 +20017,12 @@
               "format": "int32"
             },
             "title": "algorithms",
-            "description": "The COSE algorithms a passkey may be made with here, in the order a browser is to prefer them:\n a registration's pubKeyCredParams. ML-DSA-44 (-48), ML-DSA-65 (-49) and ML-DSA-87 (-50), as a\n password manager makes them (RFC 9964), then EdDSA (-8) and ES384 (-35), as a hardware security\n key does."
+            "description": "The COSE algorithms a passkey may be made with here, in the order a browser is to prefer them:\n a registration's pubKeyCredParams. EdDSA (-8) and ES384 (-35), as a hardware security key makes\n them, then ES256 (-7), as a password manager does, then RS256 (-257), as Windows Hello does."
           },
           "accepted": {
             "type": "string",
             "title": "accepted",
-            "description": "The kinds of passkey taken here and what makes one, as a person is told them where no\n authenticator made one: \"ML-DSA, Ed25519 or P-384 passkeys: make one with ...\"."
+            "description": "The kinds of passkey taken here and what makes one, as a person is told them where no\n authenticator made one: \"Ed25519, P-384, P-256 or RSA passkeys: make one with ...\"."
           }
         },
         "title": "BeginPasskeyCeremonyResponse",
@@ -20019,6 +20081,25 @@
         },
         "title": "BillDay",
         "additionalProperties": false
+      },
+      "spin.v1.BilledRate": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "title": "day",
+            "description": "The billed day: its first instant, UTC.",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "micros": {
+            "type": "string",
+            "title": "micros",
+            "format": "int64",
+            "description": "In millionths of the bill's currency."
+          }
+        },
+        "title": "BilledRate",
+        "additionalProperties": false,
+        "description": "An amount at what one billed day charged. An estimate: that day is over and the next may be\n charged otherwise, so it is never said without the day it is from."
       },
       "spin.v1.BrokeredRequest": {
         "type": "object",
@@ -20402,6 +20483,40 @@
         "additionalProperties": false,
         "description": "CheckRepositoryReachResponse is what CreateWorkspace would refuse the caller's open of the\n project for, without making anything; all empty where it would clone the repository."
       },
+      "spin.v1.CheckSSHKeyRequest": {
+        "type": "object",
+        "properties": {
+          "publicKey": {
+            "type": "string",
+            "title": "public_key",
+            "description": "As AddSSHKeyRequest.public_key"
+          }
+        },
+        "title": "CheckSSHKeyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.CheckSSHKeyResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "type",
+            "description": "ssh-mldsa44-ed25519"
+          },
+          "comment": {
+            "type": "string",
+            "title": "comment",
+            "description": "What follows the key on its line; empty for none"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "fingerprint",
+            "description": "SHA256:..., as AddSSHKey stores it and a step-up's challenge names it"
+          }
+        },
+        "title": "CheckSSHKeyResponse",
+        "additionalProperties": false
+      },
       "spin.v1.CheckSubscriptionRequest": {
         "type": "object",
         "properties": {
@@ -20760,6 +20875,11 @@
             "title": "since",
             "description": "When the file started saying it.",
             "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "permission": {
+            "title": "permission",
+            "description": "What deciding it asks of an instance role beside CONFIGURE, which DecideConfigChange asks: a\n setting's own permission, SECURE for a policy, OPERATE for the rest.",
+            "$ref": "#/components/schemas/spin.v1.InstancePermission"
           }
         },
         "title": "ConfigChange",
@@ -20828,33 +20948,20 @@
       "spin.v1.CostEstimate": {
         "type": "object",
         "properties": {
-          "day": {
-            "title": "day",
-            "description": "The billed day the rate is from: its first instant, UTC.",
-            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          "runningHour": {
+            "title": "running_hour",
+            "description": "An hour of its machine running, for the cores and memory it holds; unset where no day before\n the reading billed a runner.",
+            "$ref": "#/components/schemas/spin.v1.BilledRate"
           },
-          "runningHourMicros": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "title": "running_hour_micros",
-            "format": "int64",
-            "description": "An hour of its machine running, for the cores and memory it holds; unset where that day billed\n no runner."
-          },
-          "stoppedMonthMicros": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "title": "stopped_month_micros",
-            "format": "int64",
-            "description": "A month of its disk kept while it is stopped, for the bytes it kept that day; unset where that\n day billed no volume, or the workspace was made since."
+          "stoppedMonth": {
+            "title": "stopped_month",
+            "description": "A month of its disk kept while it is stopped, for the bytes it kept that day; unset where no\n day before the reading billed the volumes' bucket, or the workspace was made since.",
+            "$ref": "#/components/schemas/spin.v1.BilledRate"
           }
         },
         "title": "CostEstimate",
         "additionalProperties": false,
-        "description": "What a workspace would cost at what the last billed day charged. An estimate: that day is over\n and the next may be charged otherwise, so it is never said without the day it is from."
+        "description": "What a workspace would cost, each rate at what the last day that billed it charged: a day the bill\n says the runners of and not yet the volumes' bucket answers the hour and leaves the month to the\n day before."
       },
       "spin.v1.CostMonth": {
         "type": "object",
@@ -22632,7 +22739,7 @@
         },
         "title": "EstimateHostClassBufferRequest",
         "additionalProperties": false,
-        "description": "What a host class's buffer would cost, as the class would be saved: the room it keeps now, at\n what the runners cost on the last billed day. An estimate, so never said without its day."
+        "description": "What a host class's buffer would cost, as the class would be saved: the room it keeps now, at\n what the runners cost on the last day that billed them. An estimate, so never said without its day."
       },
       "spin.v1.EstimateHostClassBufferResponse": {
         "type": "object",
@@ -22645,7 +22752,7 @@
           },
           "day": {
             "title": "day",
-            "description": "The billed day the rate is from: its first instant, UTC. Unset where no bill was read, or\n that day billed no runner, and then nothing below is known.",
+            "description": "The billed day the rate is from: its first instant, UTC. Unset where no bill was read, or no\n day before the reading billed a runner, and then nothing below is known.",
             "$ref": "#/components/schemas/google.protobuf.Timestamp"
           },
           "currency": {
@@ -24451,6 +24558,14 @@
             "title": "current_user_role",
             "description": "Role of the requesting user in this team",
             "$ref": "#/components/schemas/spin.v1.TeamRole"
+          },
+          "currentUserVerbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.TeamVerb"
+            },
+            "title": "current_user_verbs",
+            "description": "What the caller may do in the team, in ListTeamRoles' order: their role's verbs and what an\n instance role of theirs allows in every team, as each procedure checks it."
           }
         },
         "title": "GetTeamResponse",
@@ -28242,6 +28357,11 @@
           "page": {
             "title": "page",
             "$ref": "#/components/schemas/spin.v1.PageResponse"
+          },
+          "listsEveryTeam": {
+            "type": "boolean",
+            "title": "lists_every_team",
+            "description": "Whether the caller may ask for every_team: what an instance role of theirs reads."
           }
         },
         "title": "ListTeamsResponse",
@@ -29428,9 +29548,11 @@
           "NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER",
           "NEXT_STEP_KIND_INSTALL_FORGE_APP",
           "NEXT_STEP_KIND_SET_TEAM_MODEL_KEY",
-          "NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY"
+          "NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY",
+          "NEXT_STEP_KIND_RESTART",
+          "NEXT_STEP_KIND_UNDELETE"
         ],
-        "description": "NextStepKind is one thing a person can do next. Its sentence and the command that does it are\n internal/words/words.json's (next_step), which every client renders: the server says which, and\n no client words one of its own.\n\n- `NEXT_STEP_KIND_START_DROPPING_MEMORY`: A start that boots its disk, which loses what was only in its memory.\n- `NEXT_STEP_KIND_START_FROM_DISK`: WORKSPACE_ACTION_START_FROM_DISK.\n- `NEXT_STEP_KIND_RECOVER`: A move to another runner of a workspace whose runner is gone.\n- `NEXT_STEP_KIND_RECOVER_ACCEPTING_LOSS`: A move now, giving up what its runner had not published.\n- `NEXT_STEP_KIND_DELETE_IF_IT_FAILS_AGAIN`: A delete, said after a retry: for when that retry fails the same way.\n- `NEXT_STEP_KIND_ERASE`: A delete where the installation keeps no trash, which erases it.\n- `NEXT_STEP_KIND_ASK_ADMINISTRATOR`: A quarantine holds it: only an administrator ends that.\n- `NEXT_STEP_KIND_ASK_OWNER`: Its viewer is a guest: only its owner acts on it.\n- `NEXT_STEP_KIND_GRANT_MEMORY`: A grant of memory_mb of its own (GrantWorkspaceResources).\n- `NEXT_STEP_KIND_GIVE_BACK_GRANT`: A grant given back (ReleaseWorkspaceResources).\n- `NEXT_STEP_KIND_CLONE_AT_SIZE`: A clone of it at size, which starts with its disk (CloneWorkspace with a size).\n- `NEXT_STEP_KIND_READ_PANIC`: Its console, read before a start that boots the disk its kernel panicked on.\n- `NEXT_STEP_KIND_ERASE_IF_IT_FAILS_AGAIN`: ERASE, said after a retry: for when that retry fails the same way.\n- `NEXT_STEP_KIND_SET_TEAM_SECRET`: A secret its team does not hold (STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING), set by a viewer\n  who may set its team's secrets: an administrator of the team or of the installation.\n- `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_SECRET`: That secret, asked of an administrator of its team by a viewer who may not set it.\n- `NEXT_STEP_KIND_CONNECT_FORGE`: Its owner's account on a forge, which a policy signs its requests there with, connected by its\n  owner: the connection is theirs, not the team's.\n- `NEXT_STEP_KIND_ASK_OWNER_TO_CONNECT_FORGE`: That account, asked of its owner by a guest.\n- `NEXT_STEP_KIND_FIX_CHECK`: A check of its own that fails (STATUS_DISAGREEMENT_KIND_UNHEALTHY), fixed inside it: where its\n  checks are defined, and what clears one.\n- `NEXT_STEP_KIND_REGISTER_PASSKEY`: A passkey of the person's own, registered in the dashboard's Settings: the first, or one more.\n- `NEXT_STEP_KIND_SET_SUBSCRIPTION`: A subscription of the person's own to provider, which the agent opens on where no team of\n  theirs gives a key.\n- `NEXT_STEP_KIND_ASK_ADMIN_TO_ACCEPT_AGENT_TERMS`: The third-party software terms the agent's CLIs come under, accepted by an administrator of\n  the installation.\n- `NEXT_STEP_KIND_ASK_ADMIN_FOR_PROJECT`: A project, made by an administrator: the installation keeps making projects to them.\n- `NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER`: spin logged in on a computer of the person's, which adds its SSH key for good.\n- `NEXT_STEP_KIND_INSTALL_FORGE_APP`: The installation's app on a forge, installed on the owner of a repository the person's\n  connected account there does not reach, or access asked of that owner.\n- `NEXT_STEP_KIND_SET_TEAM_MODEL_KEY`: A model key for provider that its provider refused, of a team of the person's or one above it,\n  replaced by a viewer who may set that team's model keys: an administrator of the team or of the\n  installation.\n- `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY`: That key, asked of an administrator of its team by a viewer who may not replace it.",
+        "description": "NextStepKind is one thing a person can do next. Its sentence and the command that does it are\n internal/words/words.json's (next_step), which every client renders: the server says which, and\n no client words one of its own.\n\n- `NEXT_STEP_KIND_START_DROPPING_MEMORY`: A start that boots its disk, which loses what was only in its memory.\n- `NEXT_STEP_KIND_START_FROM_DISK`: WORKSPACE_ACTION_START_FROM_DISK.\n- `NEXT_STEP_KIND_RECOVER`: A move to another runner of a workspace whose runner is gone.\n- `NEXT_STEP_KIND_RECOVER_ACCEPTING_LOSS`: A move now, giving up what its runner had not published.\n- `NEXT_STEP_KIND_DELETE_IF_IT_FAILS_AGAIN`: A delete, said after a retry: for when that retry fails the same way.\n- `NEXT_STEP_KIND_ERASE`: A delete where the installation keeps no trash, which erases it.\n- `NEXT_STEP_KIND_ASK_ADMINISTRATOR`: A quarantine holds it: only an administrator ends that.\n- `NEXT_STEP_KIND_ASK_OWNER`: Its viewer is a guest: only its owner acts on it.\n- `NEXT_STEP_KIND_GRANT_MEMORY`: A grant of memory_mb of its own (GrantWorkspaceResources).\n- `NEXT_STEP_KIND_GIVE_BACK_GRANT`: A grant given back (ReleaseWorkspaceResources).\n- `NEXT_STEP_KIND_CLONE_AT_SIZE`: A clone of it at size, which starts with its disk (CloneWorkspace with a size).\n- `NEXT_STEP_KIND_READ_PANIC`: Its console, read before a start that boots the disk its kernel panicked on.\n- `NEXT_STEP_KIND_ERASE_IF_IT_FAILS_AGAIN`: ERASE, said after a retry: for when that retry fails the same way.\n- `NEXT_STEP_KIND_SET_TEAM_SECRET`: A secret its team does not hold (STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING), set by a viewer\n  who may set its team's secrets: an administrator of the team or of the installation.\n- `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_SECRET`: That secret, asked of an administrator of its team by a viewer who may not set it.\n- `NEXT_STEP_KIND_CONNECT_FORGE`: Its owner's account on a forge, which a policy signs its requests there with, connected by its\n  owner: the connection is theirs, not the team's.\n- `NEXT_STEP_KIND_ASK_OWNER_TO_CONNECT_FORGE`: That account, asked of its owner by a guest.\n- `NEXT_STEP_KIND_FIX_CHECK`: A check of its own that fails (STATUS_DISAGREEMENT_KIND_UNHEALTHY), fixed inside it: where its\n  checks are defined, and what clears one.\n- `NEXT_STEP_KIND_REGISTER_PASSKEY`: A passkey of the person's own, registered in the dashboard's Settings: the first, or one more.\n- `NEXT_STEP_KIND_SET_SUBSCRIPTION`: A subscription of the person's own to provider, which the agent opens on where no team of\n  theirs gives a key.\n- `NEXT_STEP_KIND_ASK_ADMIN_TO_ACCEPT_AGENT_TERMS`: The third-party software terms the agent's CLIs come under, accepted by an administrator of\n  the installation.\n- `NEXT_STEP_KIND_ASK_ADMIN_FOR_PROJECT`: A project, made by an administrator: the installation keeps making projects to them.\n- `NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER`: spin logged in on a computer of the person's, which adds its SSH key for good.\n- `NEXT_STEP_KIND_INSTALL_FORGE_APP`: The installation's app on a forge, installed on the owner of a repository the person's\n  connected account there does not reach, or access asked of that owner.\n- `NEXT_STEP_KIND_SET_TEAM_MODEL_KEY`: A model key for provider that its provider refused, of a team of the person's or one above it,\n  replaced by a viewer who may set that team's model keys: an administrator of the team or of the\n  installation.\n- `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY`: That key, asked of an administrator of its team by a viewer who may not replace it.\n- `NEXT_STEP_KIND_RESTART`: A stop and a start of a running workspace whose project did not finish: the boot checks it out\n  again.\n- `NEXT_STEP_KIND_UNDELETE`: A workspace in the trash brought back, stopped (UndeleteWorkspace).",
         "x-enum-descriptions": [
           "",
           "",
@@ -29468,7 +29590,9 @@
           "spin logged in on a computer of the person's, which adds its SSH key for good.",
           "The installation's app on a forge, installed on the owner of a repository the person's\n connected account there does not reach, or access asked of that owner.",
           "A model key for provider that its provider refused, of a team of the person's or one above it,\n replaced by a viewer who may set that team's model keys: an administrator of the team or of the\n installation.",
-          "That key, asked of an administrator of its team by a viewer who may not replace it."
+          "That key, asked of an administrator of its team by a viewer who may not replace it.",
+          "A stop and a start of a running workspace whose project did not finish: the boot checks it out\n again.",
+          "A workspace in the trash brought back, stopped (UndeleteWorkspace)."
         ]
       },
       "spin.v1.Notification": {
@@ -29798,7 +29922,7 @@
             "type": "string",
             "title": "signature",
             "format": "byte",
-            "description": "As WebAuthn returns it: ML-DSA's FIPS 204 signature, Ed25519's 64 bytes, or ES384's ECDSA\n signature in ASN.1 DER."
+            "description": "As WebAuthn returns it: Ed25519's 64 bytes, ES384's or ES256's ECDSA signature in ASN.1 DER, or\n RS256's PKCS #1 v1.5 signature."
           }
         },
         "title": "PasskeyAssertion",
@@ -30358,7 +30482,7 @@
         },
         "title": "PrebuildsKept",
         "additionalProperties": false,
-        "description": "What a project's prebuilds keep in the volumes' bucket, and what that would cost a month at what\n the last billed day charged: an estimate, never said without the day it is from."
+        "description": "What a project's prebuilds keep in the volumes' bucket, and what that would cost a month at what\n the last day that billed the bucket charged, as a stopped workspace's disk is (CostEstimate): an\n estimate, never said without the day it is from."
       },
       "spin.v1.PreemptionSource": {
         "type": "string",
@@ -31252,7 +31376,7 @@
             "type": "string",
             "title": "authenticator_data",
             "format": "byte",
-            "description": "AuthenticatorAttestationResponse.getAuthenticatorData: its attested credential data carries the\n credential's id and public key, a COSE_Key of one of BeginPasskeyCeremonyResponse.algorithms,\n which the control plane reads. A browser's getPublicKey answers nothing for a kind it does not\n know, ML-DSA among them."
+            "description": "AuthenticatorAttestationResponse.getAuthenticatorData: its attested credential data carries the\n credential's id and public key, a COSE_Key of one of BeginPasskeyCeremonyResponse.algorithms,\n which the control plane reads, as a browser's getPublicKey answers nothing for a kind it does not\n know."
           },
           "stepUp": {
             "title": "step_up",
@@ -33135,6 +33259,11 @@
           "writer": {
             "title": "writer",
             "$ref": "#/components/schemas/spin.v1.SettingWriter"
+          },
+          "permission": {
+            "title": "permission",
+            "description": "What changing it asks of an instance role beside CONFIGURE, which SetSettings asks: OPERATE,\n or SECURE for who gets in and what they reach.",
+            "$ref": "#/components/schemas/spin.v1.InstancePermission"
           }
         },
         "title": "SettingDefinition",
@@ -33548,13 +33677,19 @@
           },
           "reserved": {
             "title": "reserved",
-            "description": "reserved is the target within its ceiling, which placement sets aside for it wherever it is\n more than its size; set exactly when placement uses it: from its fifth day, or at once after\n it ran out of memory.",
+            "description": "reserved is the target within its ceiling, which placement sets aside for it wherever it is\n more than its size; set exactly when placement uses it: from trusted_from_days, or at once\n after it ran out of memory.",
             "$ref": "#/components/schemas/spin.v1.Resources"
           },
           "lastOutOfMemory": {
             "title": "last_out_of_memory",
             "description": "last_out_of_memory is when it last ran out of memory in those weeks; unset for never.",
             "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "trustedFromDays": {
+            "type": "integer",
+            "title": "trusted_from_days",
+            "format": "int32",
+            "description": "trusted_from_days is how many days placement waits for before it sets reserved aside, unless\n the workspace ran out of memory first."
           }
         },
         "title": "SizeRecommendation",
@@ -35107,6 +35242,11 @@
             "type": "boolean",
             "title": "everybody",
             "description": "Everybody in the installation is a member of it (SetTeamEverybody), so what it shares, its\n secrets included, is shared with everybody."
+          },
+          "createsProjects": {
+            "type": "boolean",
+            "title": "creates_projects",
+            "description": "Whether CreateProject and MoveProject put a project in it for the caller: where they stand to\n it, their key and the installation's project_creation. Said by GetTeam and ListTeams alone."
           }
         },
         "title": "Team",
@@ -36231,7 +36371,7 @@
           "fromTree": {
             "type": "boolean",
             "title": "from_tree",
-            "description": "Recorded from the signed tree alone, after the installation's database fell behind it: who\n appended it, what it was signed from and the package it was published in are not known, so\n the fields that say them are empty, and a delete of it is refused."
+            "description": "Recorded from the signed tree alone, after the installation's database fell behind it: who\n appended it, what it was signed from and the package it was published in are not known, so\n the fields that say them are empty. A delete of such an add publishes an unload directive the\n tree key signs for the name and payload the signed tree holds."
           }
         },
         "title": "UpatchTreeOperation",
@@ -37529,7 +37669,7 @@
           "hostConnected": {
             "type": "boolean",
             "title": "host_connected",
-            "description": "host_connected says the host this workspace is on is talking to the control plane now.\n\n A workspace's state is its host's last word, and a host that stops talking stops\n correcting it: RUNNING is not transitional, so nothing fails it and nothing moves it, and\n a workspace whose machine died with its host reads as healthy for ever. The honest answer\n is not a different state - a host that cannot be reached may be running the machine\n perfectly well behind a broken network - but to say that the state is old and why.\n\n False for a workspace with no host at all (a stopped one), so read it beside the state."
+            "description": "host_connected says the host this workspace is on is talking to the control plane now.\n\n A workspace's state is its host's last word, and a host that stops talking stops\n correcting it: RUNNING is not transitional, so nothing fails it and nothing moves it, and\n a workspace whose machine died with its host reads as healthy for ever. The honest answer\n is not a different state - a host that cannot be reached may be running the machine\n perfectly well behind a broken network - but to say that the state is old and why.\n\n False for a workspace with no host at all (a stopped one): state_stale says whether that makes\n its state old."
           },
           "waitingReason": {
             "type": "string",
@@ -37732,7 +37872,7 @@
               "$ref": "#/components/schemas/spin.v1.NextStep"
             },
             "title": "next_steps",
-            "description": "next_steps is what its viewer can do about it, in the order to try them, when state=FAILED.\n Decided from failure and allowed_actions, and from who asks: a guest is sent to its owner, a\n workspace a quarantine holds to an administrator. One whose runner was revoked or declared dead\n is not offered WORKSPACE_ACTION_START, which that runner's absence refuses, and is sent to\n NEXT_STEP_KIND_RECOVER first - in any state, so a stopped one says it too, and nothing else;\n where the installation keeps no trash, its delete is said as NEXT_STEP_KIND_ERASE. Empty in\n every other case."
+            "description": "next_steps is what its viewer can do about it, in the order to try them, wherever it is not\n where it was asked to be: FAILED, decided from failure; STOPPED, started again; DELETED,\n brought back; QUARANTINED, released by an administrator; DEGRADED, its project checked out\n again, after the account that reaches its repository is connected where its forge refused it.\n Decided from allowed_actions and from who asks: a guest is sent to its owner, a workspace a\n quarantine holds to an administrator. One whose runner was revoked or declared dead is not\n offered WORKSPACE_ACTION_START, which that runner's absence refuses, and is sent to\n NEXT_STEP_KIND_RECOVER first - in any state, so a stopped one says it too, and nothing else;\n where the installation keeps no trash, its delete is said as NEXT_STEP_KIND_ERASE. Empty while\n it runs as asked or is on its way somewhere (progress says where). Clients render these and\n decide none of their own."
           },
           "endsAt": {
             "title": "ends_at",
@@ -37758,6 +37898,11 @@
             "type": "boolean",
             "title": "desktop_unpublished",
             "description": "desktop_unpublished says its size includes the desktop and it was started without one: the\n installation had released none yet. The control plane publishes the desktop on its own (the\n desktop job), and the first start after that gives it the desktop."
+          },
+          "stateStale": {
+            "type": "boolean",
+            "title": "state_stale",
+            "description": "state_stale says state is its runner's last word and that runner is not talking now\n (host_connected false): CREATING, STARTING, RUNNING, DEGRADED or STOPPING on a runner nothing\n reaches. A client marks such a state as not known. WAITING is the control plane's own, which\n places it on whichever runner has room, and the rest are at rest, so no runner's silence makes\n them old."
           }
         },
         "title": "Workspace",
@@ -37774,9 +37919,10 @@
           "WORKSPACE_ACTION_DELETE",
           "WORKSPACE_ACTION_FORCE_DELETE",
           "WORKSPACE_ACTION_SUSPEND",
-          "WORKSPACE_ACTION_START_FROM_DISK"
+          "WORKSPACE_ACTION_START_FROM_DISK",
+          "WORKSPACE_ACTION_RESTORE_WITH_MEMORY"
         ],
-        "description": "WorkspaceAction is an act a person can ask of a workspace.\n\n- `WORKSPACE_ACTION_FORCE_STOP`: Stop without waiting for the guest: also what ends a stop that does not finish.\n- `WORKSPACE_ACTION_SUSPEND`: Put down with its memory, to be resumed where it was.\n- `WORKSPACE_ACTION_START_FROM_DISK`: Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n  offered in place of a start when that memory's machine is run by no host\n  (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n  beside the start to an owner who asked while every host that could resume it has refused it or\n  only its cordoned host can, and to every owner once a resume failed with its machine\n  (WORKSPACE_FAILURE_MACHINE), which the next start may repeat.",
+        "description": "WorkspaceAction is an act a person can ask of a workspace.\n\n- `WORKSPACE_ACTION_FORCE_STOP`: Stop without waiting for the guest: also what ends a stop that does not finish.\n- `WORKSPACE_ACTION_SUSPEND`: Put down with its memory, to be resumed where it was.\n- `WORKSPACE_ACTION_START_FROM_DISK`: Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n  offered in place of a start when that memory's machine is run by no host\n  (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n  beside the start to an owner who asked while every host that could resume it has refused it or\n  only its cordoned host can, and to every owner once a resume failed with its machine\n  (WORKSPACE_FAILURE_MACHINE), which the next start may repeat.\n- `WORKSPACE_ACTION_RESTORE_WITH_MEMORY`: Restore a snapshot with its memory (RestoreWorkspaceRequest.with_memory), resuming the processes\n  it caught.",
         "x-enum-descriptions": [
           "",
           "",
@@ -37785,7 +37931,8 @@
           "",
           "",
           "Put down with its memory, to be resumed where it was.",
-          "Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n offered in place of a start when that memory's machine is run by no host\n (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n beside the start to an owner who asked while every host that could resume it has refused it or\n only its cordoned host can, and to every owner once a resume failed with its machine\n (WORKSPACE_FAILURE_MACHINE), which the next start may repeat."
+          "Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n offered in place of a start when that memory's machine is run by no host\n (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n beside the start to an owner who asked while every host that could resume it has refused it or\n only its cordoned host can, and to every owner once a resume failed with its machine\n (WORKSPACE_FAILURE_MACHINE), which the next start may repeat.",
+          "Restore a snapshot with its memory (RestoreWorkspaceRequest.with_memory), resuming the processes\n it caught."
         ]
       },
       "spin.v1.WorkspaceAgentThreads": {
@@ -38695,6 +38842,13 @@
       "description": "TaskService is a person's agent tasks, as the Inbox reads and puts them away: their own, the\n owner's of the workspace each ran in. A key bound to a team or projects reaches the tasks of\n those alone. A team's tasks have no procedure yet."
     },
     {
+      "name": "PasskeyService",
+      "description": "PasskeyService is a person's passkeys: WebAuthn credentials of their account, under the\n installation's base domain (internal/passkey). A passkey signs a challenge the control plane\n issued, never a document: what turns a session into a key that logs in (SSHKeyService.AddSSHKey)\n is an assertion of one, so a session alone - stolen, or an agent's - is no shell."
+    },
+    {
+      "name": "AuthService"
+    },
+    {
       "name": "TeamService"
     },
     {
@@ -38703,13 +38857,6 @@
     {
       "name": "ProjectService",
       "description": "ProjectService is the teams' projects (spin#720, spin#2673): a repository and the shape of the\n workspace that opens it (CreateWorkspaceRequest.project_id). A project belongs to one team, and\n who may do what with it is where they stand to that team (projects.Place): the members of the\n team and of every team below it see it and open workspaces from it; its members make projects\n in it, where the installation lets everybody (the setting project_creation); its admins and\n owners change and delete them and run their prebuilds. The instance's admins do all of it. A\n project the caller does not reach is not found; one they see and may not change is refused for\n their role in its team."
-    },
-    {
-      "name": "PasskeyService",
-      "description": "PasskeyService is a person's passkeys: WebAuthn credentials of their account, under the\n installation's base domain (internal/passkey). A passkey signs a challenge the control plane\n issued, never a document: what turns a session into a key that logs in (SSHKeyService.AddSSHKey)\n is an assertion of one, so a session alone - stolen, or an agent's - is no shell."
-    },
-    {
-      "name": "AuthService"
     },
     {
       "name": "AdminService",

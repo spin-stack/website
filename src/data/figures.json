@@ -1,6 +1,6 @@
 {
 	"datapath": {
-		"source": "https://github.com/spin-stack/spin/blob/42534a349626a147dae6b93fa0473fd64010ecf9/docs/network/datapath.dot",
+		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/network/datapath.dot",
 		"width": 552,
 		"words": [
 			"How a packet leaves a workspace",
@@ -56,7 +56,7 @@
 		]
 	},
 	"egress-policy": {
-		"source": "https://github.com/spin-stack/spin/blob/42534a349626a147dae6b93fa0473fd64010ecf9/docs/network/egress-policy.dot",
+		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/network/egress-policy.dot",
 		"width": 923,
 		"words": [
 			"What the forward chain decides, in order",
@@ -174,7 +174,7 @@
 		]
 	},
 	"isolation": {
-		"source": "https://github.com/spin-stack/spin/blob/42534a349626a147dae6b93fa0473fd64010ecf9/docs/network/isolation.dot",
+		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/network/isolation.dot",
 		"width": 499,
 		"words": [
 			"Same address, different segment",
@@ -221,8 +221,8 @@
 		]
 	},
 	"traffic": {
-		"source": "https://github.com/spin-stack/spin/blob/42534a349626a147dae6b93fa0473fd64010ecf9/docs/security/traffic.dot",
-		"width": 1889,
+		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/security/traffic.dot",
+		"width": 1915,
 		"words": [
 			"Traffic: every arrow is a connection opened in its direction, and nothing else is let in",
 			"the installation's VPC",
@@ -259,7 +259,8 @@
 			"/monitoring/grafana",
 			"admins only, signed token",
 			"PostgreSQL :5432",
-			"scram as spin, password derived",
+			"scram, each role to the database of its name",
+			"(spin, spin_quickwit), passwords derived",
 			"from the installation's key",
 			"5432",
 			"S3 - volumes, logs and database buckets",
@@ -275,6 +276,8 @@
 			"VictoriaMetrics :8428",
 			"administration takes its key",
 			"remote write",
+			"5432",
+			"its metastore",
 			"indexes",
 			"backups, metrics/",
 			"its only data source",

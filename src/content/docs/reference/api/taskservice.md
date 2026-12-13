@@ -1,7 +1,7 @@
 ---
 title: "TaskService"
 metaTitle: "TaskService: procedures and fields | Spinbox API"
-description: "spin.v1.TaskService, 8 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.TaskService, 9 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -59,6 +59,7 @@ Puts a task away for good, as the Undo of its start does: closed as DISCARDED, i
 | Field | Type | What it is |
 |---|---|---|
 | `taskId` | string |  |
+| `today` | `Timestamp` | When the caller's today began, by their clock, which the task's kind reads (Task.kind): unset is the UTC day. |
 
 **Response**
 
@@ -96,7 +97,7 @@ Newest first. A task its person discarded is in no list.
 | Field | Type | What it is |
 |---|---|---|
 | `filter` | [TaskFilter](/reference/api/types/#taskfilter) |  |
-| `today` | `Timestamp` | When the caller's today began, by their clock, which DONE_TODAY needs: the control plane knows no person's time zone. |
+| `today` | `Timestamp` | When the caller's today began, by their clock, which DONE_TODAY needs: the control plane knows no person's time zone. Each task's kind reads it too (Task.kind); unset there is the UTC day. |
 
 **Response**
 
@@ -140,6 +141,31 @@ Out of the Inbox until a time, in place of a done it had. A closed task is refus
 | Field | Type | What it is |
 |---|---|---|
 | `task` | [Task](/reference/api/types/#task) |  |
+
+## StartTask
+
+`POST /spin.v1.TaskService/StartTask`
+
+Gives the caller's agent a task: a workspace of the project for it, as EnsureAgentWorkspace chooses, starts or makes one, and the task, starting, in it. The workspace's supervisor starts T3 Code's thread on the text from its own stream, once; the control plane holds the text only until the workspace reports that thread, or for 30 minutes where it never does. Answers once the workspace is chosen, started or made: the task opens when its thread is reported.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `projectId` | string | A project the caller sees, as EnsureAgentWorkspaceRequest's. The task and its workspace are in its team. |
+| `text` | string | What the agent is asked: at most 128 KiB of UTF-8, not blank. Never answered, listed, logged or told: the task holds it until its thread is reported, and then holds none of it. |
+| `ref` | string | As EnsureAgentWorkspaceRequest's ref, size and fresh. |
+| `size` | string |  |
+| `fresh` | boolean |  |
+| `model` | [AgentModelSelection](/reference/api/types/#agentmodelselection) | The model the thread runs on; unset, T3 Code takes the project's own. |
+| `requestId` | string | A UUIDv7 the client makes for this task: a retry after an answer never got answers the task and the workspace the first attempt made, rather than a second of either. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `task` | [Task](/reference/api/types/#task) | Starting, with its workspace's id, name and state. |
+| `outcome` | [EnsureOutcome](/reference/api/types/#ensureoutcome) |  |
 
 ## UndoTask
 
