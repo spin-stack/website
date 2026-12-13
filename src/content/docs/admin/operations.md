@@ -1,7 +1,7 @@
 ---
 title: Jobs, workspaces, the bill and the store
 metaTitle: "Spinbox administration: jobs, billing and the store"
-description: What an administrator runs and reads beyond runners: the control plane's jobs, the bill, the store, kernel patches and other people's workspaces.
+description: "What an administrator runs beyond runners: the jobs, the bill, the store, kernel patches and workspaces that are not theirs."
 reads:
   - "spin:cmd/cli/cmd/admin_jobs.go@v20261213.02"
   - "spin:cmd/cli/cmd/admin_costs.go@v20261213.02"
