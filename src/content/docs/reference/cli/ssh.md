@@ -16,11 +16,12 @@ Connect to a workspace via SSH.
 The connection is tunneled through the platform using WebSocket,
 so no direct network access to the workspace is required.
 
-It runs your ssh, which has to be OpenSSH 9.9 or newer: a workspace accepts only the
-post-quantum key exchange mlkem768x25519-sha256, and an older ssh is refused before anything
-is asked of the workspace.
+It runs your ssh, which has to be OpenSSH 10.6 or newer: a workspace proves itself only with the
+post-quantum key ssh-mldsa44-ed25519, and an older ssh is refused before anything is asked
+of the workspace.
 
-It exits with the session's status, and with 255 when spin or ssh could not open it.
+A login at a terminal outlives its connection: spin connects again when a restore of the workspace
+resets it. It exits with the session's status, and with 255 when spin or ssh could not open it.
 
 Usage:
   spin ssh <workspace> [ssh-argument...] [flags]
@@ -32,6 +33,7 @@ Examples:
 Flags:
   -i, --identity string     The SSH private key to log in with
   -u, --login-user string   The user in the workspace to log in as (certificates are issued for root today) (default "root")
+      --no-session          Log in to a shell of its own, not the session that outlives a restore, and never reconnect
       --start               Start the workspace first if it is stopped
 ```
 

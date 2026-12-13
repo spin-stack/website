@@ -1,9 +1,9 @@
 {
 	"spin": {
-		"installs": "v20261206.02",
-		"commit": "42534a349626a147dae6b93fa0473fd64010ecf9",
-		"tag": "v20261206.02",
-		"machine": "v20261205.01"
+		"installs": "v20261213.02",
+		"commit": "d5f1cf6db463e768d748b6139e705928288621f6",
+		"tag": "v20261213.02",
+		"machine": "v20261211.03"
 	},
 	"terraform": {
 		"commit": "ef3410ba7e6ea3d29eaf1d4caab6cff89e690908",
@@ -13,12 +13,12 @@
 		"commit": "70a55bb1de16644f07a101839e51e79b69d235e2"
 	},
 	"counts": {
-		"built": 119,
+		"built": 124,
 		"partial": 0,
-		"notBuilt": 6,
+		"notBuilt": 4,
 		"limits": 16,
-		"endToEnd": 105,
+		"endToEnd": 110,
 		"gap": 14
 	},
-	"openapiSha256": "e8e9a87ff6af966315dd5f22ce53df86be15bd48c0a2e9a6639794560c8ba0d9"
+	"openapiSha256": "b797be97eb6da4a3475e0853db3f92a55e096696c6c17a5484a8f2c6ad5d1e8b"
 }

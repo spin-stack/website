@@ -1,7 +1,7 @@
 ---
 title: "SSHKeyService"
 metaTitle: "SSHKeyService: procedures and fields | Spinbox API"
-description: "spin.v1.SSHKeyService, 3 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.SSHKeyService, 4 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -16,7 +16,7 @@ SSHKeyService is the keys that log in as the person, to every workspace that let
 
 `POST /spin.v1.SSHKeyService/AddSSHKey`
 
-Adds a key, with an assertion of a passkey of the caller's over a PASSKEY_PURPOSE_ADD_SSH_KEY challenge naming it.
+Adds a key, with an assertion of a passkey of the caller's over a PASSKEY_PURPOSE_ADD_SSH_KEY challenge naming it, or, for a caller with no passkey yet, their first passkey registered over a PASSKEY_PURPOSE_REGISTER challenge naming it: one prompt, where a passkey registered and then asked would be two.
 
 **Request**
 
@@ -26,12 +26,33 @@ Adds a key, with an assertion of a passkey of the caller's over a PASSKEY_PURPOS
 | `publicKey` | string | SSH public key content |
 | `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
 | `forSession` | boolean | A key enrolled for twelve hours - a browser's, a CLI's - rather than for good. |
+| `firstPasskey` | [RegisterPasskeyRequest](/reference/api/passkeyservice/#registerpasskey) | The caller's first passkey, in place of step_up: registered as PasskeyService.RegisterPasskey registers a first, over a PASSKEY_PURPOSE_REGISTER challenge whose subject is this key's fingerprint, and the key added with it. Refused where the caller has a passkey, which is asked. |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
 | `sshKey` | [SSHKey](/reference/api/types/#sshkey) |  |
+
+## CheckSSHKey
+
+`POST /spin.v1.SSHKeyService/CheckSSHKey`
+
+Reads a public key as AddSSHKey takes it, asking no passkey: its type, its comment and the fingerprint a step-up names it by, or AddSSHKey's refusal of it. What a client shows of a pasted key before the passkey is asked, so no client parses one of its own.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `publicKey` | string | As AddSSHKeyRequest.public_key |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `type` | string | ssh-mldsa44-ed25519 |
+| `comment` | string | What follows the key on its line; empty for none |
+| `fingerprint` | string | SHA256:..., as AddSSHKey stores it and a step-up's challenge names it |
 
 ## DeleteSSHKey
 

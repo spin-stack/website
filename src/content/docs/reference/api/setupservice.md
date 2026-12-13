@@ -1,7 +1,7 @@
 ---
 title: "SetupService"
 metaTitle: "SetupService: procedures and fields | Spinbox API"
-description: "spin.v1.SetupService, 8 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.SetupService, 7 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -58,29 +58,13 @@ Configure GitHub OAuth credentials (requires admin) Encrypts and stores client_s
 
 **Response**
 
-| Field | Type | What it is |
-|---|---|---|
-| `callbackUrl` | string | The callback URL to configure in GitHub OAuth app settings |
+No fields: `{}`.
 
 ## DisableBootstrapAdmin
 
 `POST /spin.v1.SetupService/DisableBootstrapAdmin`
 
 Disable the bootstrap admin account (requires admin + OAuth must be configured) This removes password login capability for the bootstrap user
-
-**Request**
-
-No fields: `{}`.
-
-**Response**
-
-No fields: `{}`.
-
-## EnableDevMode
-
-`POST /spin.v1.SetupService/EnableDevMode`
-
-Enable dev mode (requires admin) Creates a "dev" identity provider that allows login without real OAuth Only use for local development - not for production
 
 **Request**
 
@@ -110,11 +94,6 @@ No fields: `{}`.
 | `forcePasswordChange` | boolean | True if current admin must change their password |
 | `baseDomain` | string | The configured base domain (if any) |
 | `hasBootstrapAdmin` | boolean | True if bootstrap admin is still active (should be disabled after OAuth setup) |
-| `registrationMode` | [RegistrationMode](/reference/api/types/#registrationmode) | Current registration mode (open, whitelist, closed) |
-| `hasStorage` | boolean | True if the object store is configured; until it is, no workspace can be created |
-| `signedIn` | boolean | True if whoever asked is signed in: the wizard starts at the sign-in until they are, whatever the installation already has. |
-| `development` | boolean | True for a development installation, where the mock identity provider may be enabled. |
-| `thirdPartyAccepted` | boolean | True where an administrator accepted the terms of any third-party software, as the current text: the wizard asks until one has, or until it is told to go on without. |
 | `steps` | list of [SetupStep](/reference/api/types/#setupstep) | The steps this installation's wizard asks, in order. Decided when its setup begins and kept: a step the installation had already settled is never in it, and one that has since been done or skipped stays in it, so neither the count nor a step's number moves under the person. |
 | `currentStep` | [SetupStep](/reference/api/types/#setupstep) | Where in steps the wizard is: the first the installation is still owed, and SETUP_STEP_DONE once it is owed none. Decided here, so what the person is asked cannot disagree with what the installation knows of itself. |
 

@@ -1060,8 +1060,7 @@
 		"proof": "rpc:spin.v1.AdminService/SetSettings",
 		"note": "",
 		"endToEnd": [
-			"pw:admin.spec.ts:closed, open and a domain on the allowlist decide who registers",
-			"pw:admin.spec.ts:the allowlist lets in who it names, and nobody else"
+			"pw:admin.spec.ts:closed, open and the allowlist decide who registers"
 		]
 	},
 	{

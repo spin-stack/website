@@ -29,6 +29,8 @@ Work in a workspace:
   open        Open a repository, branch, commit or pull request from its URL
   ssh         SSH into a workspace
   code        Open a workspace in your editor over SSH
+  desktop     Open a workspace's desktop in your browser
+  browser     Open a workspace's browser alone, without its desktop, in your browser
   exec        Run a command in a workspace
   cp          Copy files to or from a workspace
   agent       Run T3 Code in a workspace and use it from this computer
@@ -44,6 +46,7 @@ You and your team:
   login       Log in to an installation
   logout      End the profile's session and forget its login
   whoami      Show who this profile is logged in as
+  setup       Show what you have left to set up, and the command for each
   team        Teams, who is in them, and what their workspaces share
   settings    Your shell, environment, dotfiles and editor in every workspace
   ssh-key     The SSH keys you log in to workspaces with
@@ -76,6 +79,8 @@ Use "spin [command] --help" for more information about a command.
 - [`spin open`](/reference/cli/open/): Open a repository, branch, commit or pull request from its URL
 - [`spin ssh`](/reference/cli/ssh/): SSH into a workspace
 - [`spin code`](/reference/cli/code/): Open a workspace in your editor over SSH
+- [`spin desktop`](/reference/cli/desktop/): Open a workspace's desktop in your browser
+- [`spin browser`](/reference/cli/browser/): Open a workspace's browser alone, without its desktop, in your browser
 - [`spin exec`](/reference/cli/exec/): Run a command in a workspace
 - [`spin cp`](/reference/cli/cp/): Copy files to or from a workspace
 - [`spin agent`](/reference/cli/agent/): Run T3 Code in a workspace and use it from this computer
@@ -87,6 +92,7 @@ Use "spin [command] --help" for more information about a command.
 - [`spin login`](/reference/cli/login/): Log in to an installation
 - [`spin logout`](/reference/cli/logout/): End the profile's session and forget its login
 - [`spin whoami`](/reference/cli/whoami/): Show who this profile is logged in as
+- [`spin setup`](/reference/cli/setup/): Show what you have left to set up, and the command for each
 - [`spin team`](/reference/cli/team/): Teams, who is in them, and what their workspaces share
 - [`spin settings`](/reference/cli/settings/): Your shell, environment, dotfiles and editor in every workspace
 - [`spin ssh-key`](/reference/cli/ssh-key/): The SSH keys you log in to workspaces with

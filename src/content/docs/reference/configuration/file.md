@@ -109,6 +109,13 @@ settings:
   # it; a change of bucket is applied by restarting it. How many days each index keeps what it
   # holds is read again every minute; 30, 7 and 7 where a key is left out.
   logs_bucket: acme-spin-logs
+  # Where this installation keeps its metrics, if not in VictoriaMetrics beside the control plane
+  # (backed up to the logs bucket): an Amazon Managed Service for Prometheus workspace, by its
+  # Prometheus endpoint and its region, which spin-terraform-aws writes. The collector writes to
+  # it and Grafana reads it, each request signed with the machine's role. Both or neither; a
+  # change is applied by restarting the control plane that leads.
+  # metrics_store_endpoint: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-0123abcd/
+  # metrics_store_region: us-east-1
   # Which of the cloud's costs are this installation's, and its budget, as the cloud names them:
   # on AWS the value of its spin:installation tag and the budget's ARN, which spin-terraform-aws
   # writes. The control plane reads the bill a few times a day for Admin → Costs; without a scope
@@ -118,6 +125,10 @@ settings:
   logs_platform_retention_days: 30
   logs_workspace_retention_days: 7
   traces_retention_days: 7
+  # How many days the audit log keeps an entry, 1 to 3650; 90 where left out. A workspace's desktop
+  # calls are kept 30 days at most. Retention deletes the oldest entries of each chain and records
+  # where it starts now, so `controlplane audit verify` still checks what is kept.
+  audit_retention_days: 365
   # Keep what every workspace writes - its machine's console, and what its own services write to
   # the guest's journal - searchable by whoever may read the workspace for
   # logs_workspace_retention_days. Off unless declared: that output leaves its workspace only
@@ -223,12 +234,17 @@ network_policies:
   # the agent alone and sets the key; the workspace holds a placeholder. A team that gives no key
   # has its agents' requests go on as they sent them, signed in workspace by workspace. A team's
   # gateway is one more rule naming its host, with the key as a bearer token.
+  # Where the team gives no Anthropic key, a workspace its owner keeps alone has Claude Code use
+  # the owner's Claude subscription (Settings → Subscriptions, `spin settings subscription set`):
+  # the proxy sets the token `claude setup-token` printed as a bearer token.
   - name: models
     rules:
       - allowNames: [api.anthropic.com]
         broker: true
         principal: agent
-        inject: [{header: x-api-key, model_key: anthropic}]
+        inject:
+          - {header: x-api-key, model_key: anthropic}
+          - {header: authorization, prefix: "Bearer ", subscription: anthropic}
       - allowNames: [api.openai.com]
         broker: true
         principal: agent
