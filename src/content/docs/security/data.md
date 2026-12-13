@@ -14,8 +14,8 @@ reads:
 Every workspace's disk is a chain of layers, and every layer is encrypted before it leaves the
 runner:
 
-- Each layer is compressed, then sealed with **AES-256-GCM** under its volume's **data key**
-  (DEK), in 64 KiB frames, each with a nonce derived from the volume, the layer and the frame's
+- Each layer is compressed, then sealed with **AES-256-GCM** under a key derived for it from its
+  volume's **data key** (DEK), in 64 KiB frames, each with a nonce derived from the volume, the layer and the frame's
   position.
 - Every volume has a DEK of its own, a clone too. On AWS each is a KMS data key, wrapped under a
   KMS key the installation keeps for volumes.
