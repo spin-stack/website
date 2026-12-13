@@ -3,8 +3,8 @@ title: Supply chain
 metaTitle: "Supply chain: signed releases and Spin OS"
 description: How a release is built, signed and verified, how Spin OS makes every machine run exactly what the release signed, and what each image is made of.
 reads:
-  - "spin:docs/releases.md@v20261206.02"
-  - "spin:docs/machine.md@v20261206.02"
+  - "spin:docs/releases.md@v20261213.02"
+  - "spin:docs/machine.md@v20261213.02"
 ---
 
 ## Releases are signed
@@ -32,7 +32,7 @@ cosign verify-blob spin-controlplane-linux-amd64.tar.gz \
   --certificate-identity https://github.com/spin-stack/spin/.github/workflows/release.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 cosign verify-blob-attestation --type slsaprovenance1 \
-  --digest "$(sha256sum spin-controlplane-linux-amd64.tar.gz | cut -d' ' -f1)" --digestAlg sha256 \
+  --digest "$(sha384sum spin-controlplane-linux-amd64.tar.gz | cut -d' ' -f1)" --digestAlg sha384 \
   --bundle spin-controlplane-linux-amd64.tar.gz.provenance.sigstore.json \
   --certificate-identity https://github.com/spin-stack/spin/.github/workflows/release.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com

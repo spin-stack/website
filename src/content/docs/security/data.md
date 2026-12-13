@@ -3,8 +3,8 @@ title: Data and encryption
 metaTitle: "Data and encryption: keys, snapshots and deletes"
 description: How disks, memory snapshots and the installation's secrets are encrypted, where each key lives, and what each kind of delete destroys.
 reads:
-  - "spin:docs/security/README.md@v20261206.02"
-  - "spin:docs/storage/README.md@v20261206.02"
+  - "spin:docs/security/README.md@v20261213.02"
+  - "spin:docs/storage/README.md@v20261213.02"
   - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/secrets.tf@v20261123.01"
 ---
@@ -38,7 +38,8 @@ made for that one snapshot and kept only in the database row that describes it. 
 memory deletes the row, and with it the only copy of the key: from that moment nothing can read
 the memory, including older versions of the object that Object Lock still keeps.
 
-Memory is never shared. A snapshot shared with a person, or with everyone in the installation,
+Memory is never shared. A snapshot
+[shared with a person of its team, or with the whole team](<feature:Share a snapshot with a person of its team or with the whole team, and create a workspace from it>),
 hands over the disk only, and a memory restore is only allowed on a snapshot of the workspace asking for it.
 
 ## Clones and deletes

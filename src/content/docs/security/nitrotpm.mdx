@@ -3,10 +3,10 @@ title: "NitroTPM: how a machine proves its build"
 metaTitle: "NitroTPM attestation for Spinbox runners on AWS"
 description: How OpenTofu, NitroTPM, AWS STS and KMS make a runner prove both its AWS identity and the image it booted before it is trusted.
 reads:
-  - "spin:internal/installation/provider/aws/machine.go@v20261206.02"
-  - "spin:internal/installation/provider/aws/awscp/join.go@v20261206.02"
-  - "spin:internal/installation/provider/aws/attestedkey/attestedkey.go@v20261206.02"
-  - "spin:docs/security/README.md@v20261206.02"
+  - "spin:internal/installation/provider/aws/machine.go@v20261213.02"
+  - "spin:internal/installation/provider/aws/awscp/join.go@v20261213.02"
+  - "spin:internal/installation/provider/aws/attestedkey/attestedkey.go@v20261213.02"
+  - "spin:docs/security/README.md@v20261213.02"
   - "spin-terraform-aws:modules/controlplane/config.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/identity.tf@v20261123.01"
@@ -18,8 +18,8 @@ A runner needs to prove two independent facts before the control plane trusts it
 1. **Which AWS instance is asking.** The instance role signs an STS `GetCallerIdentity` request
    for this installation, its audience and its runner id.
 2. **What that instance booted.** Its NitroTPM returns an AWS-signed attestation document with
-   the measured boot values (PCR4, PCR7 and PCR12), the request's hash and a public key made for
-   this boot.
+   the measured boot values (PCR4, PCR7 and PCR12), the request's hash and the digest of a public
+   key made for this boot.
 
 Neither proof is enough by itself. STS does not say what the instance booted; a TPM document does
 not say that the machine belongs to this installation. The control plane checks that both describe
@@ -47,14 +47,15 @@ build removed from that set can no longer join as a runner.
 
 A runner joins at every boot: its credentials live in `/run`, so each boot creates a new boot key,
 signs the STS request with its instance role, and asks NitroTPM to attest to the hash of that
-exact request and to the boot public key. The control plane then verifies all of the following
+exact request and to the digest of the boot public key. The control plane then verifies all of the following
 before issuing runner credentials:
 
 - AWS signed the attestation document and it is current.
 - Its PCR triplet is one of the trusted runner builds declared by the installation, and that
   build carries a statement its release signed of it. A build with nothing signed is not admitted.
 - Its nonce is the hash of the signed STS request, so it cannot be reused for another request.
-- Its public key is this boot's key, so later runner credentials are tied to the attested boot.
+- The key digest it carries is this boot's key's, so later runner credentials are tied to the
+  attested boot.
 - The STS role is allowed by `host_join`, and the attested module id is the same EC2 instance that
   STS identified.
 
