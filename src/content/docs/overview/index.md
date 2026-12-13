@@ -3,7 +3,7 @@ title: What is Spinbox
 metaTitle: "What is Spinbox: VM workspaces in your AWS account"
 description: What Spinbox is, who it is for, what it lets you do, how to evaluate it, and the projects an installation is made of.
 reads:
-  - "spin:internal/features/features.go@v20261206.02"
+  - "spin:internal/features/features.go@v20261213.02"
   - "spin-terraform-aws:README.md@v20261123.01"
 ---
 
@@ -31,7 +31,7 @@ download anything. Taking a snapshot seals the disk's current layer, so it is fa
 
 | You want to | Spinbox gives you |
 |---|---|
-| Start from a known state | A workspace cloned from an image or from any snapshot, without copying a disk |
+| Start from a known state | A workspace cloned from an image or from any snapshot of its team, without copying a disk |
 | Keep a point to come back to | [A snapshot of the disk](<feature:Snapshots of a running workspace's disk>), or [of the disk and memory together](<feature:Snapshots with memory, resumed with their processes>) |
 | Undo | [Restore the disk to a snapshot](<feature:Restore a workspace to a snapshot>), or resume a memory snapshot with its processes |
 | See what changed | [A file-by-file diff between two snapshots](<feature:A diff of the files that changed between two snapshots>), computed in a separate machine |

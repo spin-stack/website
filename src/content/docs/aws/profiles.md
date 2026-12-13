@@ -8,14 +8,14 @@ reads:
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/variables.tf@v20261123.01"
   - "spin-terraform-aws:examples/complete/main.tf@v20261123.01"
-  - "spin:internal/controlplane/settings/registry.go@v20261206.02"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261206.02"
+  - "spin:internal/controlplane/settings/registry.go@v20261213.02"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261213.02"
 ---
 
 The module's defaults are a small installation: at most two runners
 ([`max_runners`](/reference/terraform/root/#max_runners)), of 32 to 48 vCPUs
-([`runner_vcpus`](/reference/terraform/root/#runner_vcpus)), on spot, given back once nothing has
-run for [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes). The control plane
+([`runner_vcpus`](/reference/terraform/root/#runner_vcpus)), on spot, each given back once it has
+run nothing for [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes). The control plane
 asks at once for every runner the waiting workspaces need, up to `max_runners`
 ([Scaling from zero](/concepts/runners/#scaling-from-zero)), so the number is a ceiling. It trades
 the wait once every runner is full against the spot vCPUs `request_quota` asks AWS for, two of
@@ -80,7 +80,7 @@ module "spin" {
 - `monthly_budget_usd` and `budget_emails`: a mail when the month passes 80% or 100% of it, or is
   forecast to. It stops nothing.
 
-**Trades.** The runner goes once nothing has run for `runner_idle_minutes`, at night as by day:
+**Trades.** The runner goes once it has run nothing for `runner_idle_minutes`, at night as by day:
 no setting gives it back sooner at certain hours, so each evening it stays up that long after the
 last workspace stops. The first workspace after the runner has gone waits while a new one starts
 (*Waiting for a runner*). A lower `runner_idle_minutes` saves runner hours and makes that wait more
@@ -137,9 +137,10 @@ Zero caps none. The owner of one workspace can instead keep it awake for a while
 ([Workspaces](/concepts/workspaces/)).
 
 **Trades.** Without the cap, a forgotten workspace keeps its runner up until somebody stops it. On
-spot, AWS can take a runner back at any time: [its workspaces are suspended to the bucket and
-resumed on another](<feature:A cloud's reclaim warning empties the host before the machine goes>),
-which an agent in the middle of a task sees as a pause. `runner_spot = false` avoids that at the
+spot, AWS can take a runner back at any time: [each workspace's disk is published and the
+workspace boots from it on another runner](<feature:A cloud's reclaim publishes every workspace's disk and boots it on another runner before the machine goes>),
+without its memory, which an agent in the middle of a task sees as a reboot: its processes are
+gone, and its files are as the last publish left them. `runner_spot = false` avoids that at the
 on-demand price ([Spot](/aws/cost/#spot)). A workspace that runs for a long time without stopping
 also meets the [disk chain's limit](/overview/limitations/#workspaces).
 
@@ -162,7 +163,8 @@ module "spin" {
 
 - `max_runners = 2`: at the density assumed above, five people fit on one runner; another covers
   being wrong about it, and busy days.
-- The runners go once nothing has run for `runner_idle_minutes` after the last person stops.
+- Each runner goes once it has run nothing for `runner_idle_minutes`, so the last goes that long
+  after the last person stops.
 
 **Trades.** On a busy morning the second runner is asked for as soon as a workspace does not fit
 on the first, and that workspace waits while it starts. Once every runner is up, a workspace that
@@ -189,9 +191,9 @@ module "spin" {
 - `max_runners = 6`: what the model needs at its busiest hour at eight workspaces a runner. At four
   it would need eleven, at sixteen three. `request_quota` (on by default) asks AWS for the spot
   vCPUs that many runners of `runner_vcpus`' maximum take ([Before you start](/aws/prerequisites/)).
-- Runners go once nothing has run for `runner_idle_minutes`, at any hour: a gap between the two
-  time zones shorter than that keeps them up, and a longer one empties the fleet, so the next
-  person waits for a runner.
+- A runner goes once it has run nothing for `runner_idle_minutes`, at any hour: a gap between the
+  two time zones shorter than that keeps the runners up, and a longer one empties the fleet, so the
+  next person waits for a runner.
 - Keep `runner_instance_types` broad: each type and zone it matches is one more spot pool to start
   from ([Spot](/aws/cost/#spot)).
 
