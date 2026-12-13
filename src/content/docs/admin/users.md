@@ -3,10 +3,13 @@ title: Users and teams
 metaTitle: "Users and teams: login, roles, API keys and audit"
 description: How people log in, who may register, administrators, teams and their roles, API keys, and the audit log.
 reads:
-  - "spin:internal/controlplane/settings/registry.go@v20261206.02"
-  - "spin:cmd/cli/cmd/team.go@v20261206.02"
-  - "spin:cmd/cli/cmd/apikey.go@v20261206.02"
-  - "spin:internal/controlplane/server/teamserver/invitations.go@v20261206.02"
+  - "spin:internal/controlplane/settings/registry.go@v20261213.02"
+  - "spin:cmd/cli/cmd/team.go@v20261213.02"
+  - "spin:cmd/cli/cmd/apikey.go@v20261213.02"
+  - "spin:internal/controlplane/server/teamserver/invitations.go@v20261213.02"
+  - "spin:internal/controlplane/instancerole/instancerole.go@v20261213.02"
+  - "spin:cmd/cli/cmd/team_service_account.go@v20261213.02"
+  - "spin:internal/controlplane/server/middleware/admin_rpcs.go@v20261213.02"
 ---
 
 ## Logging in
@@ -17,8 +20,8 @@ reads:
 - **any OIDC provider**: your company's identity provider, Google, Microsoft Entra ID, Okta and
   others that speak OpenID Connect.
 
-Providers are configured in **Admin → Security**. [A provider can be the installation's, or a
-team's own](<feature:A team's own identity providers>). Spinbox has no multi-factor authentication of its own: require it in your provider.
+Providers are the installation's alone. A security admin configures them in **Admin → Security**.
+Spinbox has no multi-factor authentication of its own: require it in your provider.
 
 The first administrator logs in with a password, from the one-time password the install wrote.
 Once a provider works, password login can be turned off.
@@ -36,15 +39,30 @@ Sessions last seven days by default.
 
 ## Administrators
 
-An **instance administrator** sees the Admin section of the dashboard and the `spin admin`
-commands. An administrator makes another user one, or disables a user, in **Admin → Users**.
+An **instance administrator** holds one or more of the installation's roles, and sees the Admin
+section of the dashboard and the `spin admin` commands as those roles allow:
+
+| Role | Can |
+|---|---|
+| Operator | Run the fleet: runners and their classes, sizes, releases and upatches, storage, jobs, and other people's workspaces |
+| Security admin | Decide who gets in and what they reach: identity providers, registration, network policies, people's keys and passkeys, audit settings, and these roles |
+| Auditor | Read what the other two read, and change nothing |
+
+The first administrator holds all three. A security admin grants and revokes roles in
+**Admin → Roles**, and disables a user in **Admin → Users**.
+
+```bash
+spin admin roles list
+spin admin roles grant ana@example.com operator security_admin
+```
 
 ## Teams
 
-A team holds what its members' workspaces share: secrets, network policies, identity providers.
-A workspace created with `--team` is in the team for as long as its owner is a member. Being in
-a team lets nobody else in: only a workspace's owner logs in to it, and the guests the owner
-adds.
+A team holds what its members' workspaces share: secrets, model keys, network policies.
+A workspace created with `--team` is in the team for as long as its owner is a member. A
+[project](/concepts/projects/) belongs to a team, and a workspace opened from it is in the
+project's team, whoever opens it. Being in a team lets nobody else in: only a workspace's owner
+logs in to it, and the guests the owner adds.
 
 | Role | Can |
 |---|---|
@@ -73,11 +91,21 @@ included: [membership is checked at the time of every action](/security/identity
 ## API keys
 
 Users create API keys for scripts and agents ([Automation and API keys](/use/agents/)); what a key
-can and cannot do is [Identity and access](/security/identity/#api-keys). Administrators see and
-revoke every user's keys in **Admin → Users**.
+can and cannot do is [Identity and access](/security/identity/#api-keys). Every instance administrator
+sees every user's keys in **Admin → Users**, and a security admin revokes them.
+
+A team's admins and owner make the team's service accounts. A service account is the team's, not a
+person's: its keys keep working when whoever made them is disabled or leaves the team. A key reads
+the team, its projects and their prebuilds, and nothing else.
+
+```bash
+spin team service-account create /platform deploy
+spin team service-account key create /platform deploy ci --scope project:read
+```
 
 ## The audit log
 
-**Admin → Audit** [lists who did what](<feature:An audit log>): logins and failed logins, sessions revoked, workspaces
+**Admin → Audit log** [lists who did what](<feature:An audit log>): logins and failed logins, sessions revoked, workspaces
 created, started, stopped, recovered and deleted, changes to teams, to settings and to users, and
-runners registered. Nothing in the API can change or delete an entry.
+runners registered. Nothing in the API can change or delete an entry. The installation deletes an
+entry once it is older than the **Audit log (days)** setting says.

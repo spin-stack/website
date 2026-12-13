@@ -1,16 +1,19 @@
 ---
 title: Jobs, workspaces, the bill and the store
 metaTitle: "Spinbox administration: jobs, billing and the store"
-description: What an administrator runs and reads beyond runners, from the control plane's jobs and the month's bill to the store, disk keys and a root shell.
+description: What an administrator runs and reads beyond runners: the control plane's jobs, the bill, the store, kernel patches and other people's workspaces.
 reads:
-  - "spin:cmd/cli/cmd/admin_jobs.go@v20261206.02"
-  - "spin:cmd/cli/cmd/admin_costs.go@v20261206.02"
-  - "spin:cmd/cli/cmd/admin_storage.go@v20261206.02"
-  - "spin:cmd/cli/cmd/admin_volume.go@v20261206.02"
+  - "spin:cmd/cli/cmd/admin_jobs.go@v20261213.02"
+  - "spin:cmd/cli/cmd/admin_costs.go@v20261213.02"
+  - "spin:cmd/cli/cmd/admin_storage.go@v20261213.02"
+  - "spin:cmd/cli/cmd/admin_volume.go@v20261213.02"
+  - "spin:internal/controlplane/server/middleware/admin_rpcs.go@v20261213.02"
+  - "spin:cmd/cli/cmd/admin_upatch.go@v20261213.02"
 ---
 
 These are the `spin admin` commands that are not about a runner's state. For drain, activate and
-revoke, see [Operating runners](/admin/hosts/).
+revoke, see [Operating runners](/admin/hosts/). A command that only reads is any
+[instance role's](/admin/users/#administrators), and one that changes something is the operator's.
 
 ## Jobs
 
@@ -74,20 +77,27 @@ spin admin storage remove <volume-id>
 its key. An image its ref still names is untagged first. A workspace's disk, the newest release
 of an extension, and a release a workspace runs are refused.
 
-## Re-keying a disk
+## Kernel patches
 
-When a key is assumed taken by a runner that held it, you can
-[re-key the workspace's disk](<feature:Re-key a workspace's disk>).
+An administrator
+[loads a kernel patch into the installation's running shirudo workspaces, with a passkey and no
+reboot](<feature:An administrator loads a kernel patch into the installation's running shirudo workspaces, with their passkey and no reboot: the installation signs an object of its own release onto its own append-only upatch tree, every shirudo workspace reads it from the installation's own registry, and the tree says per workspace what each did with each operation - applied, passed over, waiting, or stale where it stopped reporting>),
+in **Admin → Upatch tree**. The installation signs an object of its own release onto its own
+append-only upatch tree, and every shirudo workspace reads it from the installation's own registry.
+[A patch the release does not carry is pulled from a publisher's registry](<feature:An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its import key and serves it from its own tree, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or a security decision, and a name the installation's own upatches hold are refused>),
+pinned by the certificates its publisher signs with. The installation signs it again and serves it
+from its own tree.
 
 ```bash
-spin admin volume rekey <workspace-id>
-spin admin volume rekeys
+spin admin upatch list
+spin admin upatch registry list
+spin admin upatch registry packages <registry>
 ```
 
-`rekey` copies the disk whole under a key of its own, points the workspace at the copy and deletes
-the old disk. That destroys the old key, and every snapshot of the disk with it. The workspace
-is anybody's, named by its id, and must be stopped or quarantined. A disk something was cloned from is refused. `rekeys` lists the
-disks being re-keyed, and the ones a revoked runner's keys marked for it.
+`list` says what each shirudo workspace reports it did with each operation: applied, passed over,
+waiting, or stale where it stopped reporting. Each state is the workspace's own supervisor
+speaking, and its root can report whatever it likes, so the list stops nothing. Appending an
+operation, pinning a registry and pulling a version are done in the dashboard, with a passkey.
 
 ## A workspace that is not yours
 

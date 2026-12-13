@@ -3,8 +3,9 @@ title: Installation settings
 metaTitle: "Installation settings: the file and the dashboard"
 description: "How an installation is configured: the file that seeds it, the dashboard that edits it, and how a changed file becomes a proposal."
 reads:
-  - "spin:configs/spin-example.yaml@v20261206.02"
-  - "spin:internal/controlplane/installconfig/apply.go@v20261206.02"
+  - "spin:configs/spin-example.yaml@v20261213.02"
+  - "spin:internal/controlplane/installconfig/apply.go@v20261213.02"
+  - "spin:internal/controlplane/settings/registry.go@v20261213.02"
 ---
 
 An installation's settings live in its database, and an administrator edits all of them in the
@@ -65,13 +66,16 @@ spin admin settings set session_duration_hours 72
 
 Most settings can be seeded by the file too. A few are the file's alone, such as the base domain,
 and a few have a page of their own that checks them before they are written, such as the object
-store and the mail server. Among the ones an administrator changes:
+store and the mail server. Who changes a setting follows its section: a security, registration or
+network setting is a security admin's, and the rest an operator's
+([Administrators](/admin/users/#administrators)). Among the ones an administrator changes:
 
 - **Session length**: seven days by default, at most fourteen.
-- **Sharing**: whether workspaces may be shared (on by default), and whether a published port may
-  be reached by anybody with its address and a snapshot shared with everyone logged in, one
-  setting (off by default).
+- **Sharing**: whether workspaces may be shared, and a snapshot with its team (on by default). A
+  second setting says whether a published port may be reached by anybody with its address (off by
+  default).
 - **Rate limits** on login and on the API.
+- **Audit log**: how many days it keeps an entry.
 - **Telemetry**: which traces and metrics are kept. See [Observability](/admin/observability/).
 - **A root shell on a runner**: whether another administrator approves each one, and how long it
   may stay open. See [A root shell on a runner](/admin/hosts/#a-root-shell-on-a-runner).
