@@ -65,11 +65,11 @@ quickstart.md | few minutes | not a figure: an estimate of how long a runner tak
 security/data.md | 64 KiB | spin:internal/storage/crypto/layer.go#LayerFrameBytes = 65536
 security/data.md | fifteen minutes | spin:internal/controlplane/server/volumeserver/storagecreds.go#StorageCredentialTTL = 15m
 security/identity.md | seven days | spin:internal/controlplane/settings/registry.go has "Key: SessionDurationHours, Type: spinv1.SettingType_SETTING_TYPE_INT, Default: "168""
-security/identity.md | a year | spin:internal/controlplane/server/authserver/apikeys.go#maxAPIKeyLifetime = 8784h
+security/identity.md | a year | spin:internal/controlplane/server/middleware/scopes.go#maxKeyLifetime = 8784h
 security/identity.md | an hour | spin:internal/controlplane/server/runnertokenserver/runnertoken.go#runnerTokenExpiry = 1h
 use/agent-keys.md | five-minute | spin:internal/identity/identity.go#ProxyLifetime = 5m
 use/agent-keys.md | 16 MiB | spin:internal/runner/egressproxy/aws.go#MaxSignedBody = 16777216
-use/agents.mdx | a year | spin:internal/controlplane/server/authserver/apikeys.go#maxAPIKeyLifetime = 8784h
+use/agents.mdx | a year | spin:internal/controlplane/server/middleware/scopes.go#maxKeyLifetime = 8784h
 use/agents.mdx | ten attempts | not a figure: an illustration of cloning one snapshot many times
 use/editors.md | five minutes | spin:internal/controlplane/sshca/sshca.go#DefaultCertValidity = 5m
 use/editors.md | 220 MB | not held: a third-party fact (the VS Code server's download size), a literal in the message strings of cmd/cli/cmd/code.go
