@@ -10,7 +10,7 @@ import (
 // signatures were already held to, which go-tools' catalog tests.
 type anySignature struct{}
 
-func (anySignature) Check(_, _ []byte) error { return nil }
+func (anySignature) Check([]byte, [48]byte) error { return nil }
 
 // A release whose newest build of a role is revoked is one no installation boots, so the site
 // refuses to list its images rather than send a reader to them.
