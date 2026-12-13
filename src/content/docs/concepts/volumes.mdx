@@ -3,8 +3,8 @@ title: Disks and storage
 metaTitle: "Workspace disks: layers, cache and encryption"
 description: "How a workspace's disk is stored: layers in the bucket, a cache on the runner, encryption, when work is uploaded, and what deleting removes."
 reads:
-  - "spin:docs/storage/README.md@v20261206.02"
-  - "spin:internal/storage/qcow/manager.go@v20261206.02"
+  - "spin:docs/storage/README.md@v20261213.02"
+  - "spin:internal/storage/qcow/manager.go@v20261213.02"
 ---
 
 import Value from '../../../components/Value.astro';
@@ -28,8 +28,8 @@ one above it. This is a **commit**. It happens:
 - once about <Value name="rotateAtBytes" /> has been written to the top layer,
 - when a snapshot is taken,
 - when the workspace stops. The stop stays `STOPPING` until the layer is in the bucket.
-  `spin workspace stop --force` skips this, and what was written since the last commit stays
-  on the runner alone.
+  `spin workspace stop --force` waits only a short while for it once the machine is gone: past
+  that the workspace is stopped, and the layer goes up from the runner after.
 
 The RPO is how much recent work a runner lost without warning can take with it. An RPO of 0
 turns the age trigger off, and the volume then commits only on size, snapshots and stops.

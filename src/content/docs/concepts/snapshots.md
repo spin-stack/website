@@ -3,9 +3,9 @@ title: Snapshots and rollback
 metaTitle: "Snapshots and rollback: memory, diff and clone"
 description: Disk and memory snapshots, restoring a workspace, diffing two snapshots, cloning, and sharing a snapshot with others.
 reads:
-  - "spin:cmd/cli/cmd/snapshot.go@v20261206.02"
-  - "spin:cmd/cli/cmd/snapshot_share.go@v20261206.02"
-  - "spin:docs/storage/README.md@v20261206.02"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261213.02"
+  - "spin:cmd/cli/cmd/snapshot_share.go@v20261213.02"
+  - "spin:docs/storage/README.md@v20261213.02"
 ---
 
 A snapshot is a point in a workspace's life that you can come back to. It is read-only and
@@ -73,7 +73,8 @@ filesystem, and one package install changes tens of thousands of files.
 
 ## Starting from a snapshot
 
-Any published snapshot you can see is a starting point for a new workspace:
+Any published snapshot you can see is a starting point for a new workspace, in the snapshot's
+team, and of its project where it has one:
 
 ```bash
 spin workspace create retry --from <snapshot-id>
@@ -84,19 +85,23 @@ This is how you run the same starting state many times, for an agent's attempts 
 
 ## Sharing
 
-[A snapshot can be shared with a person, or with everyone](<feature:Share a snapshot with a person or with everyone, and create a workspace from it>)
-logged in to the installation. A person is named by the email they log in with or by their user id:
+[A snapshot can be shared with a person of its team, or with the whole team](<feature:Share a snapshot with a person of its team or with the whole team, and create a workspace from it>).
+A person is named by the email they log in with or by their user id:
 
 ```bash
 spin snapshot share <snapshot-id> alice@example.com
-spin snapshot share <snapshot-id> --everyone
+spin snapshot share <snapshot-id> --team
 spin snapshot shares <snapshot-id>        # the people it is shared with
 spin snapshot unshare <snapshot-id> alice@example.com
-spin snapshot unshare <snapshot-id> --everyone
+spin snapshot unshare <snapshot-id> --team
 spin snapshot shared                      # snapshots shared with you
 ```
 
-Unsharing with everyone keeps the people it is shared with by name.
+A snapshot is used in its team and nowhere else: somebody outside it is added to the team first.
+Nobody else is in your personal team, so a snapshot of it is shared once its project is moved to a
+team ([Projects](/concepts/projects/#a-projects-team)). A share with somebody who leaves the team
+stops working, and works again if they come back: `spin snapshot shares` says whether each is in
+force. Unsharing with the team keeps the people it is shared with by name.
 
 Sharing hands over the **whole disk**, including anything left on it, such as
 `/root/.ssh/authorized_keys` or a token in a dotfile. Before a snapshot is shared, Spinbox scans it
@@ -106,8 +111,7 @@ for credentials, and [refuses the share until you acknowledge what it found](<fe
 When someone creates a workspace from a snapshot you shared, the first boot removes your
 identity from it: SSH keys, shell history and credentials.
 
-An administrator decides whether sharing is allowed at all, and whether snapshots may be shared
-with everyone; sharing with everyone is off by default.
+An administrator decides whether sharing is allowed at all.
 
 ## Deleting
 

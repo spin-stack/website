@@ -3,10 +3,10 @@ title: Projects and repositories
 metaTitle: "Projects: open a repository's workspace from a URL"
 description: How a project ties a repository to the shape of its workspace, and how you open one from a URL, prebuild its refs and connect your GitHub account.
 reads:
-  - "spin:cmd/cli/cmd/project.go@v20261206.02"
-  - "spin:cmd/cli/cmd/project_prebuild.go@v20261206.02"
-  - "spin:cmd/cli/cmd/open.go@v20261206.02"
-  - "spin:cmd/cli/cmd/git.go@v20261206.02"
+  - "spin:cmd/cli/cmd/project.go@v20261213.02"
+  - "spin:cmd/cli/cmd/project_prebuild.go@v20261213.02"
+  - "spin:cmd/cli/cmd/open.go@v20261213.02"
+  - "spin:cmd/cli/cmd/git.go@v20261213.02"
 ---
 
 A project is [a repository and the shape of the workspace that opens it](<feature:Projects of the installation: a repository and the shape of the workspace that opens it, shared with everyone or some>).
@@ -16,31 +16,37 @@ workspace opens at.
 The guest of a workspace made from a project clones the repository into
 `/workspace/<repository name>` and runs the repository's own `.spin.yaml` tasks there.
 
-## Making and sharing a project
+## A project's team
 
-Projects belong to the installation. Whoever makes one is its admin. An installation can keep
-making projects to its administrators, with `project_creation` in the
-[configuration file](/reference/configuration/file/).
+A project belongs to a team: the one `--team` names, or your personal team. The members of that
+team, and of every team below it, see the project and open workspaces of it. Its members make
+projects in it, and its admins and owners change and delete them. The installation's
+administrators may do all of it. An installation can keep making projects to its administrators,
+with `project_creation` in the [configuration file](/reference/configuration/file/).
 
 ```bash
-spin project create --name <name> --repository <https-url> --ref <branch> --size <size>
+spin project create --team <team> --name <name> --repository <https-url> --ref <branch> --size <size>
 spin project list
 ```
 
-Everybody logged in sees a project until its admins stop sharing it with everyone and share it
-with some people and teams instead. Each share or unshare changes one person, one team or
-everyone, and leaves every other share as it is. A person is named by the email they log in with
-or by their user id, and `--admin` makes them an admin of the project too. A project keeps at
-least one admin.
+`spin project list` lists the projects you see by team, your personal team's first as `me`. A
+command names a project by its slug, or by its team and slug where two of your teams have one of
+that slug: `me/<slug>`, `/<team>/<slug>`.
+
+A workspace opened from a project is in the project's team, whoever opens it, with that team's
+secrets and model keys. Nobody else is in your personal team, so a project meant for others goes in
+a team they are in. An administrator can make everybody in the installation a member of a team,
+with `spin team everybody`. A key of a team's service account reads the team's projects and their
+prebuilds, and changes none.
+
+A project's admins move it to another team they are in, with every workspace of it:
 
 ```bash
-spin project share <slug> --team <team>
-spin project share <slug> alice@example.com --admin
-spin project unshare <slug> --everyone
-spin project unshare <slug> alice@example.com
+spin project move <project> --team <team>
 ```
 
-Whoever sees a project opens workspaces from it, in a team of theirs. See
+The move is refused, naming them, where a workspace's owner is not in the new team or a team below
+it. The project's prebuilds are given up, and its refs are built again in the new team. See
 [spin project](/reference/cli/project/).
 
 ## Opening from a URL
@@ -56,13 +62,14 @@ spin open https://github.com/<owner>/<repository>/pull/<n>
 ```
 
 The project is found by its repository among the projects you see. When more than one has it,
-`--project` says which. A repository no project has is one to make a project of first.
+`--project` says which, by slug or by team and slug. A repository no project has is one to make a
+project of first.
 
 A plain repository URL opens at the project's ref. A workspace can also be
 [opened at a commit or at a pull request, which is checked out as `pr-<n>`](<feature:A workspace opened at a commit or a pull request, checked out as pr-%3Cn%3E>).
 
-The workspace is made in `--team`, or in your personal team, and sized by the project's size
-unless `--size` names another. `spin open` ends in `spin ssh`, which logs in with a key you
+The workspace is made in the project's team, and sized by the project's size unless `--size`
+names another. `spin open` ends in `spin ssh`, which logs in with a key you
 added (`spin ssh-key add`), unless you pass `--no-connect`.
 
 To open a project by its slug instead of a URL:
@@ -75,17 +82,22 @@ spin workspace create --project <slug> --ref <branch-or-tag>
 
 A project can name refs to prebuild. Each one is built as it moves, and the result is a
 snapshot. [A workspace that opens the project at that ref is cloned from its prebuild](<feature:Prebuilds of a project's refs, as the floor of the workspaces that open them>),
-so it starts from what the build already made. The builds run as the person who named the refs.
+so it starts from what the build already made. A build is the project's team's, and no person's.
+It reads a private repository on GitHub with a token for that repository alone, which reads its
+contents and nothing else, given by the installation's read app
+(`spin admin forge create --read-app`); without one installed on the repository's owner, it reads
+public repositories only. Whoever names a project's repository and prebuild refs must be able to
+read it themselves.
 
 ```bash
 spin project create --name <name> --repository <https-url> --ref <branch> --prebuild-ref <branch>
-spin project prebuilds <slug>
-spin project prebuild <slug> <ref>
+spin project prebuilds <project>
+spin project prebuild <project> <ref>
 ```
 
 `spin project prebuilds` lists each build of a ref at a commit and what became of it.
 `spin project prebuild` builds a ref now, at the commit the forge says it is at. A commit whose
-build failed is built again. Only the project's admins can run it.
+build failed is built again. Only those who may change the project can run it.
 
 An installation can retire a ready prebuild that no workspace has opened for a while. The
 project's next open then starts from the image. See [Snapshots](/concepts/snapshots/).

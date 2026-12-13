@@ -3,10 +3,10 @@ title: Runners
 metaTitle: "Runners: placement, scaling and loss"
 description: What a runner is, how it joins, how workspaces are placed on it, how runners scale from zero, and what happens when one is lost.
 reads:
-  - "spin:docs/runners.md@v20261206.02"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261206.02"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261206.02"
-  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261206.02"
+  - "spin:docs/runners.md@v20261213.02"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261213.02"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261213.02"
+  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261213.02"
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
 ---
 
@@ -66,8 +66,8 @@ a workspace is waiting, and when the last one stopped.
 - When workspaces wait, the control plane places them, as placement would, on the runners there
   are, the runners already coming, and new ones of the class, and asks at once for every new
   runner that takes. This is how Kubernetes' Cluster Autoscaler sizes a node group.
-- When nothing has run for [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), it scales the groups back to
-  none, except a class that keeps room free.
+- When nothing has run for [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), it gives the runners back to
+  their groups, one at a time, until there are none, except a class that keeps room free.
 - It never asks for more than `max_runners`, nor for more than a class's own most.
 - A runner asked for that has not joined within 15 minutes is given up, and the class asks for
   no more for a while: five minutes at first, twice as long after each failure that follows, up
@@ -81,20 +81,24 @@ waiting workspace, and keeps up the runners it needs, even with nothing running.
 is set in Admin → Runners or in the installation file's `host_classes`. The default class keeps
 none.
 
-While workspaces run and none waits, a runner that holds nothing only it has, for as long as
-`runner_idle_minutes`, is emptied and given back to its group, one at a time. A runner that keeps
-the class's buffer is not given back.
+While no workspace waits, a runner that has held no workspace, no disk only it has and no root
+shell for as long as `runner_idle_minutes` is given back to its group, one at a time. A runner
+that keeps the class's buffer is not given back.
 
 ## When a runner goes away
 
-A runner that is going away empties itself first. It suspends each of its workspaces, with
-memory, to the bucket, and each one resumes on another runner from where it was. This happens
-when:
+A runner its cloud takes away puts its workspaces off it first. [Each workspace's disk is
+published to the bucket and its machine stopped, and it boots from that disk on another runner](<feature:A cloud's reclaim publishes every workspace's disk and boots it on another runner before the machine goes>).
+Its memory is not kept: the notice's time goes to the disk. A workspace nobody was using waits
+for its owner's start instead, which boots that disk. This happens when:
 
-- [AWS reclaims a spot runner](<feature:A cloud's reclaim warning empties the host before the machine goes>) (about two minutes' notice),
+- AWS reclaims a spot runner (about two minutes' notice),
 - its autoscaling group removes a runner (the group holds it for
   [`runner_drain_seconds`](/reference/terraform/controlplane/#runner_drain_seconds)),
 - a release is rolled out and runners are replaced.
+
+A runner an administrator drains suspends its workspaces with their memory instead, and each
+resumes on another runner from where it was.
 
 A runner restarting its own process is not a drain: the virtual machines keep running, and the
 new process adopts them.
@@ -104,6 +108,9 @@ new process adopts them.
 An administrator can **drain** a runner, so it takes no new workspace, and suspend its workspaces
 so they resume on another runner; **activate** it again; **remove** a machine of an autoscaling
 group, which gives it back to its group; or **revoke** a runner registered with a token, for good. [Taking a runner out](/admin/runners/) is what each does and how.
+A machine of a group that an administrator cordoned or drained is given back to its group once
+`autoscaling_cordon_minutes` have passed and it holds no workspace, no disk only it has and no
+root shell.
 
 ## When a runner is lost
 

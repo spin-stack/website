@@ -3,9 +3,9 @@ title: Workspaces
 metaTitle: "Workspaces: states, resources and lifecycle"
 description: What a workspace is, its states, its resources and disk, what runs inside it, and how it is started, stopped, suspended and recovered.
 reads:
-  - "spin:cmd/cli/cmd/workspace.go@v20261206.02"
-  - "spin:docs/reconciliation.md@v20261206.02"
-  - "spin:docs/workspace-filesystem.md@v20261206.02"
+  - "spin:cmd/cli/cmd/workspace.go@v20261213.02"
+  - "spin:docs/reconciliation.md@v20261213.02"
+  - "spin:docs/workspace-filesystem.md@v20261213.02"
 ---
 
 A workspace is a virtual machine that belongs to a person, or to a team. It has its own
@@ -34,7 +34,8 @@ Each returns once the workspace is running; `--no-wait` returns at once.
   [Images](/concepts/images/).
 - **Team.** With `--team`, the workspace is in that team: it may be given the team's secrets and
   run under its policies, for as long as you are a member. Without it, it is in your personal
-  team. Either way only you log in to it, and the guests you let in with
+  team. A workspace of a project is in the project's team, and one made from a snapshot in the
+  snapshot's. Either way only you log in to it, and the guests you let in with
   `spin workspace share`.
 - **Network.** `--policy` names the policies it runs under. See
   [Network and egress](/concepts/network/).
@@ -82,8 +83,9 @@ the API.
 
 - **Stop** shuts the machine down, uploads what the disk wrote since its last commit, and keeps
   the disk. The next start boots from it. Stopping does not take a snapshot.
-  `spin workspace stop --force` stops the machine without waiting for the guest or the upload,
-  and is also what ends a stop that did not finish.
+  `spin workspace stop --force` stops the machine without waiting for the guest, and waits only
+  a short while for the upload: what is not in the bucket by then goes up from the runner after.
+  It is also what ends a stop that did not finish.
 - **Suspend** [keeps the running processes](<feature:Suspend with the processes where they are; a start resumes them>): the workspace's memory and disk are saved, and the
   next start resumes from that instant, on any runner that carries the same machine.
 - **Delete** puts the workspace in [the trash](<feature:A trash: a deleted workspace stays whole, for its owner to undelete, until its days are up>), with its disk. `spin workspace trash` lists the
