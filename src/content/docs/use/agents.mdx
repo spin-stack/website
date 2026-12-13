@@ -3,11 +3,11 @@ title: Automation and API keys
 metaTitle: "Automation and API keys for agents and CI"
 description: Give an agent or a CI job a key of its own and a whole machine to work in, and review and undo its work with snapshots, diffs and clones.
 reads:
-  - "spin:cmd/cli/cmd/apikey.go@v20261206.02"
-  - "spin:cmd/cli/cmd/exec.go@v20261206.02"
-  - "spin:cmd/cli/cmd/mcp.go@v20261206.02"
-  - "spin:docs/access.md@v20261206.02"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261206.02"
+  - "spin:cmd/cli/cmd/apikey.go@v20261213.02"
+  - "spin:cmd/cli/cmd/exec.go@v20261213.02"
+  - "spin:cmd/cli/cmd/mcp.go@v20261213.02"
+  - "spin:docs/access.md@v20261213.02"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261213.02"
 ---
 
 import Output from '../../../components/Output.astro';
@@ -58,6 +58,13 @@ such a key](<feature:An agent works in workspaces through `spin mcp` on a key de
 see [its reference](/reference/cli/mcp/). [A chat app or a hosted agent reaches the same tools at
 the installation's `/mcp`](<feature:A chat app or a hosted agent works in workspaces through the installation's MCP server, by its URL (`/mcp`), on a key delegated to it: the tools `spin mcp` has, each reaching what the key does>),
 `https://app.<domain>/mcp`, on a key delegated to it.
+
+On a workspace whose size includes the desktop, [an agent sees and drives that desktop through
+either](<feature:An agent sees and drives a workspace's desktop through `spin mcp` and the MCP URL - a screenshot, a click, text, keys and a scroll - on a key with desktop:view to see and desktop:control to act, every call recorded with the key it came on>):
+`desktop:view` sees the screen and what its browser downloaded, and `desktop:control` clicks,
+types, presses keys and scrolls, two scopes so a key can watch without acting. `desktop:control`
+acts as the agent's user, not as root, but in any site the desktop's browser is logged in to: give
+it only to what you would let use that browser.
 
 Give it to the agent through the environment:
 

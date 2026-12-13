@@ -3,11 +3,11 @@ title: An agent without keys
 metaTitle: "Run a coding agent without its provider key on disk"
 description: "Run a coding agent in a workspace with its provider key on no disk: a brokered rule and a team's model key or your own subscription."
 reads:
-  - "spin:internal/runner/egressproxy/inject.go@v20261206.02"
-  - "spin:cmd/cli/cmd/team_secret.go@v20261206.02"
-  - "spin:cmd/cli/cmd/team_model_key.go@v20261206.02"
-  - "spin:cmd/cli/cmd/settings_subscription.go@v20261206.02"
-  - "spin:configs/spin-example.yaml@v20261206.02"
+  - "spin:internal/runner/egressproxy/inject.go@v20261213.02"
+  - "spin:cmd/cli/cmd/team_secret.go@v20261213.02"
+  - "spin:cmd/cli/cmd/team_model_key.go@v20261213.02"
+  - "spin:cmd/cli/cmd/settings_subscription.go@v20261213.02"
+  - "spin:configs/spin-example.yaml@v20261213.02"
 ---
 
 A coding agent needs a key to talk to its provider, and a key on a workspace's disk is in every
@@ -24,7 +24,7 @@ workspace](<feature:Nothing signs Claude Code or Codex in inside a workspace: th
 
 An administrator declares a policy in the installation's config file (or in the dashboard under
 Admin → Network). A brokered rule has the runner's egress proxy stand in for the names it allows,
-on HTTPS, and set a header from the team's model key:
+on HTTPS, and set a header from the team's model key, or for Anthropic from your own subscription:
 
 ```yaml
 network_policies:
@@ -33,7 +33,9 @@ network_policies:
       - allowNames: [api.anthropic.com]
         broker: true
         principal: agent
-        inject: [{header: x-api-key, model_key: anthropic}]
+        inject:
+          - {header: x-api-key, model_key: anthropic}
+          - {header: authorization, prefix: "Bearer ", subscription: anthropic}
       - allowNames: [api.openai.com]
         broker: true
         principal: agent
@@ -85,8 +87,9 @@ spin settings subscription set openai < ~/.codex/auth.json
 The Claude token is the one `claude setup-token` prints; the ChatGPT plan is the `auth.json`
 Codex wrote on your computer. The control plane refreshes the plan, and OpenAI then refuses the
 refresh token Codex on your computer holds: Codex there is logged out at the first refresh. The
-installation's policy sets the token with a rule for the agent that names `subscription` in
-place of `model_key`. A shared workspace, another person's, and a prebuild's build never get it.
+installation's policy sets the token only under a rule for the agent that names `subscription`:
+the Anthropic rule above names it beside `model_key`, and the egress proxy sets whichever the
+workspace has. A shared workspace, another person's, and a prebuild's build never get it.
 What this leaves open is in [Known gaps](/reference/security/known-gaps/).
 
 ## 3. The workspace runs under the policy
@@ -154,7 +157,7 @@ spin workspace status agent-1
 ```
 
 `egress` [lists each request the egress proxy read to a brokered name](<feature:Each request to a brokered name as the proxy read it, served or refused and why; and whether each injection's secret is the team's to give>), newest first, with the real
-upstream server's status or, for one the egress proxy refused, why: `credentials` is a secret the team does not
+upstream server's status, 502 for one it could not carry through, or, for one the egress proxy refused, why: `credentials` is a secret the team does not
 hold, `scope` a method or path the rule does not allow. `status` says, per injection, whether
 the team holds what it is set from.
 
