@@ -25,6 +25,12 @@ host (30 minutes); a `DRAINING` one takes nothing back.
 | **Remove** (`spin admin runner remove`) | a machine of an autoscaling group is given back to its group, which terminates it | refused while a workspace's disk is only there | none: the group starts another |
 | **Revoke** (`spin admin runner revoke`) | credentials deleted, stream cut, `DEAD`: out of the fleet, and the console reads it as removed rather than asking an administrator for it | refused while any is on it, unless left on purpose | none: a new machine |
 
+A machine of an autoscaling group is not kept out of work, and paid for, without end. An hour after
+it was cordoned or drained (`autoscaling_cordon_minutes`, Admin → Settings) it is given back to its
+group, unless it was activated; cordoning it again starts the hour again. One that still holds a
+workspace, the only copy of a stopped workspace's disk or a root shell stays until it does not, and
+its row and `spin admin runner list` say which. Nothing is suspended or moved to make it go.
+
 The control plane also cordons a runner itself when its disk is under pressure, and clears only
 its own cordon, never one an administrator set.
 
@@ -33,8 +39,7 @@ a machine registered with a token that should never connect again - it is being 
 may be compromised: it cannot come back as the same runner, and **Activate does not undo it**. A
 machine of an autoscaling group leaves through Remove instead: revoked, it would run on, paid
 for and counted by its group, so when the installation sizes a fleet, revoke refuses it and says so. For a group's machine that may
-be compromised, `spin admin runner remove --taken` cuts it off first, marks every disk whose key
-it was given for re-keying (`spin admin volume rekeys`), and then gives it back.
+be compromised, `spin admin runner remove --taken` cuts it off first and then gives it back.
 
 ## Nothing starts, and a runner is up
 
