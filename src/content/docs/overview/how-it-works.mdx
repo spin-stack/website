@@ -43,8 +43,8 @@ machine. A machine that replaces the control plane restores from there before it
 Quickwit, the log store, keeps its metastore in a database of its own on the same server.
 
 **Bucket.** S3, with versioning and Object Lock. It is the only place a workspace's disk is
-durable. A runner keeps a local copy on its NVMe disks, and that copy can always be rebuilt
-from the bucket.
+durable. A runner keeps a local copy on its NVMe disks; what it held up to the last publish is rebuilt
+from the bucket, and what it wrote after that is lost with it.
 
 ## How a workspace comes to run
 
