@@ -3,10 +3,10 @@ title: How it works
 metaTitle: "How Spinbox works: control plane, proxy and runners"
 description: The pieces of an installation (control plane, proxy, runners, database, bucket), how they connect, and how a workspace comes to run.
 reads:
-  - "spin:docs/reconciliation.md@v20261206.02"
-  - "spin:docs/storage/README.md@v20261206.02"
-  - "spin:internal/pgserver/server.go@v20261206.02"
-  - "spin:docs/releases.md@v20261206.02"
+  - "spin:docs/reconciliation.md@v20261213.02"
+  - "spin:docs/storage/README.md@v20261213.02"
+  - "spin:internal/pgserver/server.go@v20261213.02"
+  - "spin:docs/releases.md@v20261213.02"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -40,6 +40,7 @@ workspaces, snapshots, settings and the installation's secrets, sealed under a k
 does not hold. Every write reaches a bucket of its own within five minutes: a base backup every day
 and each WAL segment as it is written, sealed under the installation's key before it leaves the
 machine. A machine that replaces the control plane restores from there before it serves.
+Quickwit, the log store, keeps its metastore in a database of its own on the same server.
 
 **Bucket.** S3, with versioning and Object Lock. It is the only place a workspace's disk is
 durable. A runner keeps a local copy on its NVMe disks, and that copy can always be rebuilt
@@ -82,16 +83,18 @@ installation allows, by default nothing: [When a runner is lost](/concepts/runne
 
 On AWS, runners are autoscaling groups, one per runner class, that the control plane makes and sizes. When workspaces wait,
 it asks at once for every runner they need, up to `max_runners`
-([Runners](/concepts/runners/#scaling-from-zero)), and goes back to none when nothing has run for `runner_idle_minutes`.
+([Runners](/concepts/runners/#scaling-from-zero)), and gives a runner back once it has run nothing for `runner_idle_minutes`.
 
 A runner joins by proving who it is: it signs an AWS request with its instance role, and the
 control plane asks AWS whose signature it is. With it goes a NitroTPM document that says which
 build of Spin OS the machine booted, and the control plane admits only a build it allows (see
 [NitroTPM](/security/nitrotpm/)). No token is created, stored or rotated.
 
-When AWS takes a spot runner back, or its group removes one, the runner **drains**: it
-suspends each workspace, with its memory, to the bucket. Each resumes on another runner where
-it left off.
+When AWS takes a spot runner back, [the runner publishes each workspace's disk and stops it, and
+each one in use boots from that disk on another runner](<feature:A cloud's reclaim publishes every workspace's disk and boots it on another runner before the machine goes>):
+its memory is not kept, so what ran in it starts again. A runner an administrator
+[drains](/admin/runners/) suspends each workspace, with its memory, to the bucket, and each
+resumes on another runner where it left off.
 
 ## Updates
 

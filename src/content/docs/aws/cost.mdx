@@ -9,10 +9,10 @@ reads:
   - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261123.01"
   - "spin-terraform-aws:modules/controlplane/budget.tf@v20261123.01"
   - "spin-terraform-aws:bootstrap/cost.tf@v20261123.01"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261206.02"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261206.02"
-  - "spin:internal/controlplane/domain/finops/rate.go@v20261206.02"
-  - "spin:internal/controlplane/domain/bill/job.go@v20261206.02"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261213.02"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261213.02"
+  - "spin:internal/controlplane/domain/finops/rate.go@v20261213.02"
+  - "spin:internal/controlplane/domain/bill/job.go@v20261213.02"
 ---
 
 import Scenarios from '../../../components/Scenarios.astro';
@@ -73,12 +73,10 @@ and a gp3 root disk.
 
 - When workspaces wait, it works out where they would go on the runners there are and asks at
   once for every new runner they need, up to `max_runners`.
-- When no workspace has run, started or waited for
-  [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), it empties the group,
-  unless the runner class keeps room free (its buffer, Admin → Runners). The default class keeps
-  none.
-- While workspaces run on other runners, it gives back a runner that has held nothing only it
-  has for as long, one at a time, unless that runner keeps the class's buffer.
+- While no workspace waits, it gives back a runner that has held nothing only it has for
+  [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), one at a time, unless
+  that runner keeps the room the runner class keeps free (its buffer, Admin → Runners). The
+  default class keeps none.
 
 [Runners](/concepts/runners/#scaling-from-zero) has the details. A workspace nobody uses
 is suspended, and so is one that runs past the installation's limit, so a forgotten workspace
@@ -126,10 +124,10 @@ already started on demand stay until they are given back. It is off for the defa
 class and on only where a class turns it on (Admin → Runners), and each switch is in the audit
 log.
 
-[A runner AWS reclaims suspends its workspaces to the bucket](<feature:A cloud's reclaim warning empties the host before the machine goes>)
-within the notice AWS gives, and they resume on another runner
-([When a runner goes away](/concepts/runners/#when-a-runner-goes-away)). Whether a full runner's
-memory fits in that notice is not measured yet.
+[When AWS reclaims a runner, each workspace's disk is published within the notice AWS gives, and the workspace boots from it on another runner](<feature:A cloud's reclaim publishes every workspace's disk and boots it on another runner before the machine goes>),
+or stays suspended for its owner if nobody was using it
+([When a runner goes away](/concepts/runners/#when-a-runner-goes-away)). Its memory is not kept,
+so what ran in it starts again. One the notice left no time for comes back from its last publish.
 
 ## A stopped workspace
 
@@ -166,7 +164,7 @@ when it is passed.
 
 | Setting | Effect |
 |---|---|
-| `runner_idle_minutes` | How long runners stay up once nothing runs, and how long a spare one is kept |
+| `runner_idle_minutes` | How long a runner that runs nothing stays up before it is given back |
 | `max_runners` | The most runners at once, 2 by default |
 | A runner class's buffer (Admin → Runners) | Room kept free so the next workspace does not wait for a runner to start: a runner kept up while nothing runs. The default class keeps none |
 | `runner_spot = false` | On-demand runners: more expensive, never reclaimed |

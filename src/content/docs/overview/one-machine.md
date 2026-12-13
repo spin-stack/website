@@ -3,8 +3,9 @@ title: Try it on one machine
 metaTitle: "Try Spinbox on one Linux machine with KVM"
 description: The development stack on a single Linux machine with KVM - from git clone to a running workspace and a command in it. Not an installation.
 reads:
-  - "spin:taskfiles/e2e.yml@v20261206.02"
-  - "spin:hack/kvm-runner-check.sh@v20261206.02"
+  - "spin:taskfiles/e2e.yml@v20261213.02"
+  - "spin:hack/kvm-runner-check.sh@v20261213.02"
+  - "spin:cmd/cli/remote/openssh.go@v20261213.02"
 ---
 
 This is the **development stack**: the control plane, the proxy and the stores in containers,
@@ -20,6 +21,7 @@ nothing in it is backed up, its credentials are public test fixtures, and it ans
 - Docker, with the `compose` and `buildx` plugins, logged in to `ghcr.io` with a token that reads
   packages: the stack's stores come from a private package there
 - Go (the version in `go.mod`), [Task](https://taskfile.dev), `pnpm` and `mkcert`
+- OpenSSH 10.6 or newer as `ssh`: `spin exec` reaches a workspace through it
 - 30 GB free on the disk the checkout is on
 
 ## 1. Check the machine

@@ -5,9 +5,9 @@ description: Where to look when an installation does not come up, a workspace wa
 reads:
   - "spin-terraform-aws:outputs.tf@v20261123.01"
   - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
-  - "spin:cmd/cli/cmd/status.go@v20261206.02"
-  - "spin:docs/runbook.md@v20261206.02"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261206.02"
+  - "spin:cmd/cli/cmd/status.go@v20261213.02"
+  - "spin:docs/runbook.md@v20261213.02"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261213.02"
 ---
 
 ## A machine does not come up
