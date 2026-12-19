@@ -1,7 +1,7 @@
 ---
 title: "AdminService"
 metaTitle: "AdminService: procedures and fields | Spinbox API"
-description: "spin.v1.AdminService, 73 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.AdminService, 78 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -72,27 +72,25 @@ Pin a publisher's registry: its namespace, the certificate its index is signed b
 |---|---|---|
 | `registry` | [UpatchRegistry](/reference/api/types/#upatchregistry) |  |
 
-## AppendUpatchTree
+## AttachUpatchPolicy
 
-`POST /spin.v1.AdminService/AppendUpatchTree`
+`POST /spin.v1.AdminService/AttachUpatchPolicy`
 
-Append an `add` or a `delete` to the installation's upatch tree, which signs kernel code every shirudo workspace of the installation may load (spin-stack/spin#2043). Takes a passkey step-up, and is audited with the person, the operation, the upatch, its payload digest, the selector and the publication it sealed. An upatch pulled from a publisher's registry (PullUpatch) is appended by its import, and published as the import key signed it. Refused, with nothing signed and nothing published, for a name machine's release or the import does not carry, for any name a workspace's handoff loads, for an `add` of a name already added and for a `delete` of a name no `add` carries.
+Attach a policy to a shirudo workspace, which declares its upatches from then on. Attaching one it has is no change. Refused for a workspace that does not boot shirudo, a policy the installation does not keep, and one that names an upatch another of its policies names from another source. Takes a passkey step-up, and is audited.
 
 **Request**
 
 | Field | Type | What it is |
 |---|---|---|
-| `op` | [UpatchTreeOp](/reference/api/types/#upatchtreeop) |  |
-| `upatchName` | string |  |
-| `selector` | [UpatchSelector](/reference/api/types/#upatchselector) |  |
+| `workspaceId` | string |  |
+| `policy` | string |  |
 | `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
-| `importId` | string | The import whose upatch an `add` appends (UpatchImport), or empty for the release's object of the name. A `delete` takes back whatever the tree's `add` was of, and one that names an import names that one. |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
-| `operation` | [UpatchTreeOperation](/reference/api/types/#upatchtreeoperation) |  |
+| `upatches` | [WorkspaceUpatches](/reference/api/types/#workspaceupatches) |  |
 
 ## ClearUserPasskeys
 
@@ -167,12 +165,33 @@ Create a size
 | `shirudo` | boolean | Its workspaces boot shirudo (Size.shirudo). |
 | `networkPolicies` | list of string | The network policies its workspaces start under (Size.network_policies). |
 | `includesDesktop` | boolean | Its workspaces serve the desktop from boot (Size.includes_desktop). |
+| `upatchPolicies` | list of string | The upatch policies its workspaces start with (Size.upatch_policies). |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | The administrator's passkey, where upatch_policies names one: PASSKEY_PURPOSE_UPATCH_POLICY. |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
 | `size` | [Size](/reference/api/types/#size) |  |
+
+## CreateUpatchPolicy
+
+`POST /spin.v1.AdminService/CreateUpatchPolicy`
+
+Make an upatch policy. Takes a passkey step-up, and is audited with its members. Refused for a name the installation has a policy by, a member a workspace's handoff loads, one named twice, and one machine's release or the named import does not carry.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `policy` | [UpatchPolicy](/reference/api/types/#upatchpolicy) | Its name, description and members; sizes and workspace_ids are not read. |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `policy` | [UpatchPolicy](/reference/api/types/#upatchpolicy) |  |
 
 ## DecideConfigChange
 
@@ -188,6 +207,7 @@ Apply a change the file proposes, or dismiss it. Either is remembered until the 
 | `name` | string |  |
 | `says` | string | ConfigChange.says, as listed. |
 | `apply` | boolean | True writes what the file says; false keeps what the installation has. |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | The administrator's passkey, where applying it changes what a workspace loads (ConfigChange.step_up_subject): PASSKEY_PURPOSE_UPATCH_POLICY, from a dashboard session. |
 
 **Response**
 
@@ -238,6 +258,43 @@ Delete a size
 **Response**
 
 No fields: `{}`.
+
+## DeleteUpatchPolicy
+
+`POST /spin.v1.AdminService/DeleteUpatchPolicy`
+
+Delete a policy. Refused while a size or a workspace not deleted for good names it. Takes a passkey step-up, and is audited.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `name` | string |  |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
+
+**Response**
+
+No fields: `{}`.
+
+## DetachUpatchPolicy
+
+`POST /spin.v1.AdminService/DetachUpatchPolicy`
+
+Detach a policy from a shirudo workspace. Detaching one it does not have is no change. Takes a passkey step-up, and is audited.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `policy` | string |  |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `upatches` | [WorkspaceUpatches](/reference/api/types/#workspaceupatches) |  |
 
 ## EstimateHostClassBuffer
 
@@ -457,6 +514,7 @@ No fields: `{}`.
 | `runningWorkspaces` | integer (int32) | How many workspaces are running now: what a RUNNING_WORKSPACES setting reaches, and what a NEW_WORKSPACES one leaves as it is. |
 | `connectedRunners` | integer or null (int32) | How many runners hold their stream to this control plane now: what a NEXT_HEARTBEAT setting reaches. Unset where this control plane cannot tell. |
 | `place` | [InstallationPlace](/reference/api/types/#installationplace) | Where the installation runs and what it runs, read-only. |
+| `shirudoKeys` | [ShirudoKeys](/reference/api/types/#shirudokeys) | Which of shirudo's keys the installation holds, and what they are sealed under, read-only. Unset where this control plane was not told. |
 
 ## GetStorageSettings
 
@@ -585,6 +643,24 @@ The names of the workspaces ids are, whoever owns them and whatever state they a
 | Field | Type | What it is |
 |---|---|---|
 | `names` | map of string to string | Each id asked for that the installation holds a row for, to its workspace's name. |
+
+## GetWorkspaceUpatches
+
+`POST /spin.v1.AdminService/GetWorkspaceUpatches`
+
+What a workspace's policies declare, upatch by upatch, against what its tree publishes and what it reports.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `upatches` | [WorkspaceUpatches](/reference/api/types/#workspaceupatches) |  |
 
 ## ListAlerts
 
@@ -845,6 +921,23 @@ What happened, newest first, between two instants, to one workspace, host, team 
 | `page` | [PageResponse](/reference/api/types/#pageresponse) |  |
 | `keptDays` | integer (int32) | kept_days is how long what the timeline reads is kept (ListWorkspaceTimelineResponse). |
 
+## ListUpatchPolicies
+
+`POST /spin.v1.AdminService/ListUpatchPolicies`
+
+Every upatch policy with its members, the sizes and workspaces that name it, and what a member may name.
+
+**Request**
+
+No fields: `{}`.
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `policies` | list of [UpatchPolicy](/reference/api/types/#upatchpolicy) |  |
+| `nameable` | list of [NameableUpatch](/reference/api/types/#nameableupatch) | What a member may name: objects.json's names, less every name the handoff loads, and every import's upatches. Empty where the release carries no shirudo tools. |
+
 ## ListUpatchRegistries
 
 `POST /spin.v1.AdminService/ListUpatchRegistries`
@@ -880,24 +973,6 @@ What a registry's index lists, fetched by the control plane and verified by the 
 | `indexFingerprint` | string | The fingerprint of the certificate the index is signed by, which is the one the registry pins. |
 | `generatedAt` | string | When the publisher says it wrote the index, RFC 3339, and empty where it says nothing. |
 | `packages` | list of [UpatchPackage](/reference/api/types/#upatchpackage) |  |
-
-## ListUpatchTree
-
-`POST /spin.v1.AdminService/ListUpatchTree`
-
-The tree's operations, newest first, and the upatches an administrator may append: the release's, and every import's.
-
-**Request**
-
-No fields: `{}`.
-
-**Response**
-
-| Field | Type | What it is |
-|---|---|---|
-| `operations` | list of [UpatchTreeOperation](/reference/api/types/#upatchtreeoperation) |  |
-| `appendable` | list of [AppendableUpatch](/reference/api/types/#appendableupatch) | What an administrator may append: objects.json's names, less every name the handoff loads, and every import's upatches. |
-| `workspaces` | list of [UpatchTreeWorkspace](/reference/api/types/#upatchtreeworkspace) | Every running shirudo workspace of the installation and what it says it did with each operation, by name. |
 
 ## ListUserAPIKeys
 
@@ -1002,7 +1077,7 @@ No fields: `{}`.
 
 `POST /spin.v1.AdminService/PullUpatch`
 
-Pull one version of one package from a registry, by the digests the administrator approved: verified against the registry's pins, signed again with the installation's import key, held to the import policy, and only then kept. Takes a passkey step-up, and is audited with the digests and the upatches. Refused, with nothing kept, by each rule of the policy (UpatchImportRule). A version pulled before by the same digests answers that import.
+Pull one version of one package from a registry, by the digests the administrator approved: verified against the registry's pins, signed again with the installation's key for its publisher, held to the import policy, and only then kept. Takes a passkey step-up, and is audited with the digests and the upatches. Refused, with nothing kept, by each rule of the policy (UpatchImportRule). A version pulled before by the same digests answers that import.
 
 **Request**
 
@@ -1321,6 +1396,8 @@ Update a size
 | `shirudo` | boolean or null | Optional: whether its workspaces boot shirudo (Size.shirudo). Present, since false is an answer and not "keep". Its workspaces made before keep what they were made with. |
 | `networkPolicies` | [SizeNetworkPolicies](/reference/api/types/#sizenetworkpolicies) | Optional: the network policies its workspaces start under (Size.network_policies). Present, since none is an answer and not "keep". Its workspaces made before keep what they run under. |
 | `includesDesktop` | boolean or null | Optional: whether its workspaces serve the desktop from boot (Size.includes_desktop). Present, since false is an answer and not "keep". Its workspaces made before keep what they were made with. |
+| `upatchPolicies` | [SizeUpatchPolicies](/reference/api/types/#sizeupatchpolicies) | Optional: the upatch policies its workspaces start with (Size.upatch_policies). Present, since none is an answer and not "keep". Its workspaces made before keep their own. |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | The administrator's passkey, where upatch_policies changes the size's set: PASSKEY_PURPOSE_UPATCH_POLICY. |
 
 **Response**
 
@@ -1351,6 +1428,25 @@ Set where the object store is, checked against it before it is written; every co
 | Field | Type | What it is |
 |---|---|---|
 | `settings` | [StorageSettings](/reference/api/types/#storagesettings) |  |
+
+## UpdateUpatchPolicy
+
+`POST /spin.v1.AdminService/UpdateUpatchPolicy`
+
+Make a policy what the request says: its description and every member, as a create holds them. Refused where a size or a workspace that names it would then name one upatch from two sources, and, aborted, where the policy was written since the version the request names: two administrators' edits never write over each other. Takes a passkey step-up, and is audited with its members.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `policy` | [UpatchPolicy](/reference/api/types/#upatchpolicy) | The policy of its name, made what it says: its description and every member. Its version is the one it was read at (ListUpatchPolicies), and a policy written since is not written over. |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `policy` | [UpatchPolicy](/reference/api/types/#upatchpolicy) |  |
 
 ## UpdateUpatchRegistry
 

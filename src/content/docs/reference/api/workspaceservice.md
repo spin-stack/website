@@ -267,7 +267,7 @@ Compare two of a workspace's snapshots file by file.
 
 `POST /spin.v1.WorkspaceService/EnsureAgentWorkspace`
 
-A workspace of a project for the caller's agent to work in, in the project's team: the one of theirs at the ref that runs or is on its way up, else the newest of those that is stopped - started again - else a new one, made as CreateWorkspace makes a project's, from its prebuild where one is ready. fresh asks for a new one whatever there is: a task kept apart. With a thread, the task the person sent is made with it. Answers once it is chosen, started or made; how its start goes is the workspace's progress, as for any other.
+A workspace of a project for the caller's agent to work in, in the project's team: the one of theirs at the ref that runs or is on its way up, else the newest of those that is stopped - started again - else a new one, made as CreateWorkspace makes a project's, from its prebuild where one is ready. fresh asks for a new one whatever there is: a task kept apart. It makes no task: TaskService.StartTask does, choosing by this rule. Answers once it is chosen, started or made; how its start goes is the workspace's progress, as for any other. With preview, answers the choice and does nothing, which is how a client says where a task would run.
 
 **Request**
 
@@ -275,11 +275,10 @@ A workspace of a project for the caller's agent to work in, in the project's tea
 |---|---|---|
 | `projectId` | string | A project the caller sees, as CreateWorkspace's project_id. The workspace is in its team. |
 | `fresh` | boolean | A new workspace whatever the caller has of the project: a task kept apart from the others. The caller's UserSettings.workspace_per_task asks it of every request. |
-| `requestId` | string | As CreateWorkspace's: a retry after an answer never got is answered with the workspace the first attempt made, rather than a second one, and makes no second task. |
+| `requestId` | string | As CreateWorkspace's: a retry after an answer never got is answered with the workspace the first attempt made, rather than a second one. |
 | `ref` | string | The ref, the project's own when empty, as CreateWorkspace's. Only a workspace opened at it is chosen: one at another ref is another checkout, so a new one is opened at this one. |
 | `size` | string | The size, as CreateWorkspace's. One other than the project's is a new workspace at it: one chosen is at the project's. |
-| `threadId` | string | The thread of the person's task in T3 Code, named by the client before T3 Code makes it: at most 64 bytes of printable text. With it the task is made, starting, in the workspace answered, and the first index of that workspace that names the thread opens it (Task.phase). |
-| `modelSelection` | [AgentModelSelection](/reference/api/types/#agentmodelselection) | The model the person chose for the task, which it says until its thread is reported. Only with thread_id. |
+| `preview` | boolean | The answer without the doing: the outcome, and the workspace a task would go to, as is (none where one would be made), with nothing started, made or recorded. Refused as the request itself would be until its choice; what a start or a make then refuses on its own, a team's quota or a person's first passkey, is not asked. A client says with it where a task would run before it is sent, rather than choosing again by a rule of its own. |
 
 **Response**
 

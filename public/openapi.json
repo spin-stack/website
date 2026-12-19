@@ -192,14 +192,14 @@
         }
       }
     },
-    "/spin.v1.AdminService/AppendUpatchTree": {
+    "/spin.v1.AdminService/AttachUpatchPolicy": {
       "post": {
         "tags": [
           "AdminService"
         ],
-        "summary": "AppendUpatchTree",
-        "description": "Append an `add` or a `delete` to the installation's upatch tree, which signs kernel code\n every shirudo workspace of the installation may load (spin-stack/spin#2043). Takes a passkey\n step-up, and is audited with the person, the operation, the upatch, its payload digest, the\n selector and the publication it sealed. An upatch pulled from a publisher's registry\n (PullUpatch) is appended by its import, and published as the import key signed it. Refused,\n with nothing signed and nothing published, for a name machine's release or the import does not\n carry, for any name a workspace's handoff loads, for an `add` of a name already added and for\n a `delete` of a name no `add` carries.",
-        "operationId": "spin.v1.AdminService.AppendUpatchTree",
+        "summary": "AttachUpatchPolicy",
+        "description": "Attach a policy to a shirudo workspace, which declares its upatches from then on. Attaching\n one it has is no change. Refused for a workspace that does not boot shirudo, a policy the\n installation does not keep, and one that names an upatch another of its policies names from\n another source. Takes a passkey step-up, and is audited.",
+        "operationId": "spin.v1.AdminService.AttachUpatchPolicy",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -224,7 +224,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/spin.v1.AppendUpatchTreeRequest"
+                "$ref": "#/components/schemas/spin.v1.AttachUpatchPolicyRequest"
               }
             }
           },
@@ -246,7 +246,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/spin.v1.AppendUpatchTreeResponse"
+                  "$ref": "#/components/schemas/spin.v1.AttachUpatchPolicyResponse"
                 }
               }
             }
@@ -500,6 +500,68 @@
         }
       }
     },
+    "/spin.v1.AdminService/CreateUpatchPolicy": {
+      "post": {
+        "tags": [
+          "AdminService"
+        ],
+        "summary": "CreateUpatchPolicy",
+        "description": "Make an upatch policy. Takes a passkey step-up, and is audited with its members. Refused for a\n name the installation has a policy by, a member a workspace's handoff loads, one named twice,\n and one machine's release or the named import does not carry.",
+        "operationId": "spin.v1.AdminService.CreateUpatchPolicy",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.CreateUpatchPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.CreateUpatchPolicyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/spin.v1.AdminService/DecideConfigChange": {
       "post": {
         "tags": [
@@ -740,6 +802,130 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/spin.v1.DeleteSizeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spin.v1.AdminService/DeleteUpatchPolicy": {
+      "post": {
+        "tags": [
+          "AdminService"
+        ],
+        "summary": "DeleteUpatchPolicy",
+        "description": "Delete a policy. Refused while a size or a workspace not deleted for good names it. Takes a\n passkey step-up, and is audited.",
+        "operationId": "spin.v1.AdminService.DeleteUpatchPolicy",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.DeleteUpatchPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.DeleteUpatchPolicyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spin.v1.AdminService/DetachUpatchPolicy": {
+      "post": {
+        "tags": [
+          "AdminService"
+        ],
+        "summary": "DetachUpatchPolicy",
+        "description": "Detach a policy from a shirudo workspace. Detaching one it does not have is no change. Takes a\n passkey step-up, and is audited.",
+        "operationId": "spin.v1.AdminService.DetachUpatchPolicy",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.DetachUpatchPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.DetachUpatchPolicyResponse"
                 }
               }
             }
@@ -1863,6 +2049,68 @@
         }
       }
     },
+    "/spin.v1.AdminService/GetWorkspaceUpatches": {
+      "post": {
+        "tags": [
+          "AdminService"
+        ],
+        "summary": "GetWorkspaceUpatches",
+        "description": "What a workspace's policies declare, upatch by upatch, against what its tree publishes and\n what it reports.",
+        "operationId": "spin.v1.AdminService.GetWorkspaceUpatches",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.GetWorkspaceUpatchesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.GetWorkspaceUpatchesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/spin.v1.AdminService/ListAlerts": {
       "post": {
         "tags": [
@@ -2730,6 +2978,68 @@
         }
       }
     },
+    "/spin.v1.AdminService/ListUpatchPolicies": {
+      "post": {
+        "tags": [
+          "AdminService"
+        ],
+        "summary": "ListUpatchPolicies",
+        "description": "Every upatch policy with its members, the sizes and workspaces that name it, and what a member\n may name.",
+        "operationId": "spin.v1.AdminService.ListUpatchPolicies",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.ListUpatchPoliciesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.ListUpatchPoliciesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/spin.v1.AdminService/ListUpatchRegistries": {
       "post": {
         "tags": [
@@ -2847,68 +3157,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/spin.v1.ListUpatchRegistryPackagesResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/spin.v1.AdminService/ListUpatchTree": {
-      "post": {
-        "tags": [
-          "AdminService"
-        ],
-        "summary": "ListUpatchTree",
-        "description": "The tree's operations, newest first, and the upatches an administrator may append: the\n release's, and every import's.",
-        "operationId": "spin.v1.AdminService.ListUpatchTree",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/spin.v1.ListUpatchTreeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/spin.v1.ListUpatchTreeResponse"
                 }
               }
             }
@@ -3232,7 +3480,7 @@
           "AdminService"
         ],
         "summary": "PullUpatch",
-        "description": "Pull one version of one package from a registry, by the digests the administrator approved:\n verified against the registry's pins, signed again with the installation's import key, held\n to the import policy, and only then kept. Takes a passkey step-up, and is audited with the\n digests and the upatches. Refused, with nothing kept, by each rule of the policy\n (UpatchImportRule). A version pulled before by the same digests answers that import.",
+        "description": "Pull one version of one package from a registry, by the digests the administrator approved:\n verified against the registry's pins, signed again with the installation's key for its publisher, held\n to the import policy, and only then kept. Takes a passkey step-up, and is audited with the\n digests and the upatches. Refused, with nothing kept, by each rule of the policy\n (UpatchImportRule). A version pulled before by the same digests answers that import.",
         "operationId": "spin.v1.AdminService.PullUpatch",
         "parameters": [
           {
@@ -4395,6 +4643,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/spin.v1.UpdateStorageSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spin.v1.AdminService/UpdateUpatchPolicy": {
+      "post": {
+        "tags": [
+          "AdminService"
+        ],
+        "summary": "UpdateUpatchPolicy",
+        "description": "Make a policy what the request says: its description and every member, as a create holds them.\n Refused where a size or a workspace that names it would then name one upatch from two sources,\n and, aborted, where the policy was written since the version the request names: two\n administrators' edits never write over each other. Takes a passkey step-up, and is audited\n with its members.",
+        "operationId": "spin.v1.AdminService.UpdateUpatchPolicy",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.UpdateUpatchPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.UpdateUpatchPolicyResponse"
                 }
               }
             }
@@ -9025,6 +9335,68 @@
         }
       }
     },
+    "/spin.v1.PasskeyService/RenamePasskey": {
+      "post": {
+        "tags": [
+          "PasskeyService"
+        ],
+        "summary": "RenamePasskey",
+        "description": "Renames a passkey of the caller's, with an assertion of one of theirs over a challenge naming\n the passkey and its new name: the name is how its person tells it from their others, and a\n session alone changes no passkey of theirs.",
+        "operationId": "spin.v1.PasskeyService.RenamePasskey",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.RenamePasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.RenamePasskeyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/spin.v1.ProjectService/CheckProjectReach": {
       "post": {
         "tags": [
@@ -10315,6 +10687,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/spin.v1.ListSSHKeysResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spin.v1.SSHKeyService/RenameSSHKey": {
+      "post": {
+        "tags": [
+          "SSHKeyService"
+        ],
+        "summary": "RenameSSHKey",
+        "description": "Renames a key of the caller's. Asks no passkey, as DeleteSSHKey asks none: the name is a label\n for the person, and what the key lets in is the same under any.",
+        "operationId": "spin.v1.SSHKeyService.RenameSSHKey",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/spin.v1.RenameSSHKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/spin.v1.RenameSSHKeyResponse"
                 }
               }
             }
@@ -15143,7 +15577,7 @@
           "WorkspaceService"
         ],
         "summary": "EnsureAgentWorkspace",
-        "description": "A workspace of a project for the caller's agent to work in, in the project's team: the one of\n theirs at the ref that runs or is on its way up, else the newest of those that is stopped - started again\n - else a new one, made as CreateWorkspace makes a project's, from its prebuild where one is\n ready. fresh asks for a new one whatever there is: a task kept apart. With a thread, the task the\n person sent is made with it. Answers once it is chosen, started or made; how its start goes is\n the workspace's progress, as for any other.",
+        "description": "A workspace of a project for the caller's agent to work in, in the project's team: the one of\n theirs at the ref that runs or is on its way up, else the newest of those that is stopped - started again\n - else a new one, made as CreateWorkspace makes a project's, from its prebuild where one is\n ready. fresh asks for a new one whatever there is: a task kept apart. It makes no task:\n TaskService.StartTask does, choosing by this rule. Answers once it is chosen, started or made;\n how its start goes is the workspace's progress, as for any other. With preview, answers the\n choice and does nothing, which is how a client says where a task would run.",
         "operationId": "spin.v1.WorkspaceService.EnsureAgentWorkspace",
         "parameters": [
           {
@@ -18818,7 +19252,7 @@
             ],
             "title": "max_workspaces",
             "format": "int32",
-            "description": "How many of the workspaces its tree made - this key and every key delegated from it - may be\n on a runner at once, and how many cores those may hold: bounds on what runs, unset for none\n past its person's. A workspace counts while it is being made or started, runs, is stopping or\n waits for a runner. One that is stopped, suspended or in the trash counts for nothing,\n whatever disk it keeps, and is counted again when it is started: a start past the bound is\n refused as a create is, naming the workspaces that hold it."
+            "description": "How many of the workspaces its tree made - this key and every key delegated from it - may be\n on a runner at once, and how many cores those may hold: bounds on what runs, unset for none\n past its person's. A workspace counts while it is being made or started, runs, is stopping or\n waits for a runner. One that is stopped, suspended or in the trash counts for nothing,\n whatever disk it keeps, and is counted again when it is started: a start past the bound is\n refused as a create is, naming the workspaces that hold it, whoever starts it - its person,\n another key, a visitor of its port. A prebuild's build the key asks for is one its tree made."
           },
           "maxCores": {
             "type": [
@@ -19676,62 +20110,6 @@
           "Domain suffix match (@domain.com)"
         ]
       },
-      "spin.v1.AppendUpatchTreeRequest": {
-        "type": "object",
-        "properties": {
-          "op": {
-            "title": "op",
-            "$ref": "#/components/schemas/spin.v1.UpatchTreeOp"
-          },
-          "upatchName": {
-            "type": "string",
-            "title": "upatch_name"
-          },
-          "selector": {
-            "title": "selector",
-            "$ref": "#/components/schemas/spin.v1.UpatchSelector"
-          },
-          "stepUp": {
-            "title": "step_up",
-            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
-          },
-          "importId": {
-            "type": "string",
-            "title": "import_id",
-            "description": "The import whose upatch an `add` appends (UpatchImport), or empty for the release's object of\n the name. A `delete` takes back whatever the tree's `add` was of, and one that names an import\n names that one."
-          }
-        },
-        "title": "AppendUpatchTreeRequest",
-        "additionalProperties": false
-      },
-      "spin.v1.AppendUpatchTreeResponse": {
-        "type": "object",
-        "properties": {
-          "operation": {
-            "title": "operation",
-            "$ref": "#/components/schemas/spin.v1.UpatchTreeOperation"
-          }
-        },
-        "title": "AppendUpatchTreeResponse",
-        "additionalProperties": false
-      },
-      "spin.v1.AppendableUpatch": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "name"
-          },
-          "imported": {
-            "title": "imported",
-            "description": "The import it was pulled in, unset for an object of the release.",
-            "$ref": "#/components/schemas/spin.v1.UpatchImport"
-          }
-        },
-        "title": "AppendableUpatch",
-        "additionalProperties": false,
-        "description": "AppendableUpatch is an upatch an administrator may append: an object of machine's release, or an\n upatch of a package pulled from a publisher's registry."
-      },
       "spin.v1.ApproveHostShellRequest": {
         "type": "object",
         "properties": {
@@ -19781,6 +20159,36 @@
           }
         },
         "title": "ApproveWorkspaceSignInResponse",
+        "additionalProperties": false
+      },
+      "spin.v1.AttachUpatchPolicyRequest": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "title": "workspace_id"
+          },
+          "policy": {
+            "type": "string",
+            "title": "policy"
+          },
+          "stepUp": {
+            "title": "step_up",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
+          }
+        },
+        "title": "AttachUpatchPolicyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.AttachUpatchPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "upatches": {
+            "title": "upatches",
+            "$ref": "#/components/schemas/spin.v1.WorkspaceUpatches"
+          }
+        },
+        "title": "AttachUpatchPolicyResponse",
         "additionalProperties": false
       },
       "spin.v1.AttachVSCodeServerRequest": {
@@ -20880,6 +21288,11 @@
             "title": "permission",
             "description": "What deciding it asks of an instance role beside CONFIGURE, which DecideConfigChange asks: a\n setting's own permission, SECURE for a policy, OPERATE for the rest.",
             "$ref": "#/components/schemas/spin.v1.InstancePermission"
+          },
+          "stepUpSubject": {
+            "type": "string",
+            "title": "step_up_subject",
+            "description": "The subject of the PASSKEY_PURPOSE_UPATCH_POLICY step-up that applying it asks, the one the\n same write by hand asks: a size whose upatch policies it changes, an upatch policy whose\n upatches it changes. Empty where applying it changes nothing a workspace loads and asks none."
           }
         },
         "title": "ConfigChange",
@@ -20895,16 +21308,18 @@
           "CONFIG_ITEM_KIND_EMAIL",
           "CONFIG_ITEM_KIND_SIZE",
           "CONFIG_ITEM_KIND_POLICY",
-          "CONFIG_ITEM_KIND_HOST_CLASS"
+          "CONFIG_ITEM_KIND_HOST_CLASS",
+          "CONFIG_ITEM_KIND_UPATCH_POLICY"
         ],
-        "description": "What one item of the installation's config file is.\n\n- `CONFIG_ITEM_KIND_SETTING`: A setting, by its key: registration_mode, default_network_policies, allowed_images...\n- `CONFIG_ITEM_KIND_EMAIL`: An address or domain registration admits, by itself.\n- `CONFIG_ITEM_KIND_HOST_CLASS`: A host class, by its name: the shape of a group of runners (HostClass).",
+        "description": "What one item of the installation's config file is.\n\n- `CONFIG_ITEM_KIND_SETTING`: A setting, by its key: registration_mode, default_network_policies, allowed_images...\n- `CONFIG_ITEM_KIND_EMAIL`: An address or domain registration admits, by itself.\n- `CONFIG_ITEM_KIND_HOST_CLASS`: A host class, by its name: the shape of a group of runners (HostClass).\n- `CONFIG_ITEM_KIND_UPATCH_POLICY`: An upatch policy, by its name: a named set of upatches (UpatchPolicy).",
         "x-enum-descriptions": [
           "",
           "A setting, by its key: registration_mode, default_network_policies, allowed_images...",
           "An address or domain registration admits, by itself.",
           "",
           "",
-          "A host class, by its name: the shape of a group of runners (HostClass)."
+          "A host class, by its name: the shape of a group of runners (HostClass).",
+          "An upatch policy, by its name: a named set of upatches (UpatchPolicy)."
         ]
       },
       "spin.v1.ConfigureGitHubOAuthRequest": {
@@ -21586,6 +22001,19 @@
             "type": "boolean",
             "title": "includes_desktop",
             "description": "Its workspaces serve the desktop from boot (Size.includes_desktop)."
+          },
+          "upatchPolicies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "upatch_policies",
+            "description": "The upatch policies its workspaces start with (Size.upatch_policies)."
+          },
+          "stepUp": {
+            "title": "step_up",
+            "description": "The administrator's passkey, where upatch_policies names one: PASSKEY_PURPOSE_UPATCH_POLICY.",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
           }
         },
         "title": "CreateSizeRequest",
@@ -21723,6 +22151,33 @@
         "title": "CreateTeamResponse",
         "additionalProperties": false
       },
+      "spin.v1.CreateUpatchPolicyRequest": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "title": "policy",
+            "description": "Its name, description and members; sizes and workspace_ids are not read.",
+            "$ref": "#/components/schemas/spin.v1.UpatchPolicy"
+          },
+          "stepUp": {
+            "title": "step_up",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
+          }
+        },
+        "title": "CreateUpatchPolicyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.CreateUpatchPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "title": "policy",
+            "$ref": "#/components/schemas/spin.v1.UpatchPolicy"
+          }
+        },
+        "title": "CreateUpatchPolicyResponse",
+        "additionalProperties": false
+      },
       "spin.v1.CreateWorkspaceRequest": {
         "type": "object",
         "properties": {
@@ -21827,6 +22282,11 @@
             "type": "boolean",
             "title": "apply",
             "description": "True writes what the file says; false keeps what the installation has."
+          },
+          "stepUp": {
+            "title": "step_up",
+            "description": "The administrator's passkey, where applying it changes what a workspace loads\n (ConfigChange.step_up_subject): PASSKEY_PURPOSE_UPATCH_POLICY, from a dashboard session.",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
           }
         },
         "title": "DecideConfigChangeRequest",
@@ -22143,6 +22603,26 @@
         "title": "DeleteTeamSecretResponse",
         "additionalProperties": false
       },
+      "spin.v1.DeleteUpatchPolicyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "stepUp": {
+            "title": "step_up",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
+          }
+        },
+        "title": "DeleteUpatchPolicyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.DeleteUpatchPolicyResponse": {
+        "type": "object",
+        "title": "DeleteUpatchPolicyResponse",
+        "additionalProperties": false
+      },
       "spin.v1.DeleteWorkspaceRequest": {
         "type": "object",
         "properties": {
@@ -22401,6 +22881,36 @@
         "title": "DesktopType",
         "additionalProperties": false,
         "description": "DesktopType types text, at most 4096 characters, into whatever has the keyboard's focus."
+      },
+      "spin.v1.DetachUpatchPolicyRequest": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "title": "workspace_id"
+          },
+          "policy": {
+            "type": "string",
+            "title": "policy"
+          },
+          "stepUp": {
+            "title": "step_up",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
+          }
+        },
+        "title": "DetachUpatchPolicyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.DetachUpatchPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "upatches": {
+            "title": "upatches",
+            "$ref": "#/components/schemas/spin.v1.WorkspaceUpatches"
+          }
+        },
+        "title": "DetachUpatchPolicyResponse",
+        "additionalProperties": false
       },
       "spin.v1.DeviceLoginStatus": {
         "type": "string",
@@ -22670,7 +23180,7 @@
           "requestId": {
             "type": "string",
             "title": "request_id",
-            "description": "As CreateWorkspace's: a retry after an answer never got is answered with the workspace the\n first attempt made, rather than a second one, and makes no second task."
+            "description": "As CreateWorkspace's: a retry after an answer never got is answered with the workspace the\n first attempt made, rather than a second one."
           },
           "ref": {
             "type": "string",
@@ -22682,15 +23192,10 @@
             "title": "size",
             "description": "The size, as CreateWorkspace's. One other than the project's is a new workspace at it: one\n chosen is at the project's."
           },
-          "threadId": {
-            "type": "string",
-            "title": "thread_id",
-            "description": "The thread of the person's task in T3 Code, named by the client before T3 Code makes it: at\n most 64 bytes of printable text. With it the task is made, starting, in the workspace answered,\n and the first index of that workspace that names the thread opens it (Task.phase)."
-          },
-          "modelSelection": {
-            "title": "model_selection",
-            "description": "The model the person chose for the task, which it says until its thread is reported. Only with\n thread_id.",
-            "$ref": "#/components/schemas/spin.v1.AgentModelSelection"
+          "preview": {
+            "type": "boolean",
+            "title": "preview",
+            "description": "The answer without the doing: the outcome, and the workspace a task would go to, as is (none\n where one would be made), with nothing started, made or recorded. Refused as\n the request itself would be until its choice; what a start or a make then refuses on its own,\n a team's quota or a person's first passkey, is not asked. A client says with it where a task\n would run before it is sent, rather than choosing again by a rule of its own."
           }
         },
         "title": "EnsureAgentWorkspaceRequest",
@@ -24254,6 +24759,11 @@
             "title": "place",
             "description": "Where the installation runs and what it runs, read-only.",
             "$ref": "#/components/schemas/spin.v1.InstallationPlace"
+          },
+          "shirudoKeys": {
+            "title": "shirudo_keys",
+            "description": "Which of shirudo's keys the installation holds, and what they are sealed under, read-only.\n Unset where this control plane was not told.",
+            "$ref": "#/components/schemas/spin.v1.ShirudoKeys"
           }
         },
         "title": "GetSettingsResponse",
@@ -25161,6 +25671,28 @@
           }
         },
         "title": "GetWorkspaceTraceResponse",
+        "additionalProperties": false
+      },
+      "spin.v1.GetWorkspaceUpatchesRequest": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "title": "workspace_id"
+          }
+        },
+        "title": "GetWorkspaceUpatchesRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.GetWorkspaceUpatchesResponse": {
+        "type": "object",
+        "properties": {
+          "upatches": {
+            "title": "upatches",
+            "$ref": "#/components/schemas/spin.v1.WorkspaceUpatches"
+          }
+        },
+        "title": "GetWorkspaceUpatchesResponse",
         "additionalProperties": false
       },
       "spin.v1.GetWorkspaceUsageRequest": {
@@ -28471,6 +29003,33 @@
         "title": "ListTimelineResponse",
         "additionalProperties": false
       },
+      "spin.v1.ListUpatchPoliciesRequest": {
+        "type": "object",
+        "title": "ListUpatchPoliciesRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.ListUpatchPoliciesResponse": {
+        "type": "object",
+        "properties": {
+          "policies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.UpatchPolicy"
+            },
+            "title": "policies"
+          },
+          "nameable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.NameableUpatch"
+            },
+            "title": "nameable",
+            "description": "What a member may name: objects.json's names, less every name the handoff loads, and every\n import's upatches. Empty where the release carries no shirudo tools."
+          }
+        },
+        "title": "ListUpatchPoliciesResponse",
+        "additionalProperties": false
+      },
       "spin.v1.ListUpatchRegistriesRequest": {
         "type": "object",
         "title": "ListUpatchRegistriesRequest",
@@ -28524,41 +29083,6 @@
           }
         },
         "title": "ListUpatchRegistryPackagesResponse",
-        "additionalProperties": false
-      },
-      "spin.v1.ListUpatchTreeRequest": {
-        "type": "object",
-        "title": "ListUpatchTreeRequest",
-        "additionalProperties": false
-      },
-      "spin.v1.ListUpatchTreeResponse": {
-        "type": "object",
-        "properties": {
-          "operations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/spin.v1.UpatchTreeOperation"
-            },
-            "title": "operations"
-          },
-          "appendable": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/spin.v1.AppendableUpatch"
-            },
-            "title": "appendable",
-            "description": "What an administrator may append: objects.json's names, less every name the handoff loads,\n and every import's upatches."
-          },
-          "workspaces": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/spin.v1.UpatchTreeWorkspace"
-            },
-            "title": "workspaces",
-            "description": "Every running shirudo workspace of the installation and what it says it did with each\n operation, by name."
-          }
-        },
-        "title": "ListUpatchTreeResponse",
         "additionalProperties": false
       },
       "spin.v1.ListUserAPIKeysRequest": {
@@ -29134,6 +29658,13 @@
       },
       "spin.v1.LogoutRequest": {
         "type": "object",
+        "properties": {
+          "sessionToken": {
+            "type": "string",
+            "title": "session_token",
+            "description": "The session the installation's proxy ends for a workspace's visitor, whose cookie holds it, so\n the proxy's own token can be the credential and the visitor pays for the logout (#3426). Only a\n call carrying the proxy's token may set it; anyone else ends the session its credential names."
+          }
+        },
         "title": "LogoutRequest",
         "additionalProperties": false
       },
@@ -29300,6 +29831,23 @@
         },
         "title": "MoveWorkspaceResponse",
         "additionalProperties": false
+      },
+      "spin.v1.NameableUpatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "imported": {
+            "title": "imported",
+            "description": "The import it was pulled in, unset for an object of the release.",
+            "$ref": "#/components/schemas/spin.v1.UpatchImport"
+          }
+        },
+        "title": "NameableUpatch",
+        "additionalProperties": false,
+        "description": "NameableUpatch is an upatch a policy may name: an object of machine's release, or an upatch of a\n package pulled from a publisher's registry."
       },
       "spin.v1.NetworkPolicy": {
         "type": "object",
@@ -29890,6 +30438,10 @@
           "lastUsedAt": {
             "title": "last_used_at",
             "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "backup": {
+            "title": "backup",
+            "$ref": "#/components/schemas/spin.v1.PasskeyBackup"
           }
         },
         "title": "Passkey",
@@ -29929,6 +30481,21 @@
         "additionalProperties": false,
         "description": "PasskeyAssertion is what navigator.credentials.get answers, and the challenge it answers."
       },
+      "spin.v1.PasskeyBackup": {
+        "type": "string",
+        "title": "PasskeyBackup",
+        "enum": [
+          "PASSKEY_BACKUP_UNSPECIFIED",
+          "PASSKEY_BACKUP_SYNCED",
+          "PASSKEY_BACKUP_NOT_SYNCED"
+        ],
+        "description": "Whether a passkey is synced, from the BE and BS flags of its last verified assertion, which that\n assertion's signature covers. Not from its registration, whose flags nothing signs without\n attestation, and not whether its authenticator is the device's own or a security key: the\n browser's authenticatorAttachment says that, and nothing attests it. It labels the passkey and\n decides nothing: no flag refuses a use.\n\n- `PASSKEY_BACKUP_UNSPECIFIED`: Unknown: a passkey not used since it was registered, or whose last use's flags did not read (BS\n  set without BE).\n- `PASSKEY_BACKUP_SYNCED`: BS set: the passkey is synced, by its password manager or its platform's keychain.\n- `PASSKEY_BACKUP_NOT_SYNCED`: BS unset: the passkey is not synced, as of its last use. Where BE is set it may be later, which\n  a later use says.",
+        "x-enum-descriptions": [
+          "Unknown: a passkey not used since it was registered, or whose last use's flags did not read (BS\n set without BE).",
+          "BS set: the passkey is synced, by its password manager or its platform's keychain.",
+          "BS unset: the passkey is not synced, as of its last use. Where BE is set it may be later, which\n a later use says."
+        ]
+      },
       "spin.v1.PasskeyPurpose": {
         "type": "string",
         "title": "PasskeyPurpose",
@@ -29940,13 +30507,14 @@
           "PASSKEY_PURPOSE_DELETE_PASSKEY",
           "PASSKEY_PURPOSE_SHARE_WORKSPACE",
           "PASSKEY_PURPOSE_CREATE_EXEC_KEY",
-          "PASSKEY_PURPOSE_APPEND_UPATCH_TREE",
           "PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY",
           "PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY",
           "PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY",
-          "PASSKEY_PURPOSE_PULL_UPATCH"
+          "PASSKEY_PURPOSE_PULL_UPATCH",
+          "PASSKEY_PURPOSE_UPATCH_POLICY",
+          "PASSKEY_PURPOSE_RENAME_PASSKEY"
         ],
-        "description": "PasskeyPurpose is what a ceremony's challenge is for.\n\n- `PASSKEY_PURPOSE_REGISTER`: A passkey registered: the registration answers it. Subject: none, or, for an account's first\n  passkey registered to add an SSH key in the same prompt (AddSSHKeyRequest.first_passkey), that\n  key's fingerprint, as ssh-keygen names it.\n- `PASSKEY_PURPOSE_ADD_PASSKEY`: Another passkey registered while the account has one: an assertion of one it has answers it.\n  Subject: the new credential's id, base64url.\n- `PASSKEY_PURPOSE_ADD_SSH_KEY`: An SSH key added (SSHKeyService.AddSSHKey). Subject: the key, in authorized_keys form.\n- `PASSKEY_PURPOSE_DELETE_PASSKEY`: A passkey deleted. Subject: its id.\n- `PASSKEY_PURPOSE_SHARE_WORKSPACE`: A workspace shared with a person, who logs in as its guest (WorkspaceService.ShareWorkspace).\n  Subject: \"\u003cworkspace id\u003e \u003cperson\u003e\", the person as the request names them.\n- `PASSKEY_PURPOSE_CREATE_EXEC_KEY`: An API key made with workspace:exec (AuthService.CreateAPIKey), which is a shell in every\n  workspace of its person's. Subject: the key's name.\n- `PASSKEY_PURPOSE_APPEND_UPATCH_TREE`: A upatch appended to the installation's tree (AdminService.AppendUpatchTree), which signs\n  kernel code every shirudo workspace of the installation may load. Subject: \"\u003cop\u003e \u003cname\u003e\",\n  the operation as the request names it and the upatch's name, then \" \u003cimport id\u003e\" where the\n  request names an import, and each part of its selector that is not empty:\n  \" architecture=\u003ca\u003e,\u003cb\u003e\", \" kernel_release_prefix=\u003ca\u003e,\u003cb\u003e\", \" kernel_build_id=\u003ca\u003e,\u003cb\u003e\", in the\n  request's order, and \" label:\u003ckey\u003e=\u003cvalue\u003e\" for each label, by key.\n- `PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY`: A publisher's registry pinned (AdminService.AddUpatchRegistry), whose packages an\n  administrator may then pull. Subject: \"\u003cname\u003e \u003ccredential\u003e \u003cendpoint\u003e \u003cindex fingerprint\u003e\n  \u003csigner fingerprint\u003e...\", each as the request names it, so an assertion taken to pin one\n  publisher's keys, or to pull with one credential, pins nothing else. The credential is named\n  without its secret: \"none\", \"basic:\" and the SHA-256 in hex of \"\u003cusername\u003e:\u003cpassword\u003e\", or\n  \"bearer:\" and the SHA-256 in hex of the token.\n- `PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY`: A registry's pins, name or credential changed (AdminService.UpdateUpatchRegistry). Subject:\n  \"\u003cid\u003e \u003cname\u003e \u003ccredential\u003e \u003cendpoint\u003e \u003cindex fingerprint\u003e \u003csigner fingerprint\u003e...\", each as the\n  request names it, the credential what it becomes: one set, named as for an add, \"none\" where\n  it is cleared, or \"kept\".\n- `PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY`: A registry removed (AdminService.RemoveUpatchRegistry). Subject: its id.\n- `PASSKEY_PURPOSE_PULL_UPATCH`: A package pulled from a publisher's registry (AdminService.PullUpatch), whose upatches the\n  installation's import key signs. Subject: \"\u003cregistry id\u003e \u003cpackage\u003e \u003cversion\u003e \u003cmanifest digest\u003e\n  \u003cpackage digest\u003e\", each as the request names it, so an assertion taken for one package pulls\n  no other.",
+        "description": "PasskeyPurpose is what a ceremony's challenge is for.\n\n- `PASSKEY_PURPOSE_REGISTER`: A passkey registered: the registration answers it. Subject: none, or, for an account's first\n  passkey registered to add an SSH key in the same prompt (AddSSHKeyRequest.first_passkey), that\n  key's fingerprint, as ssh-keygen names it.\n- `PASSKEY_PURPOSE_ADD_PASSKEY`: Another passkey registered while the account has one: an assertion of one it has answers it.\n  Subject: the new credential's id, base64url.\n- `PASSKEY_PURPOSE_ADD_SSH_KEY`: An SSH key added (SSHKeyService.AddSSHKey). Subject: the key, in authorized_keys form.\n- `PASSKEY_PURPOSE_DELETE_PASSKEY`: A passkey deleted. Subject: its id.\n- `PASSKEY_PURPOSE_SHARE_WORKSPACE`: A workspace shared with a person, who logs in as its guest (WorkspaceService.ShareWorkspace).\n  Subject: \"\u003cworkspace id\u003e \u003cperson\u003e\", the person as the request names them.\n- `PASSKEY_PURPOSE_CREATE_EXEC_KEY`: An API key made with workspace:exec (AuthService.CreateAPIKey), which is a shell in every\n  workspace of its person's. Subject: the key's name.\n- `PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY`: A publisher's registry pinned (AdminService.AddUpatchRegistry), whose packages an\n  administrator may then pull. Subject: \"\u003cname\u003e \u003ccredential\u003e \u003cendpoint\u003e \u003cindex fingerprint\u003e\n  \u003csigner fingerprint\u003e...\", each as the request names it, so an assertion taken to pin one\n  publisher's keys, or to pull with one credential, pins nothing else. The credential is named\n  without its secret: \"none\", \"basic:\" and the SHA-256 in hex of \"\u003cusername\u003e:\u003cpassword\u003e\", or\n  \"bearer:\" and the SHA-256 in hex of the token.\n- `PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY`: A registry's pins, name or credential changed (AdminService.UpdateUpatchRegistry). Subject:\n  \"\u003cid\u003e \u003cname\u003e \u003ccredential\u003e \u003cendpoint\u003e \u003cindex fingerprint\u003e \u003csigner fingerprint\u003e...\", each as the\n  request names it, the credential what it becomes: one set, named as for an add, \"none\" where\n  it is cleared, or \"kept\".\n- `PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY`: A registry removed (AdminService.RemoveUpatchRegistry). Subject: its id.\n- `PASSKEY_PURPOSE_PULL_UPATCH`: A package pulled from a publisher's registry (AdminService.PullUpatch), whose upatches the\n  installation's key for its publisher signs. Subject: \"\u003cregistry id\u003e \u003cpackage\u003e \u003cversion\u003e \u003cmanifest digest\u003e\n  \u003cpackage digest\u003e\", each as the request names it, so an assertion taken for one package pulls\n  no other.\n- `PASSKEY_PURPOSE_UPATCH_POLICY`: An upatch policy made, changed or deleted, or attached to a workspace or detached from it\n  (AdminService.CreateUpatchPolicy, UpdateUpatchPolicy, DeleteUpatchPolicy, AttachUpatchPolicy,\n  DetachUpatchPolicy), or a size's set of them named or changed (AdminService.CreateSize,\n  UpdateSize), which decides the kernel code a shirudo workspace loads. Subject: the verb and the\n  policy, \"create \u003cpolicy\u003e\" or \"update \u003cpolicy\u003e\" then \" \u003cupatch\u003e\" for each member, or\n  \" \u003cupatch\u003e@\u003cimport id\u003e\" for an import's, in the request's order; \"delete \u003cpolicy\u003e\"; \"attach\n  \u003cpolicy\u003e \u003cworkspace id\u003e\" or \"detach \u003cpolicy\u003e \u003cworkspace id\u003e\"; \"size \u003cpolicy\u003e,\u003cpolicy\u003e \u003csize\u003e\"\n  for a size's change, \"create-size \u003cpolicy\u003e,\u003cpolicy\u003e \u003csize\u003e\" for a size made, its set in the\n  request's order and joined by commas, then the size's name as the write leaves it. A policy's\n  name has no space and no comma, so each subject reads one way.\n- `PASSKEY_PURPOSE_RENAME_PASSKEY`: A passkey renamed (PasskeyService.RenamePasskey). Subject: \"\u003cid\u003e \u003cname\u003e\", the name as the\n  request names it with the spaces around it trimmed, so an assertion taken for one name gives no\n  other. An id has no space, so the subject reads one way.",
         "x-enum-descriptions": [
           "",
           "A passkey registered: the registration answers it. Subject: none, or, for an account's first\n passkey registered to add an SSH key in the same prompt (AddSSHKeyRequest.first_passkey), that\n key's fingerprint, as ssh-keygen names it.",
@@ -29955,11 +30523,12 @@
           "A passkey deleted. Subject: its id.",
           "A workspace shared with a person, who logs in as its guest (WorkspaceService.ShareWorkspace).\n Subject: \"\u003cworkspace id\u003e \u003cperson\u003e\", the person as the request names them.",
           "An API key made with workspace:exec (AuthService.CreateAPIKey), which is a shell in every\n workspace of its person's. Subject: the key's name.",
-          "A upatch appended to the installation's tree (AdminService.AppendUpatchTree), which signs\n kernel code every shirudo workspace of the installation may load. Subject: \"\u003cop\u003e \u003cname\u003e\",\n the operation as the request names it and the upatch's name, then \" \u003cimport id\u003e\" where the\n request names an import, and each part of its selector that is not empty:\n \" architecture=\u003ca\u003e,\u003cb\u003e\", \" kernel_release_prefix=\u003ca\u003e,\u003cb\u003e\", \" kernel_build_id=\u003ca\u003e,\u003cb\u003e\", in the\n request's order, and \" label:\u003ckey\u003e=\u003cvalue\u003e\" for each label, by key.",
           "A publisher's registry pinned (AdminService.AddUpatchRegistry), whose packages an\n administrator may then pull. Subject: \"\u003cname\u003e \u003ccredential\u003e \u003cendpoint\u003e \u003cindex fingerprint\u003e\n \u003csigner fingerprint\u003e...\", each as the request names it, so an assertion taken to pin one\n publisher's keys, or to pull with one credential, pins nothing else. The credential is named\n without its secret: \"none\", \"basic:\" and the SHA-256 in hex of \"\u003cusername\u003e:\u003cpassword\u003e\", or\n \"bearer:\" and the SHA-256 in hex of the token.",
           "A registry's pins, name or credential changed (AdminService.UpdateUpatchRegistry). Subject:\n \"\u003cid\u003e \u003cname\u003e \u003ccredential\u003e \u003cendpoint\u003e \u003cindex fingerprint\u003e \u003csigner fingerprint\u003e...\", each as the\n request names it, the credential what it becomes: one set, named as for an add, \"none\" where\n it is cleared, or \"kept\".",
           "A registry removed (AdminService.RemoveUpatchRegistry). Subject: its id.",
-          "A package pulled from a publisher's registry (AdminService.PullUpatch), whose upatches the\n installation's import key signs. Subject: \"\u003cregistry id\u003e \u003cpackage\u003e \u003cversion\u003e \u003cmanifest digest\u003e\n \u003cpackage digest\u003e\", each as the request names it, so an assertion taken for one package pulls\n no other."
+          "A package pulled from a publisher's registry (AdminService.PullUpatch), whose upatches the\n installation's key for its publisher signs. Subject: \"\u003cregistry id\u003e \u003cpackage\u003e \u003cversion\u003e \u003cmanifest digest\u003e\n \u003cpackage digest\u003e\", each as the request names it, so an assertion taken for one package pulls\n no other.",
+          "An upatch policy made, changed or deleted, or attached to a workspace or detached from it\n (AdminService.CreateUpatchPolicy, UpdateUpatchPolicy, DeleteUpatchPolicy, AttachUpatchPolicy,\n DetachUpatchPolicy), or a size's set of them named or changed (AdminService.CreateSize,\n UpdateSize), which decides the kernel code a shirudo workspace loads. Subject: the verb and the\n policy, \"create \u003cpolicy\u003e\" or \"update \u003cpolicy\u003e\" then \" \u003cupatch\u003e\" for each member, or\n \" \u003cupatch\u003e@\u003cimport id\u003e\" for an import's, in the request's order; \"delete \u003cpolicy\u003e\"; \"attach\n \u003cpolicy\u003e \u003cworkspace id\u003e\" or \"detach \u003cpolicy\u003e \u003cworkspace id\u003e\"; \"size \u003cpolicy\u003e,\u003cpolicy\u003e \u003csize\u003e\"\n for a size's change, \"create-size \u003cpolicy\u003e,\u003cpolicy\u003e \u003csize\u003e\" for a size made, its set in the\n request's order and joined by commas, then the size's name as the write leaves it. A policy's\n name has no space and no comma, so each subject reads one way.",
+          "A passkey renamed (PasskeyService.RenamePasskey). Subject: \"\u003cid\u003e \u003cname\u003e\", the name as the\n request names it with the spaces around it trimmed, so an assertion taken for one name gives no\n other. An id has no space, so the subject reads one way."
         ]
       },
       "spin.v1.PasswordLoginRequest": {
@@ -31230,9 +31799,10 @@
           "REFUSAL_REASON_NOT_IN_SIZE",
           "REFUSAL_REASON_NO_AGENT_CREDENTIAL",
           "REFUSAL_REASON_FORGE_APP_NOT_INSTALLED",
-          "REFUSAL_REASON_TEAM_QUOTA"
+          "REFUSAL_REASON_TEAM_QUOTA",
+          "REFUSAL_REASON_UPATCH_DETACHED"
         ],
-        "description": "RefusalReason is why a request was refused, for a client to choose what to say next by. A status\n code says only how it was refused, and many causes share one, each with another next step. A\n refusal with no reason gets no next step from a client rather than a guess.\n\n- `REFUSAL_REASON_WORKSPACE_STATE`: The workspace is not in a state that allows it: stopped where it has to run, or held in\n  quarantine. Failed precondition.\n- `REFUSAL_REASON_SCOPE_MISSING`: The API key asking does not carry the scope the procedure takes. Permission denied.\n- `REFUSAL_REASON_NOT_ADMIN`: It takes an administrator of the installation, and the caller is not one. Permission denied.\n- `REFUSAL_REASON_TEAM_ROLE`: It takes a role in the team the caller does not hold. Permission denied.\n- `REFUSAL_REASON_QUOTA`: The person has as many workspaces as the installation lets one have; deleting one makes room.\n  Resource exhausted.\n- `REFUSAL_REASON_RELEASE_MISMATCH`: The client is of another release than the installation, which serves only its own. Failed\n  precondition.\n- `REFUSAL_REASON_IN_USE`: Something still uses what is to go: workspaces in a project or a team, under a network policy\n  or on a host class; or a project's workspaces whose owners would not hold them in the team it\n  is to move to, or workspaces not of it on their disks. Failed precondition.\n- `REFUSAL_REASON_KEY_QUOTA`: The API key asking, with the keys it delegated, has as many workspaces or cores on hosts as\n  its maker bounded it to; stopping one makes room. Resource exhausted.\n- `REFUSAL_REASON_SESSION_ONLY`: It is done only in a session of the person's - the dashboard, or spin on their own computer -\n  and an API key asked: no scope reaches it. Permission denied.\n- `REFUSAL_REASON_INVALID_FIELD`: A field of the request holds what the API does not take: the Refusal's field says which.\n  Invalid argument.\n- `REFUSAL_REASON_NAME_TAKEN`: Another of its kind already has the name: a project's slug. Already exists.\n- `REFUSAL_REASON_FORGE_NOT_CONNECTED`: The repository is not public, and the person has not connected their account on the forge it\n  is on; connecting it (Settings → Git) is what lets it be cloned. Failed precondition.\n- `REFUSAL_REASON_REF_NOT_ON_FORGE`: A ref the request names is no branch or tag on the forge the repository is on. Failed\n  precondition.\n- `REFUSAL_REASON_NO_SUCH_PERSON`: Nobody logs in to the installation as the person the request names, by email or id: they log\n  in once before anything is shared with them. The Refusal's field says which. Not found.\n- `REFUSAL_REASON_REPOSITORY_UNREACHABLE`: No network policy a workspace of it would run under reaches where its repository is, so its\n  clone would fail on every boot: the Refusal's field names the policies, which is where one\n  that reaches is named. Failed precondition.\n- `REFUSAL_REASON_AGENT_TERMS_NOT_ACCEPTED`: This installation has not accepted the third-party software terms the agent's CLIs come under,\n  so nothing in it starts or opens an agent, whatever credential a workspace's team gives: an\n  administrator accepts them in Admin → Extensions. The acceptance is the installation's, and no\n  member grants it. Failed precondition.\n- `REFUSAL_REASON_SHIRUDO_ATTESTATION`: This workspace's shirudo attestation does not hold: the TPM-signed evidence of what its kernel\n  has loaded is not of the seal payload digest and config image root its installation expects of\n  it, or its guest answered nothing. Its agents are stopped until a round of evidence holds\n  again, and its host's egress proxy is given no credential for them either\n  (internal/controlplane/shirudoattest, spin-stack/spin#2011). Nobody grants it: a boot that\n  holds is what lifts it. Failed precondition.\n- `REFUSAL_REASON_UPATCH_IMPORT`: A pull from a publisher's registry was refused by a rule of the installation's import policy,\n  which an UpatchImportRefusal among the error's details names: nothing was signed with the\n  import key and kept (AdminService.PullUpatch, spin-stack/spin#2049). Failed precondition.\n- `REFUSAL_REASON_KEY_BINDING`: The person may do it, and the API key asking may not: it is bound to a team or to projects,\n  and what is asked is beyond them - a workspace made outside them, a project of a team above\n  its own changed or ended, or one made or moved into a team it is not bound to. A session, or\n  a key bound to that team, does it. Permission denied.\n- `REFUSAL_REASON_NOT_IN_SIZE`: What is asked of the workspace is not in the size it was made in: the desktop, which a\n  workspace serves only when its size includes it. A workspace made in a size that does serves\n  it. Failed precondition.\n- `REFUSAL_REASON_NO_AGENT_CREDENTIAL`: The person's agent would open on nothing: neither a key of the project's team or of a team\n  above it, nor a subscription of their own, was accepted by its provider. A task started then\n  makes a workspace whose agent reaches no model. An administrator of the team sets a key, or\n  the person connects their own subscription. Failed precondition.\n- `REFUSAL_REASON_FORGE_APP_NOT_INSTALLED`: The repository is not public, and the account the person connected on the forge it is on does\n  not reach it: the installation's app is not installed on the repository's owner, or the account\n  has no access there. Installing the app on the owner, or asking the owner for access, is what\n  lets it be cloned. Failed precondition.\n- `REFUSAL_REASON_TEAM_QUOTA`: A team's quota (TeamService.GetTeamQuota) would be passed: the workspace's team, or a team\n  above it, holds as much of a resource as its bound lets its tree hold. The message names the\n  team, the resource, what its tree holds and its bound. Stopping or deleting a workspace of the\n  tree makes room, or an administrator of the installation raises the bound. Resource exhausted.",
+        "description": "RefusalReason is why a request was refused, for a client to choose what to say next by. A status\n code says only how it was refused, and many causes share one, each with another next step. A\n refusal with no reason gets no next step from a client rather than a guess.\n\n- `REFUSAL_REASON_WORKSPACE_STATE`: The workspace is not in a state that allows it: stopped where it has to run, or held in\n  quarantine. Failed precondition.\n- `REFUSAL_REASON_SCOPE_MISSING`: The API key asking does not carry the scope the procedure takes. Permission denied.\n- `REFUSAL_REASON_NOT_ADMIN`: It takes an administrator of the installation, and the caller is not one. Permission denied.\n- `REFUSAL_REASON_TEAM_ROLE`: It takes a role in the team the caller does not hold. Permission denied.\n- `REFUSAL_REASON_QUOTA`: The person has as many workspaces as the installation lets one have; deleting one makes room.\n  Resource exhausted.\n- `REFUSAL_REASON_RELEASE_MISMATCH`: The client is of another release than the installation, which serves only its own. Failed\n  precondition.\n- `REFUSAL_REASON_IN_USE`: Something still uses what is to go: workspaces in a project or a team, under a network policy\n  or on a host class; or a project's workspaces whose owners would not hold them in the team it\n  is to move to, or workspaces not of it on their disks. Failed precondition.\n- `REFUSAL_REASON_KEY_QUOTA`: The workspaces of an API key's tree - the key that made the workspace, or the key asking, with\n  the keys it delegated - have as many workspaces or cores on hosts as the key is bounded to,\n  whoever asks for one to run; stopping one makes room. Resource exhausted.\n- `REFUSAL_REASON_SESSION_ONLY`: It is done only in a session of the person's - the dashboard, or spin on their own computer -\n  and an API key asked: no scope reaches it. Permission denied.\n- `REFUSAL_REASON_INVALID_FIELD`: A field of the request holds what the API does not take: the Refusal's field says which.\n  Invalid argument.\n- `REFUSAL_REASON_NAME_TAKEN`: Another of its kind already has the name: a project's slug. Already exists.\n- `REFUSAL_REASON_FORGE_NOT_CONNECTED`: The repository is not public, and the person has not connected their account on the forge it\n  is on; connecting it (Settings → Git) is what lets it be cloned. Failed precondition.\n- `REFUSAL_REASON_REF_NOT_ON_FORGE`: A ref the request names is no branch or tag on the forge the repository is on. Failed\n  precondition.\n- `REFUSAL_REASON_NO_SUCH_PERSON`: Nobody logs in to the installation as the person the request names, by email or id: they log\n  in once before anything is shared with them. The Refusal's field says which. Not found.\n- `REFUSAL_REASON_REPOSITORY_UNREACHABLE`: No network policy a workspace of it would run under reaches where its repository is, so its\n  clone would fail on every boot: the Refusal's field names the policies, which is where one\n  that reaches is named. Failed precondition.\n- `REFUSAL_REASON_AGENT_TERMS_NOT_ACCEPTED`: This installation has not accepted the third-party software terms the agent's CLIs come under,\n  so nothing in it starts or opens an agent, whatever credential a workspace's team gives: an\n  administrator accepts them in Admin → Extensions. The acceptance is the installation's, and no\n  member grants it. Failed precondition.\n- `REFUSAL_REASON_SHIRUDO_ATTESTATION`: This workspace's shirudo attestation does not hold: the TPM-signed evidence of what its kernel\n  has loaded is not of the seal payload digest and config image root its installation expects of\n  it, or its guest answered nothing. Its agents are stopped until a round of evidence holds\n  again, and its host's egress proxy is given no credential for them either\n  (internal/controlplane/shirudoattest, spin-stack/spin#2011). Nobody grants it: a boot that\n  holds is what lifts it. Failed precondition.\n- `REFUSAL_REASON_UPATCH_IMPORT`: A pull from a publisher's registry was refused by a rule of the installation's import policy,\n  which an UpatchImportRefusal among the error's details names: nothing was signed with the\n  publisher's key and kept (AdminService.PullUpatch, spin-stack/spin#2049). Failed precondition.\n- `REFUSAL_REASON_KEY_BINDING`: The person may do it, and the API key asking may not: it is bound to a team or to projects,\n  and what is asked is beyond them - a workspace made outside them, a project of a team above\n  its own changed or ended, or one made or moved into a team it is not bound to. A session, or\n  a key bound to that team, does it. Permission denied.\n- `REFUSAL_REASON_NOT_IN_SIZE`: What is asked of the workspace is not in the size it was made in: the desktop, which a\n  workspace serves only when its size includes it. A workspace made in a size that does serves\n  it. Failed precondition.\n- `REFUSAL_REASON_NO_AGENT_CREDENTIAL`: The person's agent would open on nothing: neither a key of the project's team or of a team\n  above it, nor a subscription of their own, was accepted by its provider. A task started then\n  makes a workspace whose agent reaches no model. An administrator of the team sets a key, or\n  the person connects their own subscription. Failed precondition.\n- `REFUSAL_REASON_FORGE_APP_NOT_INSTALLED`: The repository is not public, and the account the person connected on the forge it is on does\n  not reach it: the installation's app is not installed on the repository's owner, or the account\n  has no access there. Installing the app on the owner, or asking the owner for access, is what\n  lets it be cloned. Failed precondition.\n- `REFUSAL_REASON_TEAM_QUOTA`: A team's quota (TeamService.GetTeamQuota) would be passed: the workspace's team, or a team\n  above it, holds as much of a resource as its bound lets its tree hold. The message names the\n  team, the resource, what its tree holds and its bound. Stopping or deleting a workspace of the\n  tree makes room, or an administrator of the installation raises the bound. Resource exhausted.\n- `REFUSAL_REASON_UPATCH_DETACHED`: The upatch policy would declare a build the workspace was detached from: its tree took that\n  build back and handed the workspace its unload directive, so it never adds it again\n  (spin-stack/spin#3369). The message names the upatches. A policy of other builds, or a\n  workspace made again, loads them. Failed precondition.",
         "x-enum-descriptions": [
           "",
           "The workspace is not in a state that allows it: stopped where it has to run, or held in\n quarantine. Failed precondition.",
@@ -31242,7 +31812,7 @@
           "The person has as many workspaces as the installation lets one have; deleting one makes room.\n Resource exhausted.",
           "The client is of another release than the installation, which serves only its own. Failed\n precondition.",
           "Something still uses what is to go: workspaces in a project or a team, under a network policy\n or on a host class; or a project's workspaces whose owners would not hold them in the team it\n is to move to, or workspaces not of it on their disks. Failed precondition.",
-          "The API key asking, with the keys it delegated, has as many workspaces or cores on hosts as\n its maker bounded it to; stopping one makes room. Resource exhausted.",
+          "The workspaces of an API key's tree - the key that made the workspace, or the key asking, with\n the keys it delegated - have as many workspaces or cores on hosts as the key is bounded to,\n whoever asks for one to run; stopping one makes room. Resource exhausted.",
           "It is done only in a session of the person's - the dashboard, or spin on their own computer -\n and an API key asked: no scope reaches it. Permission denied.",
           "A field of the request holds what the API does not take: the Refusal's field says which.\n Invalid argument.",
           "Another of its kind already has the name: a project's slug. Already exists.",
@@ -31252,12 +31822,13 @@
           "No network policy a workspace of it would run under reaches where its repository is, so its\n clone would fail on every boot: the Refusal's field names the policies, which is where one\n that reaches is named. Failed precondition.",
           "This installation has not accepted the third-party software terms the agent's CLIs come under,\n so nothing in it starts or opens an agent, whatever credential a workspace's team gives: an\n administrator accepts them in Admin → Extensions. The acceptance is the installation's, and no\n member grants it. Failed precondition.",
           "This workspace's shirudo attestation does not hold: the TPM-signed evidence of what its kernel\n has loaded is not of the seal payload digest and config image root its installation expects of\n it, or its guest answered nothing. Its agents are stopped until a round of evidence holds\n again, and its host's egress proxy is given no credential for them either\n (internal/controlplane/shirudoattest, spin-stack/spin#2011). Nobody grants it: a boot that\n holds is what lifts it. Failed precondition.",
-          "A pull from a publisher's registry was refused by a rule of the installation's import policy,\n which an UpatchImportRefusal among the error's details names: nothing was signed with the\n import key and kept (AdminService.PullUpatch, spin-stack/spin#2049). Failed precondition.",
+          "A pull from a publisher's registry was refused by a rule of the installation's import policy,\n which an UpatchImportRefusal among the error's details names: nothing was signed with the\n publisher's key and kept (AdminService.PullUpatch, spin-stack/spin#2049). Failed precondition.",
           "The person may do it, and the API key asking may not: it is bound to a team or to projects,\n and what is asked is beyond them - a workspace made outside them, a project of a team above\n its own changed or ended, or one made or moved into a team it is not bound to. A session, or\n a key bound to that team, does it. Permission denied.",
           "What is asked of the workspace is not in the size it was made in: the desktop, which a\n workspace serves only when its size includes it. A workspace made in a size that does serves\n it. Failed precondition.",
           "The person's agent would open on nothing: neither a key of the project's team or of a team\n above it, nor a subscription of their own, was accepted by its provider. A task started then\n makes a workspace whose agent reaches no model. An administrator of the team sets a key, or\n the person connects their own subscription. Failed precondition.",
           "The repository is not public, and the account the person connected on the forge it is on does\n not reach it: the installation's app is not installed on the repository's owner, or the account\n has no access there. Installing the app on the owner, or asking the owner for access, is what\n lets it be cloned. Failed precondition.",
-          "A team's quota (TeamService.GetTeamQuota) would be passed: the workspace's team, or a team\n above it, holds as much of a resource as its bound lets its tree hold. The message names the\n team, the resource, what its tree holds and its bound. Stopping or deleting a workspace of the\n tree makes room, or an administrator of the installation raises the bound. Resource exhausted."
+          "A team's quota (TeamService.GetTeamQuota) would be passed: the workspace's team, or a team\n above it, holds as much of a resource as its bound lets its tree hold. The message names the\n team, the resource, what its tree holds and its bound. Stopping or deleting a workspace of the\n tree makes room, or an administrator of the installation raises the bound. Resource exhausted.",
+          "The upatch policy would declare a build the workspace was detached from: its tree took that\n build back and handed the workspace its unload directive, so it never adds it again\n (spin-stack/spin#3369). The message names the upatches. A policy of other builds, or a\n workspace made again, loads them. Failed precondition."
         ]
       },
       "spin.v1.RefusedDestination": {
@@ -31633,6 +32204,65 @@
       "spin.v1.RemoveUpatchRegistryResponse": {
         "type": "object",
         "title": "RemoveUpatchRegistryResponse",
+        "additionalProperties": false
+      },
+      "spin.v1.RenamePasskeyRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "What it is called from now on; not empty."
+          },
+          "stepUp": {
+            "title": "step_up",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
+          }
+        },
+        "title": "RenamePasskeyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.RenamePasskeyResponse": {
+        "type": "object",
+        "properties": {
+          "passkey": {
+            "title": "passkey",
+            "$ref": "#/components/schemas/spin.v1.Passkey"
+          }
+        },
+        "title": "RenamePasskeyResponse",
+        "additionalProperties": false
+      },
+      "spin.v1.RenameSSHKeyRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "description": "The key, as DeleteSSHKeyRequest.id names it."
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "What it is called from now on; not empty."
+          }
+        },
+        "title": "RenameSSHKeyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.RenameSSHKeyResponse": {
+        "type": "object",
+        "properties": {
+          "sshKey": {
+            "title": "ssh_key",
+            "$ref": "#/components/schemas/spin.v1.SSHKey"
+          }
+        },
+        "title": "RenameSSHKeyResponse",
         "additionalProperties": false
       },
       "spin.v1.RequestHostShellRequest": {
@@ -33527,6 +34157,78 @@
         "title": "ShareWorkspaceResponse",
         "additionalProperties": false
       },
+      "spin.v1.ShirudoKeyGeneration": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "title": "role",
+            "$ref": "#/components/schemas/spin.v1.ShirudoKeyRole"
+          },
+          "generation": {
+            "type": "integer",
+            "title": "generation",
+            "format": "int32"
+          }
+        },
+        "title": "ShirudoKeyGeneration",
+        "additionalProperties": false,
+        "description": "ShirudoKeyGeneration is one of shirudo's keys by its role, and the newest generation of it."
+      },
+      "spin.v1.ShirudoKeyRole": {
+        "type": "string",
+        "title": "ShirudoKeyRole",
+        "enum": [
+          "SHIRUDO_KEY_ROLE_UNSPECIFIED",
+          "SHIRUDO_KEY_ROLE_PRIMARY",
+          "SHIRUDO_KEY_ROLE_SEAL",
+          "SHIRUDO_KEY_ROLE_TREE"
+        ],
+        "description": "- `SHIRUDO_KEY_ROLE_PRIMARY`: Signs the config and runtime images; every shirudo workspace's initrd carries its certificate.\n- `SHIRUDO_KEY_ROLE_SEAL`: Signs the seal, the egress seal and spin's guard.\n- `SHIRUDO_KEY_ROLE_TREE`: Signs the packages and tree publications of every workspace's upatch tree.",
+        "x-enum-descriptions": [
+          "",
+          "Signs the config and runtime images; every shirudo workspace's initrd carries its certificate.",
+          "Signs the seal, the egress seal and spin's guard.",
+          "Signs the packages and tree publications of every workspace's upatch tree."
+        ]
+      },
+      "spin.v1.ShirudoKeys": {
+        "type": "object",
+        "properties": {
+          "seal": {
+            "title": "seal",
+            "description": "The server's verdict on what they are sealed under. One root seals every key an installation\n holds, so it is one verdict for them all.",
+            "$ref": "#/components/schemas/spin.v1.ShirudoKeysSeal"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.ShirudoKeyGeneration"
+            },
+            "title": "keys",
+            "description": "The newest generation of each key the installation holds, primary, seal and tree in that\n order. Empty under SHIRUDO_KEYS_SEAL_NONE."
+          }
+        },
+        "title": "ShirudoKeys",
+        "additionalProperties": false,
+        "description": "ShirudoKeys is the installation's shirudo keys (spin-stack/spin#2043) as an administrator is\n told of them: which generation of each it holds, and whether the root they are sealed under is\n attested. Names and generations only, read from the names of the rows they are sealed in: no\n key, no certificate, nothing opened."
+      },
+      "spin.v1.ShirudoKeysSeal": {
+        "type": "string",
+        "title": "ShirudoKeysSeal",
+        "enum": [
+          "SHIRUDO_KEYS_SEAL_UNSPECIFIED",
+          "SHIRUDO_KEYS_SEAL_NONE",
+          "SHIRUDO_KEYS_SEAL_ATTESTED",
+          "SHIRUDO_KEYS_SEAL_UNATTESTED"
+        ],
+        "description": "- `SHIRUDO_KEYS_SEAL_NONE`: The installation holds none of shirudo's keys: its control plane has not made them, or its\n  cloud lets it make none under the root it has.\n- `SHIRUDO_KEYS_SEAL_ATTESTED`: Sealed under an attested root (the bootstrap's encryption_key_attested).\n- `SHIRUDO_KEYS_SEAL_UNATTESTED`: Sealed under the installation's own encryption key, SPIN_CP_ENCRYPTION_KEY or the bootstrap's\n  encryption_key, which nothing attests: the keys are only as safe as it is.",
+        "x-enum-descriptions": [
+          "",
+          "The installation holds none of shirudo's keys: its control plane has not made them, or its\n cloud lets it make none under the root it has.",
+          "Sealed under an attested root (the bootstrap's encryption_key_attested).",
+          "Sealed under the installation's own encryption key, SPIN_CP_ENCRYPTION_KEY or the bootstrap's\n encryption_key, which nothing attests: the keys are only as safe as it is."
+        ]
+      },
       "spin.v1.Size": {
         "type": "object",
         "properties": {
@@ -33632,6 +34334,14 @@
             "type": "boolean",
             "title": "includes_desktop",
             "description": "Its workspaces serve a desktop from boot and keep it serving while they run: an X server\n streaming its display, a window manager and Chromium, run as a user in the agents' range, so\n what the browser sends leaves as the agent's. About 0.3 GB at rest; a memory checkpoint resumes\n it serving, and a workspace with a viewer open on it is not idle. A workspace keeps what its\n size said when it was made."
+          },
+          "upatchPolicies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "upatch_policies",
+            "description": "The upatch policies its workspaces start with, by name: policies the installation keeps\n (UpatchPolicy), chosen by an administrator. Only a shirudo size names one. A workspace keeps\n its own set from then on, which an administrator attaches a policy to or detaches one from."
           }
         },
         "title": "Size",
@@ -33713,6 +34423,21 @@
         "title": "Estimate",
         "additionalProperties": false,
         "description": "Estimate is cores, in thousandths, and memory in MB."
+      },
+      "spin.v1.SizeUpatchPolicies": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "names"
+          }
+        },
+        "title": "SizeUpatchPolicies",
+        "additionalProperties": false,
+        "description": "The upatch policies a size names, in a message so that naming none is told from naming nothing."
       },
       "spin.v1.SkipSetupItemRequest": {
         "type": "object",
@@ -34344,7 +35069,7 @@
           },
           "model": {
             "title": "model",
-            "description": "The model the thread runs on; unset, T3 Code takes the project's own.",
+            "description": "The model the thread runs on: a provider and its model, the options going with both. Unset,\n Claude Opus 5.5, whatever the project's own default model.",
             "$ref": "#/components/schemas/spin.v1.AgentModelSelection"
           },
           "requestId": {
@@ -34955,12 +35680,12 @@
           "ref": {
             "type": "string",
             "title": "ref",
-            "description": "The ref it was sent at (EnsureAgentWorkspaceRequest.ref, the project's own when empty); empty\n for a thread Spin adopted."
+            "description": "The ref it was sent at (StartTaskRequest.ref, the project's own when empty); empty\n for a thread Spin adopted."
           },
           "createdWorkspace": {
             "type": "boolean",
             "title": "created_workspace",
-            "description": "Whether EnsureAgentWorkspace made its workspace for it rather than finding one: what the Undo of\n its start puts in the trash. False for a thread Spin adopted."
+            "description": "Whether StartTask made its workspace for it rather than finding one: what the Undo of\n its start puts in the trash. False for a thread Spin adopted."
           },
           "oldestRequestKind": {
             "title": "oldest_request_kind",
@@ -36038,12 +36763,7 @@
           "importedDigest": {
             "type": "string",
             "title": "imported_digest",
-            "description": "The digest of the package the import key signed, sha256:\u003chex\u003e, and that key's generation."
-          },
-          "importGeneration": {
-            "type": "integer",
-            "title": "import_generation",
-            "format": "int32"
+            "description": "The digest of the package the installation's key for the publisher signed, sha256:\u003chex\u003e."
           },
           "upatches": {
             "type": "array",
@@ -36063,32 +36783,17 @@
           "approvedAt": {
             "title": "approved_at",
             "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "policySlot": {
+            "type": "integer",
+            "title": "policy_slot",
+            "format": "int32",
+            "description": "The publisher's policy slot, from 1, which the config image scopes that key to: the policy\n state its upatches with policy labels are bound to, and no other publisher's."
           }
         },
         "title": "UpatchImport",
         "additionalProperties": false,
-        "description": "UpatchImport is one version of one package an administrator pulled from a registry, verified\n against the registry's pins and signed again with the installation's import key. Its upatches\n are appended to the tree as the release's are (AppendUpatchTree's import_id)."
-      },
-      "spin.v1.UpatchOperationState": {
-        "type": "string",
-        "title": "UpatchOperationState",
-        "enum": [
-          "UPATCH_OPERATION_STATE_UNSPECIFIED",
-          "UPATCH_OPERATION_STATE_APPLIED",
-          "UPATCH_OPERATION_STATE_PASSED_OVER",
-          "UPATCH_OPERATION_STATE_WAITING",
-          "UPATCH_OPERATION_STATE_STALE",
-          "UPATCH_OPERATION_STATE_MODULE_ABSENT"
-        ],
-        "description": "What one shirudo workspace did with one operation of the tree, as its own shirudo reported it\n (the keepalive body's mask, shirudo Documentation/reference/formats/keepalive.rst).\n\n- `UPATCH_OPERATION_STATE_APPLIED`: The workspace loaded it, or unloaded it for a delete, and measured it into its register.\n- `UPATCH_OPERATION_STATE_PASSED_OVER`: The operation's selector does not name this workspace, so it applies nothing here.\n- `UPATCH_OPERATION_STATE_WAITING`: The workspace has not reached the operation yet; its next sync does.\n- `UPATCH_OPERATION_STATE_STALE`: The workspace stopped reporting, so what it holds is not known (see UpatchTreeWorkspace.stale).\n- `UPATCH_OPERATION_STATE_MODULE_ABSENT`: The kernel module the upatch attaches to is not loaded in this workspace.",
-        "x-enum-descriptions": [
-          "",
-          "The workspace loaded it, or unloaded it for a delete, and measured it into its register.",
-          "The operation's selector does not name this workspace, so it applies nothing here.",
-          "The workspace has not reached the operation yet; its next sync does.",
-          "The workspace stopped reporting, so what it holds is not known (see UpatchTreeWorkspace.stale).",
-          "The kernel module the upatch attaches to is not loaded in this workspace."
-        ]
+        "description": "UpatchImport is one version of one package an administrator pulled from a registry, verified\n against the registry's pins and signed again with the installation's key for its publisher. An upatch\n policy names its upatches by its id (UpatchPolicyMember.import_id)."
       },
       "spin.v1.UpatchPackage": {
         "type": "object",
@@ -36135,6 +36840,74 @@
         "title": "UpatchPackage",
         "additionalProperties": false,
         "description": "UpatchPackage is one version of one package a registry's index lists, as the release's bpm\n verified the index against the certificate the registry pins for it."
+      },
+      "spin.v1.UpatchPolicy": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "A name a size and a workspace name it by: letters, digits, - and _, up to 32."
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.UpatchPolicyMember"
+            },
+            "title": "members",
+            "description": "One upatch of each name, none a workspace's handoff loads."
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "sizes",
+            "description": "The sizes that start their workspaces with it. Answered, and never written through this message."
+          },
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "workspace_ids",
+            "description": "The workspaces not deleted for good that have it attached. Answered, as sizes is."
+          },
+          "updatedAt": {
+            "title": "updated_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "version": {
+            "type": "string",
+            "title": "version",
+            "format": "int64",
+            "description": "Counts its writes: 1 when it is made, one more at each update, by hand or by the config file.\n An update names the version it was read at."
+          }
+        },
+        "title": "UpatchPolicy",
+        "additionalProperties": false,
+        "description": "UpatchPolicy is one policy, and what names it."
+      },
+      "spin.v1.UpatchPolicyMember": {
+        "type": "object",
+        "properties": {
+          "upatchName": {
+            "type": "string",
+            "title": "upatch_name"
+          },
+          "importId": {
+            "type": "string",
+            "title": "import_id",
+            "description": "The import the upatch was pulled in (UpatchImport), empty for machine's release's object of the\n name."
+          }
+        },
+        "title": "UpatchPolicyMember",
+        "additionalProperties": false,
+        "description": "UpatchPolicyMember is one upatch of a policy."
       },
       "spin.v1.UpatchRegistry": {
         "type": "object",
@@ -36254,197 +37027,6 @@
         },
         "title": "Basic",
         "additionalProperties": false
-      },
-      "spin.v1.UpatchSelector": {
-        "type": "object",
-        "properties": {
-          "architectures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "title": "architectures"
-          },
-          "kernelReleasePrefixes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "title": "kernel_release_prefixes"
-          },
-          "kernelBuildIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "title": "kernel_build_ids"
-          },
-          "labels": {
-            "type": "object",
-            "title": "labels",
-            "additionalProperties": {
-              "type": "string",
-              "title": "value"
-            }
-          }
-        },
-        "title": "UpatchSelector",
-        "additionalProperties": false,
-        "description": "Where an operation applies. Empty applies everywhere. Selectors come from the config image,\n which is installation-wide, so targeting is a delivery choice and never a boundary (#2043 R16)."
-      },
-      "spin.v1.UpatchTreeOp": {
-        "type": "string",
-        "title": "UpatchTreeOp",
-        "enum": [
-          "UPATCH_TREE_OP_UNSPECIFIED",
-          "UPATCH_TREE_OP_ADD",
-          "UPATCH_TREE_OP_DELETE"
-        ],
-        "description": "UpatchTreeOp is what an operation does with the upatch it names."
-      },
-      "spin.v1.UpatchTreeOperation": {
-        "type": "object",
-        "properties": {
-          "seq": {
-            "type": "string",
-            "title": "seq",
-            "format": "int64"
-          },
-          "op": {
-            "title": "op",
-            "$ref": "#/components/schemas/spin.v1.UpatchTreeOp"
-          },
-          "upatchName": {
-            "type": "string",
-            "title": "upatch_name"
-          },
-          "objectSha256": {
-            "type": "string",
-            "title": "object_sha256",
-            "description": "hex: the release object the installation signed, for one of the release's"
-          },
-          "payloadSha256": {
-            "type": "string",
-            "title": "payload_sha256",
-            "description": "hex: what shirudo reports loaded"
-          },
-          "selector": {
-            "title": "selector",
-            "$ref": "#/components/schemas/spin.v1.UpatchSelector"
-          },
-          "packageVersion": {
-            "type": "string",
-            "title": "package_version"
-          },
-          "packageDigest": {
-            "type": "string",
-            "title": "package_digest",
-            "description": "sha256:\u003chex\u003e, in the installation's own registry"
-          },
-          "publicationDigest": {
-            "type": "string",
-            "title": "publication_digest",
-            "description": "sha256:\u003chex\u003e, the publication this operation sealed"
-          },
-          "appendedBy": {
-            "type": "string",
-            "title": "appended_by"
-          },
-          "appendedByEmail": {
-            "type": "string",
-            "title": "appended_by_email"
-          },
-          "appendedAt": {
-            "title": "appended_at",
-            "$ref": "#/components/schemas/google.protobuf.Timestamp"
-          },
-          "importId": {
-            "type": "string",
-            "title": "import_id",
-            "description": "The import the upatch was pulled in (UpatchImport), empty for an object of the release."
-          },
-          "carried": {
-            "type": "boolean",
-            "title": "carried",
-            "description": "An add the tree carries still: no delete has taken it back wherever it applies. These are what\n a delete may name, among them one the release this installation runs no longer has."
-          },
-          "fromTree": {
-            "type": "boolean",
-            "title": "from_tree",
-            "description": "Recorded from the signed tree alone, after the installation's database fell behind it: who\n appended it, what it was signed from and the package it was published in are not known, so\n the fields that say them are empty. A delete of such an add publishes an unload directive the\n tree key signs for the name and payload the signed tree holds."
-          }
-        },
-        "title": "UpatchTreeOperation",
-        "additionalProperties": false,
-        "description": "UpatchTreeOperation is one operation the control plane appended, in the order it appended them."
-      },
-      "spin.v1.UpatchTreeWorkspace": {
-        "type": "object",
-        "properties": {
-          "workspaceId": {
-            "type": "string",
-            "title": "workspace_id"
-          },
-          "name": {
-            "type": "string",
-            "title": "name"
-          },
-          "stale": {
-            "type": "boolean",
-            "title": "stale",
-            "description": "The report is not current: the workspace's supervisor holds no stream to the control plane, or\n its newest report is older than the interval allows. Every operation's state is then STALE,\n because what the workspace holds is not known - never that it holds nothing."
-          },
-          "reportedAt": {
-            "title": "reported_at",
-            "description": "When the workspace last reported; unset where it never has.",
-            "$ref": "#/components/schemas/google.protobuf.Timestamp"
-          },
-          "lastSeq": {
-            "type": "string",
-            "title": "last_seq",
-            "format": "int64",
-            "description": "The last operation the workspace said it had processed."
-          },
-          "projectionRoot": {
-            "type": "string",
-            "title": "projection_root",
-            "description": "The workspace's projection root after last_seq, as its shirudo records it."
-          },
-          "windowUnknown": {
-            "type": "boolean",
-            "title": "window_unknown",
-            "description": "shirudo reported no window at all: its tree eventlog does not replay to its projection root\n (the keepalive's tree_log_mismatch). Every operation's state is UNSPECIFIED then."
-          },
-          "operations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/spin.v1.UpatchWorkspaceOperation"
-            },
-            "title": "operations",
-            "description": "One entry per operation of ListUpatchTreeResponse.operations the workspace said something\n about, newest first. An operation with no entry is one the report does not reach."
-          }
-        },
-        "title": "UpatchTreeWorkspace",
-        "additionalProperties": false,
-        "description": "UpatchTreeWorkspace is one running shirudo workspace of the installation and what it says it did\n with each operation of the tree.\n\n It is the supervisor's report, which is the guest's say and no more (spin-stack/spin#2043 R17):\n guest root can stop the supervisor, withhold a load, or report whatever it likes. This informs an\n administrator and stops nothing; only attestation evidence (#2011) may act on a workspace."
-      },
-      "spin.v1.UpatchWorkspaceOperation": {
-        "type": "object",
-        "properties": {
-          "seq": {
-            "type": "string",
-            "title": "seq",
-            "format": "int64",
-            "description": "The operation's own sequence number in the tree (UpatchTreeOperation.seq)."
-          },
-          "state": {
-            "title": "state",
-            "$ref": "#/components/schemas/spin.v1.UpatchOperationState"
-          }
-        },
-        "title": "UpatchWorkspaceOperation",
-        "additionalProperties": false,
-        "description": "UpatchWorkspaceOperation is one operation of the tree as one workspace reported it."
       },
       "spin.v1.UpdateEmailSettingsRequest": {
         "type": "object",
@@ -36794,6 +37376,16 @@
             ],
             "title": "includes_desktop",
             "description": "Optional: whether its workspaces serve the desktop from boot (Size.includes_desktop). Present,\n since false is an answer and not \"keep\". Its workspaces made before keep what they were made\n with."
+          },
+          "upatchPolicies": {
+            "title": "upatch_policies",
+            "description": "Optional: the upatch policies its workspaces start with (Size.upatch_policies). Present, since\n none is an answer and not \"keep\". Its workspaces made before keep their own.",
+            "$ref": "#/components/schemas/spin.v1.SizeUpatchPolicies"
+          },
+          "stepUp": {
+            "title": "step_up",
+            "description": "The administrator's passkey, where upatch_policies changes the size's set:\n PASSKEY_PURPOSE_UPATCH_POLICY.",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
           }
         },
         "title": "UpdateSizeRequest",
@@ -36953,6 +37545,33 @@
           }
         },
         "title": "UpdateTeamResponse",
+        "additionalProperties": false
+      },
+      "spin.v1.UpdateUpatchPolicyRequest": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "title": "policy",
+            "description": "The policy of its name, made what it says: its description and every member. Its version is\n the one it was read at (ListUpatchPolicies), and a policy written since is not written over.",
+            "$ref": "#/components/schemas/spin.v1.UpatchPolicy"
+          },
+          "stepUp": {
+            "title": "step_up",
+            "$ref": "#/components/schemas/spin.v1.PasskeyAssertion"
+          }
+        },
+        "title": "UpdateUpatchPolicyRequest",
+        "additionalProperties": false
+      },
+      "spin.v1.UpdateUpatchPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "title": "policy",
+            "$ref": "#/components/schemas/spin.v1.UpatchPolicy"
+          }
+        },
+        "title": "UpdateUpatchPolicyResponse",
         "additionalProperties": false
       },
       "spin.v1.UpdateUpatchRegistryRequest": {
@@ -37718,7 +38337,7 @@
               "$ref": "#/components/schemas/spin.v1.WorkspaceAction"
             },
             "title": "allowed_actions",
-            "description": "allowed_actions are what the server takes from this workspace as it is: its state, a\n quarantine's hold, the failure it ended in, and whether the runner its disk is on is gone. A\n client offers these and no others."
+            "description": "allowed_actions are what the server takes from this workspace as it is: its state, a\n quarantine's hold, the failure it ended in, and whether the runner its disk is on is gone. A\n client offers these and no others. Each is listed to whoever its handler takes it from: a stop\n and a delete to its owner whether or not its team still holds them, and to whoever administers\n the project a build is of; the rest to its owner while its team holds them; the quarantine to\n an administrator, whoever owns it (WORKSPACE_ACTION_QUARANTINE)."
           },
           "failureSummary": {
             "type": "string",
@@ -37903,6 +38522,19 @@
             "type": "boolean",
             "title": "state_stale",
             "description": "state_stale says state is its runner's last word and that runner is not talking now\n (host_connected false): CREATING, STARTING, RUNNING, DEGRADED or STOPPING on a runner nothing\n reaches. A client marks such a state as not known. WAITING is the control plane's own, which\n places it on whichever runner has room, and the rest are at rest, so no runner's silence makes\n them old."
+          },
+          "currentUserVerbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.WorkspaceVerb"
+            },
+            "title": "current_user_verbs",
+            "description": "current_user_verbs are what the caller may do with it beside its state's actions\n (allowed_actions), as the procedures of each verb would answer them now."
+          },
+          "shirudo": {
+            "type": "boolean",
+            "title": "shirudo",
+            "description": "shirudo says its size boots shirudo: it loads upatches, and an administrator attaches an upatch\n policy to it (AdminService.AttachUpatchPolicy), which a workspace without it refuses."
           }
         },
         "title": "Workspace",
@@ -37920,9 +38552,14 @@
           "WORKSPACE_ACTION_FORCE_DELETE",
           "WORKSPACE_ACTION_SUSPEND",
           "WORKSPACE_ACTION_START_FROM_DISK",
-          "WORKSPACE_ACTION_RESTORE_WITH_MEMORY"
+          "WORKSPACE_ACTION_RESTORE_WITH_MEMORY",
+          "WORKSPACE_ACTION_RESTORE",
+          "WORKSPACE_ACTION_SNAPSHOT",
+          "WORKSPACE_ACTION_CLONE",
+          "WORKSPACE_ACTION_MOVE",
+          "WORKSPACE_ACTION_QUARANTINE"
         ],
-        "description": "WorkspaceAction is an act a person can ask of a workspace.\n\n- `WORKSPACE_ACTION_FORCE_STOP`: Stop without waiting for the guest: also what ends a stop that does not finish.\n- `WORKSPACE_ACTION_SUSPEND`: Put down with its memory, to be resumed where it was.\n- `WORKSPACE_ACTION_START_FROM_DISK`: Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n  offered in place of a start when that memory's machine is run by no host\n  (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n  beside the start to an owner who asked while every host that could resume it has refused it or\n  only its cordoned host can, and to every owner once a resume failed with its machine\n  (WORKSPACE_FAILURE_MACHINE), which the next start may repeat.\n- `WORKSPACE_ACTION_RESTORE_WITH_MEMORY`: Restore a snapshot with its memory (RestoreWorkspaceRequest.with_memory), resuming the processes\n  it caught.",
+        "description": "WorkspaceAction is an act a person can ask of a workspace.\n\n- `WORKSPACE_ACTION_FORCE_STOP`: Stop without waiting for the guest: also what ends a stop that does not finish.\n- `WORKSPACE_ACTION_SUSPEND`: Put down with its memory, to be resumed where it was.\n- `WORKSPACE_ACTION_START_FROM_DISK`: Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n  offered in place of a start when that memory's machine is run by no host\n  (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n  beside the start to an owner who asked while every host that could resume it has refused it or\n  only its cordoned host can, and to every owner once a resume failed with its machine\n  (WORKSPACE_FAILURE_MACHINE), which the next start may repeat.\n- `WORKSPACE_ACTION_RESTORE_WITH_MEMORY`: Restore a snapshot with its memory (RestoreWorkspaceRequest.with_memory), resuming the processes\n  it caught.\n- `WORKSPACE_ACTION_RESTORE`: Give it a disk cloned from one of its snapshots, or from what it was created from\n  (RestoreWorkspace without with_memory).\n- `WORKSPACE_ACTION_SNAPSHOT`: Snapshot its disk (CreateSnapshot).\n- `WORKSPACE_ACTION_CLONE`: Make a workspace of a snapshot of its disk (CloneWorkspace).\n- `WORKSPACE_ACTION_MOVE`: Take it to another runner, holding what it holds (MoveWorkspace).\n- `WORKSPACE_ACTION_QUARANTINE`: Hold it in quarantine (QuarantineWorkspace): an administrator's act, listed to an administrator\n  whoever owns it, whose instance roles decide whether they may.",
         "x-enum-descriptions": [
           "",
           "",
@@ -37932,7 +38569,12 @@
           "",
           "Put down with its memory, to be resumed where it was.",
           "Boot a suspended workspace from its disk, dropping its memory (StartWorkspaceRequest.from_disk):\n offered in place of a start when that memory's machine is run by no host\n (Workspace.memory_machine_gone) and its owner asked to decide (Workspace.ask_before_dropping_memory);\n beside the start to an owner who asked while every host that could resume it has refused it or\n only its cordoned host can, and to every owner once a resume failed with its machine\n (WORKSPACE_FAILURE_MACHINE), which the next start may repeat.",
-          "Restore a snapshot with its memory (RestoreWorkspaceRequest.with_memory), resuming the processes\n it caught."
+          "Restore a snapshot with its memory (RestoreWorkspaceRequest.with_memory), resuming the processes\n it caught.",
+          "Give it a disk cloned from one of its snapshots, or from what it was created from\n (RestoreWorkspace without with_memory).",
+          "Snapshot its disk (CreateSnapshot).",
+          "Make a workspace of a snapshot of its disk (CloneWorkspace).",
+          "Take it to another runner, holding what it holds (MoveWorkspace).",
+          "Hold it in quarantine (QuarantineWorkspace): an administrator's act, listed to an administrator\n whoever owns it, whose instance roles decide whether they may."
         ]
       },
       "spin.v1.WorkspaceAgentThreads": {
@@ -38220,7 +38862,7 @@
           "WORKSPACE_EVENT_TYPE_AGENT_FAILED",
           "WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY"
         ],
-        "description": "- `WORKSPACE_EVENT_TYPE_CREATED`: Workspace was created\n- `WORKSPACE_EVENT_TYPE_STARTED`: Workspace was started\n- `WORKSPACE_EVENT_TYPE_STOPPED`: Workspace was stopped; its disk is kept, and no snapshot is taken\n- `WORKSPACE_EVENT_TYPE_SNAPSHOT_CREATED`: Manual snapshot\n- `WORKSPACE_EVENT_TYPE_DELETED`: Workspace was deleted\n- `WORKSPACE_EVENT_TYPE_FAILED`: Workspace start failed\n- `WORKSPACE_EVENT_TYPE_RESTORED`: Its disk was put back to a snapshot\n- `WORKSPACE_EVENT_TYPE_RESUMED`: It went on from a snapshot's memory\n- `WORKSPACE_EVENT_TYPE_BOOTED`: Suspended, its memory could not be resumed, and its disk was booted\n- `WORKSPACE_EVENT_TYPE_QUARANTINED`: An administrator held it: stopped, and startable by nobody until released\n- `WORKSPACE_EVENT_TYPE_UNQUARANTINED`: The hold was released: back to stopped, where it was held from\n- `WORKSPACE_EVENT_TYPE_PLACED`: A workspace that waited for a host was given one, and its disk there\n- `WORKSPACE_EVENT_TYPE_TRASHED`: Deleted into the trash: its disk kept, its owner able to undelete it\n- `WORKSPACE_EVENT_TYPE_UNDELETED`: Taken back out of the trash\n- `WORKSPACE_EVENT_TYPE_MOVED`: Suspended on its host and resumed on another, which had room for what it was granted\n- `WORKSPACE_EVENT_TYPE_DISPLACED`: Its host was drained or went away: suspended there, it is resumed on another on its own\n- `WORKSPACE_EVENT_TYPE_STOP_BACKUP_FAILED`: A stop on a host that can be taken away could not publish its disk first, so it runs on\n- `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED`: Nobody used it for as long as the installation allows: suspended with its processes, a start resumes them\n- `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED`: It ran at a stretch for as long as the installation allows: suspended with its processes, a start resumes them\n- `WORKSPACE_EVENT_TYPE_SUSPENSION_DUE`: A suspension is minutes away and the question was asked: its terminals, its page, the CLI; a keep answers it\n- `WORKSPACE_EVENT_TYPE_KEPT`: Somebody kept it awake until a time: no suspension before it\n- `WORKSPACE_EVENT_TYPE_UNRESPONSIVE`: Its supervisor said nothing for longer than the control plane waits: stopped by force, and a start brings it back\n- `WORKSPACE_EVENT_TYPE_REHOMED`: Its host stopped answering and it was moved to another on its own, giving up what that host had not published\n- `WORKSPACE_EVENT_TYPE_HELD`: Its host stopped answering and moving it would give up more than the installation does on its own: it waits for its owner\n- `WORKSPACE_EVENT_TYPE_RECOVERED_BY_ADMIN`: An administrator moved it off a host that is gone, giving up for its owner what that host had not published; its details say who and why\n- `WORKSPACE_EVENT_TYPE_OUT_OF_MEMORY`: It ran out of memory: its guest's kernel killed a process (cause \"guest\", with the kills and\n  their victims), its host found it short at its ceiling for a while (cause \"ceiling\"), or its\n  host killed the machine (cause \"host\"). Its details say what it held, its grant and its\n  ceiling. Said, never acted on: nothing resizes a workspace on its own.\n- `WORKSPACE_EVENT_TYPE_OVERSIZED`: It held far more than it used for a week: the most memory its processes used stayed under half\n  its own, and a smaller size would fit what it used. Its details say what it used, what it\n  holds, and that size. Said, never acted on: nothing resizes a workspace on its own.\n- `WORKSPACE_EVENT_TYPE_MEMORY_NOT_SAVED`: Its host was taken away before its disk was published and its machine stopped, which a host\n  its cloud takes does for each workspace in the notice's time: it comes back from its disk as\n  last published, not as it was at the notice. Its processes are lost, as on every reclaim: a\n  reclaim keeps the disk and never the memory. Its details say when that publish was, how long\n  before the deadline, and why it was not put off the host in time.\n- `WORKSPACE_EVENT_TYPE_LIMITED`: Its host held it at a rate limit: a disk it held because the workspace's IO stalled the\n  others on the host, or the network bandwidth an administrator set. Its details say which\n  limit, on what, the limit and what it used a second, the packets dropped a second, and since\n  when. Said, never acted on, and never told to the guest.\n- `WORKSPACE_EVENT_TYPE_QUARANTINED_BY_POLICY`: The policy its guest runs under, its egress or its machine guard, refused what the guest\n  attempted, and the control plane held it for that: stopped, and startable by nobody until an\n  administrator releases it. Its details say why; nobody asked, so they name no one.\n- `WORKSPACE_EVENT_TYPE_AGENT_WAITING`: An agent task of the workspace came to wait on its person: its requests went from none to one\n  or more. An event of its task, not of the workspace's history: its person is mailed once it has\n  waited the installation's delay, if it still does.\n- `WORKSPACE_EVENT_TYPE_AGENT_FAILED`: An agent task's run failed, other than at a usage limit T3 Code resumes by itself. An event of\n  its task, mailed as AGENT_WAITING is unless the task was marked done or snoozed first.\n- `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY`: Nobody used it, and it was left at rest off a runner that was going with its disk alone: a\n  reclaim keeps the disk and never the memory, so its owner's start boots that disk rather than\n  resuming where it was. IDLE_SUSPENDED is the same suspension with the memory kept, and saying\n  the two apart is what keeps the history's words a promise a start holds (#2569).",
+        "description": "- `WORKSPACE_EVENT_TYPE_CREATED`: Workspace was created\n- `WORKSPACE_EVENT_TYPE_STARTED`: Workspace was started\n- `WORKSPACE_EVENT_TYPE_STOPPED`: Workspace was stopped; its disk is kept, and no snapshot is taken\n- `WORKSPACE_EVENT_TYPE_SNAPSHOT_CREATED`: Manual snapshot\n- `WORKSPACE_EVENT_TYPE_DELETED`: Workspace was deleted\n- `WORKSPACE_EVENT_TYPE_FAILED`: Workspace start failed\n- `WORKSPACE_EVENT_TYPE_RESTORED`: Its disk was put back to a snapshot\n- `WORKSPACE_EVENT_TYPE_RESUMED`: It went on from a snapshot's memory\n- `WORKSPACE_EVENT_TYPE_BOOTED`: Suspended, its memory could not be resumed, and its disk was booted\n- `WORKSPACE_EVENT_TYPE_QUARANTINED`: An administrator held it: stopped, and startable by nobody until released\n- `WORKSPACE_EVENT_TYPE_UNQUARANTINED`: The hold was released: back to stopped, where it was held from\n- `WORKSPACE_EVENT_TYPE_PLACED`: A workspace that waited for a host was given one, and its disk there\n- `WORKSPACE_EVENT_TYPE_TRASHED`: Deleted into the trash: its disk kept, its owner able to undelete it\n- `WORKSPACE_EVENT_TYPE_UNDELETED`: Taken back out of the trash\n- `WORKSPACE_EVENT_TYPE_MOVED`: Suspended on its host and resumed on another, which had room for what it was granted\n- `WORKSPACE_EVENT_TYPE_DISPLACED`: Its host was drained or went away: suspended there, it is resumed on another on its own\n- `WORKSPACE_EVENT_TYPE_STOP_BACKUP_FAILED`: A stop on a host that can be taken away could not publish its disk first: it runs on, or is stopped if its guest had powered off for the backup (details \"stopped\")\n- `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED`: Nobody used it for as long as the installation allows: suspended with its processes, a start resumes them\n- `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED`: It ran at a stretch for as long as the installation allows: suspended with its processes, a start resumes them\n- `WORKSPACE_EVENT_TYPE_SUSPENSION_DUE`: A suspension is minutes away and the question was asked: its terminals, its page, the CLI; a keep answers it\n- `WORKSPACE_EVENT_TYPE_KEPT`: Somebody kept it awake until a time: no suspension before it\n- `WORKSPACE_EVENT_TYPE_UNRESPONSIVE`: Its supervisor said nothing for longer than the control plane waits: stopped by force, and a start brings it back\n- `WORKSPACE_EVENT_TYPE_REHOMED`: Its host stopped answering and it was moved to another on its own, giving up what that host had not published\n- `WORKSPACE_EVENT_TYPE_HELD`: Its host stopped answering and moving it would give up more than the installation does on its own: it waits for its owner\n- `WORKSPACE_EVENT_TYPE_RECOVERED_BY_ADMIN`: An administrator moved it off a host that is gone, giving up for its owner what that host had not published; its details say who and why\n- `WORKSPACE_EVENT_TYPE_OUT_OF_MEMORY`: It ran out of memory: its guest's kernel killed a process (cause \"guest\", with how many), its\n  host found it short at its ceiling for a while (cause \"ceiling\"), or its\n  host killed the machine (cause \"host\"). Its details say what it held, its grant and its\n  ceiling. Said, never acted on: nothing resizes a workspace on its own.\n- `WORKSPACE_EVENT_TYPE_OVERSIZED`: It held far more than it used for a week: the most memory its processes used stayed under half\n  its own, and a smaller size would fit what it used. Its details say what it used, what it\n  holds, and that size. Said, never acted on: nothing resizes a workspace on its own.\n- `WORKSPACE_EVENT_TYPE_MEMORY_NOT_SAVED`: Its host was taken away before its disk was published and its machine stopped, which a host\n  its cloud takes does for each workspace in the notice's time: it comes back from its disk as\n  last published, not as it was at the notice. Its processes are lost, as on every reclaim: a\n  reclaim keeps the disk and never the memory. Its details say when that publish was, how long\n  before the deadline, and why it was not put off the host in time.\n- `WORKSPACE_EVENT_TYPE_LIMITED`: Its host held it at a rate limit: a disk it held because the workspace's IO stalled the\n  others on the host, or the network bandwidth an administrator set. Its details say which\n  limit, on what, the limit and what it used a second, the packets dropped a second, and since\n  when. Said, never acted on, and never told to the guest.\n- `WORKSPACE_EVENT_TYPE_QUARANTINED_BY_POLICY`: The policy its guest runs under, its egress or its machine guard, refused what the guest\n  attempted, and the control plane held it for that: stopped, and startable by nobody until an\n  administrator releases it. Its details say why; nobody asked, so they name no one.\n- `WORKSPACE_EVENT_TYPE_AGENT_WAITING`: An agent task of the workspace came to wait on its person: its requests went from none to one\n  or more. An event of its task, not of the workspace's history: its person is mailed once it has\n  waited the installation's delay, if it still does.\n- `WORKSPACE_EVENT_TYPE_AGENT_FAILED`: An agent task's run failed, other than at a usage limit T3 Code resumes by itself. An event of\n  its task, mailed as AGENT_WAITING is unless the task was marked done or snoozed first.\n- `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY`: Nobody used it, and it was left at rest off a runner that was going with its disk alone: a\n  reclaim keeps the disk and never the memory, so its owner's start boots that disk rather than\n  resuming where it was. IDLE_SUSPENDED is the same suspension with the memory kept, and saying\n  the two apart is what keeps the history's words a promise a start holds (#2569).",
         "x-enum-descriptions": [
           "",
           "Workspace was created",
@@ -38239,7 +38881,7 @@
           "Taken back out of the trash",
           "Suspended on its host and resumed on another, which had room for what it was granted",
           "Its host was drained or went away: suspended there, it is resumed on another on its own",
-          "A stop on a host that can be taken away could not publish its disk first, so it runs on",
+          "A stop on a host that can be taken away could not publish its disk first: it runs on, or is stopped if its guest had powered off for the backup (details \"stopped\")",
           "Nobody used it for as long as the installation allows: suspended with its processes, a start resumes them",
           "It ran at a stretch for as long as the installation allows: suspended with its processes, a start resumes them",
           "A suspension is minutes away and the question was asked: its terminals, its page, the CLI; a keep answers it",
@@ -38248,7 +38890,7 @@
           "Its host stopped answering and it was moved to another on its own, giving up what that host had not published",
           "Its host stopped answering and moving it would give up more than the installation does on its own: it waits for its owner",
           "An administrator moved it off a host that is gone, giving up for its owner what that host had not published; its details say who and why",
-          "It ran out of memory: its guest's kernel killed a process (cause \"guest\", with the kills and\n their victims), its host found it short at its ceiling for a while (cause \"ceiling\"), or its\n host killed the machine (cause \"host\"). Its details say what it held, its grant and its\n ceiling. Said, never acted on: nothing resizes a workspace on its own.",
+          "It ran out of memory: its guest's kernel killed a process (cause \"guest\", with how many), its\n host found it short at its ceiling for a while (cause \"ceiling\"), or its\n host killed the machine (cause \"host\"). Its details say what it held, its grant and its\n ceiling. Said, never acted on: nothing resizes a workspace on its own.",
           "It held far more than it used for a week: the most memory its processes used stayed under half\n its own, and a smaller size would fit what it used. Its details say what it used, what it\n holds, and that size. Said, never acted on: nothing resizes a workspace on its own.",
           "Its host was taken away before its disk was published and its machine stopped, which a host\n its cloud takes does for each workspace in the notice's time: it comes back from its disk as\n last published, not as it was at the notice. Its processes are lost, as on every reclaim: a\n reclaim keeps the disk and never the memory. Its details say when that publish was, how long\n before the deadline, and why it was not put off the host in time.",
           "Its host held it at a rate limit: a disk it held because the workspace's IO stalled the\n others on the host, or the network bandwidth an administrator set. Its details say which\n limit, on what, the limit and what it used a second, the packets dropped a second, and since\n when. Said, never acted on, and never told to the guest.",
@@ -38275,9 +38917,11 @@
           "WORKSPACE_FAILURE_TIMED_OUT",
           "WORKSPACE_FAILURE_NO_HOST",
           "WORKSPACE_FAILURE_MACHINE_CHANGED",
-          "WORKSPACE_FAILURE_GUEST_PANIC"
+          "WORKSPACE_FAILURE_GUEST_PANIC",
+          "WORKSPACE_FAILURE_GUEST_RESET",
+          "WORKSPACE_FAILURE_BOOTSTRAP_MOVED"
         ],
-        "description": "WorkspaceFailure is why a FAILED workspace failed: which part of its run, closed so what a\n person can do about it - and a failure rate split by the repair it needs - is decided by the\n kind rather than by the text of an error. The reason beside it is the detail.\n\n One enum for the client and the host's report (spin.agent.v1.ObservedWorkspace): the kind a\n person is shown is the one the host named, with no second list to keep in step.\n\n- `WORKSPACE_FAILURE_UNSPECIFIED`: Not classified. A failure that lands here is a site missing its classification.\n- `WORKSPACE_FAILURE_VOLUME`: Its disk could not be served or made: the host is not serving its volume (its refusal says\n  why), or what the disk was to be made from is gone.\n- `WORKSPACE_FAILURE_EXTENSION`: An extension could not be attached, or the releases it starts with could not be named.\n- `WORKSPACE_FAILURE_NETWORK`: The machine's network namespace or its tags could not be set up.\n- `WORKSPACE_FAILURE_RESOURCES`: The machine could not be given the cores or memory it was asked for.\n- `WORKSPACE_FAILURE_MACHINE`: QEMU could not be prepared or did not boot.\n- `WORKSPACE_FAILURE_GUEST`: The guest booted and did not take its identity or its own filesystem.\n- `WORKSPACE_FAILURE_RELEASE_GONE`: A resume needs an extension release that is no longer in the object store: the memory\n  cannot be resumed anywhere, and the control plane boots the disk with the newest releases.\n- `WORKSPACE_FAILURE_EXITED`: The machine ended without being asked to, and not by a panic of its guest's kernel: its guest\n  reset it, or its QEMU was killed, exited with an error or crashed. The detail says which.\n- `WORKSPACE_FAILURE_STOP`: The machine could not be stopped or removed.\n- `WORKSPACE_FAILURE_TIMED_OUT`: Its host did not bring a start or a stop to an end before the deadline: unreachable, or its\n  attempts outlasted it. The control plane's verdict (the stuck sweep), never a host's.\n- `WORKSPACE_FAILURE_NO_HOST`: No host could take it: none came with room while it waited, or its disk is only on a host\n  that is not connected. The control plane's verdict, never a host's.\n- `WORKSPACE_FAILURE_MACHINE_CHANGED`: A host's machine cannot take the memory itself: it was taken on another machine (the machine's\n  contract moved with a release, or the processor did, and spin-machine refuses it), or the\n  checkpoint does not fit this machine. The detail is the host's words on what differs.\n  The control plane tries the next host that could take the memory, and boots the disk once every\n  one has refused, unless its owner asked to decide (Workspace.ask_before_dropping_memory). A\n  resume that failed for anything else is WORKSPACE_FAILURE_MACHINE, and is tried again.\n- `WORKSPACE_FAILURE_GUEST_PANIC`: The guest's kernel panicked, which ended its machine. The cause is inside the guest: the\n  detail quotes the console's panic line, and the console has what led to it.",
+        "description": "WorkspaceFailure is why a FAILED workspace failed: which part of its run, closed so what a\n person can do about it - and a failure rate split by the repair it needs - is decided by the\n kind rather than by the text of an error. The reason beside it is the detail.\n\n One enum for the client and the host's report (spin.agent.v1.ObservedWorkspace): the kind a\n person is shown is the one the host named, with no second list to keep in step.\n\n- `WORKSPACE_FAILURE_UNSPECIFIED`: Not classified. A failure that lands here is a site missing its classification.\n- `WORKSPACE_FAILURE_VOLUME`: Its disk could not be served or made: the host is not serving its volume (its refusal says\n  why), or what the disk was to be made from is gone.\n- `WORKSPACE_FAILURE_EXTENSION`: An extension could not be attached, or the releases it starts with could not be named.\n- `WORKSPACE_FAILURE_NETWORK`: The machine's network namespace or its tags could not be set up.\n- `WORKSPACE_FAILURE_RESOURCES`: The machine could not be given the cores or memory it was asked for.\n- `WORKSPACE_FAILURE_MACHINE`: QEMU could not be prepared or did not boot.\n- `WORKSPACE_FAILURE_GUEST`: The guest booted and did not take its identity or its own filesystem.\n- `WORKSPACE_FAILURE_RELEASE_GONE`: A resume needs an extension release that is no longer in the object store: the memory\n  cannot be resumed anywhere, and the control plane boots the disk with the newest releases.\n- `WORKSPACE_FAILURE_EXITED`: The machine ended without being asked to, and not by its guest: its QEMU was killed, exited\n  with an error or crashed. The detail says which.\n- `WORKSPACE_FAILURE_STOP`: The machine could not be stopped or removed.\n- `WORKSPACE_FAILURE_TIMED_OUT`: Its host did not bring a start or a stop to an end before the deadline: unreachable, or its\n  attempts outlasted it. The control plane's verdict (the stuck sweep), never a host's.\n- `WORKSPACE_FAILURE_NO_HOST`: No host could take it: none came with room while it waited, or its disk is only on a host\n  that is not connected. The control plane's verdict, never a host's.\n- `WORKSPACE_FAILURE_MACHINE_CHANGED`: A host's machine cannot take the memory itself: it was taken on another machine (the machine's\n  contract moved with a release, or the processor did, and spin-machine refuses it), or the\n  checkpoint does not fit this machine. The detail is the host's words on what differs.\n  The control plane tries the next host that could take the memory, and boots the disk once every\n  one has refused, unless its owner asked to decide (Workspace.ask_before_dropping_memory). A\n  resume that failed for anything else is WORKSPACE_FAILURE_MACHINE, and is tried again.\n- `WORKSPACE_FAILURE_GUEST_PANIC`: The guest's kernel panicked, which ended its machine. The cause is inside the guest: the\n  detail quotes the console's panic line, and the console has what led to it.\n- `WORKSPACE_FAILURE_GUEST_RESET`: The guest reset its machine, a reboot inside it or a crash, and a reset ends the machine. The\n  cause is inside the guest: the console has what led to it.\n- `WORKSPACE_FAILURE_BOOTSTRAP_MOVED`: The host's shirudo bootstrap is not the one the start's shirudo extension was chosen for: it\n  took another between the start and its run. The control plane chooses the start's releases\n  again, so this is shown only where it cannot.",
         "x-enum-descriptions": [
           "Not classified. A failure that lands here is a site missing its classification.",
           "Its disk could not be served or made: the host is not serving its volume (its refusal says\n why), or what the disk was to be made from is gone.",
@@ -38287,12 +38931,14 @@
           "QEMU could not be prepared or did not boot.",
           "The guest booted and did not take its identity or its own filesystem.",
           "A resume needs an extension release that is no longer in the object store: the memory\n cannot be resumed anywhere, and the control plane boots the disk with the newest releases.",
-          "The machine ended without being asked to, and not by a panic of its guest's kernel: its guest\n reset it, or its QEMU was killed, exited with an error or crashed. The detail says which.",
+          "The machine ended without being asked to, and not by its guest: its QEMU was killed, exited\n with an error or crashed. The detail says which.",
           "The machine could not be stopped or removed.",
           "Its host did not bring a start or a stop to an end before the deadline: unreachable, or its\n attempts outlasted it. The control plane's verdict (the stuck sweep), never a host's.",
           "No host could take it: none came with room while it waited, or its disk is only on a host\n that is not connected. The control plane's verdict, never a host's.",
           "A host's machine cannot take the memory itself: it was taken on another machine (the machine's\n contract moved with a release, or the processor did, and spin-machine refuses it), or the\n checkpoint does not fit this machine. The detail is the host's words on what differs.\n The control plane tries the next host that could take the memory, and boots the disk once every\n one has refused, unless its owner asked to decide (Workspace.ask_before_dropping_memory). A\n resume that failed for anything else is WORKSPACE_FAILURE_MACHINE, and is tried again.",
-          "The guest's kernel panicked, which ended its machine. The cause is inside the guest: the\n detail quotes the console's panic line, and the console has what led to it."
+          "The guest's kernel panicked, which ended its machine. The cause is inside the guest: the\n detail quotes the console's panic line, and the console has what led to it.",
+          "The guest reset its machine, a reboot inside it or a crash, and a reset ends the machine. The\n cause is inside the guest: the console has what led to it.",
+          "The host's shirudo bootstrap is not the one the start's shirudo extension was chosen for: it\n took another between the start and its run. The control plane chooses the start's releases\n again, so this is shown only where it cannot."
         ]
       },
       "spin.v1.WorkspaceGuest": {
@@ -38677,6 +39323,172 @@
         },
         "title": "WorkspaceSuspendFailure",
         "additionalProperties": false
+      },
+      "spin.v1.WorkspaceUpatch": {
+        "type": "object",
+        "properties": {
+          "upatchName": {
+            "type": "string",
+            "title": "upatch_name"
+          },
+          "importId": {
+            "type": "string",
+            "title": "import_id",
+            "description": "The import it was pulled in, empty for machine's release's object of the name."
+          },
+          "payloadSha256": {
+            "type": "string",
+            "title": "payload_sha256",
+            "description": "hex: the build the workspace's tree published of it, empty where it published none."
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "policies",
+            "description": "The workspace's policies that name it, none for a build only its tree names."
+          },
+          "state": {
+            "title": "state",
+            "$ref": "#/components/schemas/spin.v1.WorkspaceUpatchState"
+          },
+          "packageName": {
+            "type": "string",
+            "title": "package_name",
+            "description": "The package the import pulled and its version, as the publisher's index lists them: empty for\n machine's release's object, and for an import since deleted."
+          },
+          "packageVersion": {
+            "type": "string",
+            "title": "package_version"
+          }
+        },
+        "title": "WorkspaceUpatch",
+        "additionalProperties": false,
+        "description": "WorkspaceUpatch is one upatch a workspace's policies declare, or one build its tree published\n that they no longer do."
+      },
+      "spin.v1.WorkspaceUpatchState": {
+        "type": "string",
+        "title": "WorkspaceUpatchState",
+        "enum": [
+          "WORKSPACE_UPATCH_STATE_UNSPECIFIED",
+          "WORKSPACE_UPATCH_STATE_LOADED",
+          "WORKSPACE_UPATCH_STATE_WAITING",
+          "WORKSPACE_UPATCH_STATE_UNLOADED",
+          "WORKSPACE_UPATCH_STATE_MODULE_ABSENT",
+          "WORKSPACE_UPATCH_STATE_STALE",
+          "WORKSPACE_UPATCH_STATE_REFUSED_DETACHED",
+          "WORKSPACE_UPATCH_STATE_NOT_PUBLISHED",
+          "WORKSPACE_UPATCH_STATE_UNKNOWN"
+        ],
+        "description": "What a workspace did with one upatch its policies declare, or one build its tree published.\n\n- `WORKSPACE_UPATCH_STATE_LOADED`: Its shirudo loaded it and measured it into its register.\n- `WORKSPACE_UPATCH_STATE_WAITING`: Its tree publishes it, or its delete, and the workspace has not reached that yet.\n- `WORKSPACE_UPATCH_STATE_UNLOADED`: Its shirudo unloaded it.\n- `WORKSPACE_UPATCH_STATE_MODULE_ABSENT`: The kernel module the upatch attaches to is not loaded in this workspace.\n- `WORKSPACE_UPATCH_STATE_STALE`: The workspace stopped reporting, so whether it holds the upatch is not known.\n- `WORKSPACE_UPATCH_STATE_REFUSED_DETACHED`: The workspace was handed this build's unload directive once, so its tree does not add it again.\n- `WORKSPACE_UPATCH_STATE_NOT_PUBLISHED`: Its tree does not publish it yet.\n- `WORKSPACE_UPATCH_STATE_UNKNOWN`: The workspace's report says nothing of it: its shirudo could not replay its window, the\n  operation is older than the window carries, or the report is of another tree.",
+        "x-enum-descriptions": [
+          "",
+          "Its shirudo loaded it and measured it into its register.",
+          "Its tree publishes it, or its delete, and the workspace has not reached that yet.",
+          "Its shirudo unloaded it.",
+          "The kernel module the upatch attaches to is not loaded in this workspace.",
+          "The workspace stopped reporting, so whether it holds the upatch is not known.",
+          "The workspace was handed this build's unload directive once, so its tree does not add it again.",
+          "Its tree does not publish it yet.",
+          "The workspace's report says nothing of it: its shirudo could not replay its window, the\n operation is older than the window carries, or the report is of another tree."
+        ]
+      },
+      "spin.v1.WorkspaceUpatches": {
+        "type": "object",
+        "properties": {
+          "policies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "policies",
+            "description": "The policies attached to it, by name."
+          },
+          "publishedSeq": {
+            "type": "string",
+            "title": "published_seq",
+            "format": "int64",
+            "description": "The last operation the workspace's tree publishes; 0 before the first."
+          },
+          "lastSeq": {
+            "type": "string",
+            "title": "last_seq",
+            "format": "int64",
+            "description": "The last operation the workspace said it had processed."
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "stale",
+            "description": "The report is not current, so what the workspace holds is not known."
+          },
+          "reportedAt": {
+            "title": "reported_at",
+            "description": "When the workspace last reported; unset where it never has.",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "upatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/spin.v1.WorkspaceUpatch"
+            },
+            "title": "upatches",
+            "description": "Each upatch its policies declare, once, by name; then each build its tree published that they\n no longer declare, one it was detached from included."
+          },
+          "followsAnotherTree": {
+            "type": "boolean",
+            "title": "follows_another_tree",
+            "description": "The workspace reports a tree that is not its own: its disk synced the installation's one tree\n before each workspace had its own (spin-stack/spin#3369), and its shirudo holds every later\n publication to that tree's id. It refuses its own tree, so it loads and unloads nothing of\n what its policies declare, and keeps what it loaded until it is made again."
+          }
+        },
+        "title": "WorkspaceUpatches",
+        "additionalProperties": false,
+        "description": "What one workspace's policies declare, against what its tree publishes and what its shirudo\n reports. The report is the guest's say and no more (spin-stack/spin#2043 R17): it informs an\n administrator and stops nothing."
+      },
+      "spin.v1.WorkspaceVerb": {
+        "type": "string",
+        "title": "WorkspaceVerb",
+        "enum": [
+          "WORKSPACE_VERB_UNSPECIFIED",
+          "WORKSPACE_VERB_CONNECT",
+          "WORKSPACE_VERB_PUBLISH_PORTS",
+          "WORKSPACE_VERB_SHARE_PORTS",
+          "WORKSPACE_VERB_UPDATE",
+          "WORKSPACE_VERB_READ_CONSOLE",
+          "WORKSPACE_VERB_READ_RECORDS",
+          "WORKSPACE_VERB_READ_HISTORY",
+          "WORKSPACE_VERB_READ_AGENT_THREADS",
+          "WORKSPACE_VERB_SNAPSHOTS",
+          "WORKSPACE_VERB_CLONE",
+          "WORKSPACE_VERB_MOVE",
+          "WORKSPACE_VERB_KEEP_AWAKE",
+          "WORKSPACE_VERB_READ_IDENTITY",
+          "WORKSPACE_VERB_NETWORK",
+          "WORKSPACE_VERB_GUESTS",
+          "WORKSPACE_VERB_RESIZE",
+          "WORKSPACE_VERB_RECOVER"
+        ],
+        "description": "WorkspaceVerb is what a person does with a workspace whatever its state, by who they are to it:\n its owner, a guest its owner let in, or one who sees the project it acts as; and whether its\n owner is still in its team. The procedures of a verb ask it of their caller, so\n Workspace.current_user_verbs is what they answer.\n\n- `WORKSPACE_VERB_CONNECT`: Its terminal, ssh and forwarded ports, over the tunnel or a relay session.\n- `WORKSPACE_VERB_PUBLISH_PORTS`: ExposePort, UnexposePort, ListExposedPorts, ListListeningPorts.\n- `WORKSPACE_VERB_SHARE_PORTS`: SetPortAccess, SharePort, UnsharePort.\n- `WORKSPACE_VERB_UPDATE`: UpdateWorkspace.\n- `WORKSPACE_VERB_READ_CONSOLE`: GetWorkspaceConsole.\n- `WORKSPACE_VERB_READ_RECORDS`: Its logs, traces and egress lines (LogService), which are kept after it is erased.\n- `WORKSPACE_VERB_READ_HISTORY`: GetWorkspaceHistory, ListWorkspaceTimeline.\n- `WORKSPACE_VERB_READ_AGENT_THREADS`: ListAgentThreads.\n- `WORKSPACE_VERB_SNAPSHOTS`: ListSnapshots, CreateSnapshot, DeleteSnapshot, RestoreWorkspace, DiffSnapshots.\n- `WORKSPACE_VERB_CLONE`: CloneWorkspace.\n- `WORKSPACE_VERB_MOVE`: MoveWorkspace.\n- `WORKSPACE_VERB_KEEP_AWAKE`: KeepWorkspace.\n- `WORKSPACE_VERB_READ_IDENTITY`: GetWorkspaceIdentity.\n- `WORKSPACE_VERB_NETWORK`: GetWorkspaceEgress, SetWorkspaceNetworkPolicies, SetWorkspaceNetworkWatch.\n- `WORKSPACE_VERB_GUESTS`: ListWorkspaceGuests, ShareWorkspace, UnshareWorkspace.\n- `WORKSPACE_VERB_RESIZE`: GrantWorkspaceResources, ReleaseWorkspaceResources.\n- `WORKSPACE_VERB_RECOVER`: RecoverWorkspace.",
+        "x-enum-descriptions": [
+          "",
+          "Its terminal, ssh and forwarded ports, over the tunnel or a relay session.",
+          "ExposePort, UnexposePort, ListExposedPorts, ListListeningPorts.",
+          "SetPortAccess, SharePort, UnsharePort.",
+          "UpdateWorkspace.",
+          "GetWorkspaceConsole.",
+          "Its logs, traces and egress lines (LogService), which are kept after it is erased.",
+          "GetWorkspaceHistory, ListWorkspaceTimeline.",
+          "ListAgentThreads.",
+          "ListSnapshots, CreateSnapshot, DeleteSnapshot, RestoreWorkspace, DiffSnapshots.",
+          "CloneWorkspace.",
+          "MoveWorkspace.",
+          "KeepWorkspace.",
+          "GetWorkspaceIdentity.",
+          "GetWorkspaceEgress, SetWorkspaceNetworkPolicies, SetWorkspaceNetworkWatch.",
+          "ListWorkspaceGuests, ShareWorkspace, UnshareWorkspace.",
+          "GrantWorkspaceResources, ReleaseWorkspaceResources.",
+          "RecoverWorkspace."
+        ]
       },
       "spin.v1.WorkspaceVolumeStatus": {
         "type": "object",

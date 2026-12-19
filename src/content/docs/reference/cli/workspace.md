@@ -68,6 +68,7 @@ For administrators:
   denials       What a workspace attempted past its policy (admin)
   quarantine    Hold a workspace in quarantine (admin)
   unquarantine  Release a quarantined workspace (admin)
+  upatches      The upatch policies of a shirudo workspace, and what it loads of each (admin)
 
 Use "spin workspace [command] --help" for more information about a command.
 ```
@@ -771,5 +772,76 @@ Examples:
 
 Flags:
   -y, --yes   Go ahead without asking
+```
+
+## spin workspace upatches
+
+```
+The kernel patches a shirudo workspace loads, and the upatch policies an administrator attaches
+to it to say which. 'spin admin upatch' is where they come from; a workspace whose size does not
+boot shirudo loads none and takes no policy.
+
+Usage:
+  spin workspace upatches [command]
+
+Examples:
+  spin workspace upatches list demo
+  spin workspace upatches attach demo kernel-crypto
+
+Commands:
+  attach  Attach an upatch policy to a shirudo workspace, with your passkey
+  detach  Detach an upatch policy from a shirudo workspace, with your passkey
+  list    The upatch policies attached to a shirudo workspace, and what it loads of each
+
+Use "spin workspace upatches [command] --help" for more information about a command.
+```
+
+### spin workspace upatches attach
+
+```
+Attach an upatch policy to a shirudo workspace: it loads the upatches the policy names from
+its next sync on. Your passkey confirms it, on the workspace's page in the browser. Refused where
+the policy names a build the workspace was detached from: its tree never adds that build again.
+
+Usage:
+  spin workspace upatches attach <workspace> <upatch policy> [flags]
+
+Examples:
+  spin workspace upatches attach demo kernel-crypto
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+### spin workspace upatches detach
+
+```
+Detach an upatch policy from a shirudo workspace: it unloads the upatches no other policy of
+it names, at its next sync. Your passkey confirms it, on the workspace's page in the browser. The
+workspace is never given those builds again: a policy of them is refused to it from then on.
+
+Usage:
+  spin workspace upatches detach <workspace> <upatch policy> [flags]
+
+Examples:
+  spin workspace upatches detach demo kernel-crypto
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+### spin workspace upatches list
+
+```
+The upatch policies an administrator attached to a shirudo workspace, then each upatch they
+declare. Each is said against what the workspace's own tree published and what the workspace
+reports of it: loaded, unloaded, waiting for its sync, or not known while it does not report. A
+build the workspace was detached from is listed as detached: its tree never adds it again.
+
+Usage:
+  spin workspace upatches list <workspace> [flags]
+
+Examples:
+  spin workspace upatches list demo
 ```
 

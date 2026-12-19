@@ -289,7 +289,9 @@ Logout (invalidate session)
 
 **Request**
 
-No fields: `{}`.
+| Field | Type | What it is |
+|---|---|---|
+| `sessionToken` | string | The session the installation's proxy ends for a workspace's visitor, whose cookie holds it, so the proxy's own token can be the credential and the visitor pays for the logout (#3426). Only a call carrying the proxy's token may set it; anyone else ends the session its credential names. |
 
 **Response**
 

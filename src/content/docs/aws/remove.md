@@ -15,7 +15,8 @@ laptop either. Removing one is said first, applied, and only then destroyed:
 
 1. Set `decommission = true` on the module and apply. Nothing but the buckets changes: their
    VPC-only policies go, and each is marked to be emptied by a destroy - every version, the
-   GOVERNANCE retention bypassed.
+   GOVERNANCE retention bypassed. An Aurora cluster of the module's (`database_mode = "aurora"`)
+   loses its deletion protection too, and is destroyed without a final snapshot.
 
    ```bash
    tofu apply   # with decommission = true in module "spin"

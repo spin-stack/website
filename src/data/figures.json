@@ -1,6 +1,6 @@
 {
 	"datapath": {
-		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/network/datapath.dot",
+		"source": "https://github.com/spin-stack/spin/blob/23d78100b9922cbf5f0edc8636ca18db6243bfc9/docs/network/datapath.dot",
 		"width": 552,
 		"words": [
 			"How a packet leaves a workspace",
@@ -56,7 +56,7 @@
 		]
 	},
 	"egress-policy": {
-		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/network/egress-policy.dot",
+		"source": "https://github.com/spin-stack/spin/blob/23d78100b9922cbf5f0edc8636ca18db6243bfc9/docs/network/egress-policy.dot",
 		"width": 923,
 		"words": [
 			"What the forward chain decides, in order",
@@ -126,7 +126,7 @@
 		]
 	},
 	"installation": {
-		"source": "https://github.com/spin-stack/spin-terraform-aws/blob/ef3410ba7e6ea3d29eaf1d4caab6cff89e690908/docs/diagrams/installation.d2",
+		"source": "https://github.com/spin-stack/spin-terraform-aws/blob/76d7731b444ebc66a6e1d71de33a024511341820/docs/diagrams/installation.d2",
 		"width": 0,
 		"words": [
 			"AWS",
@@ -174,7 +174,7 @@
 		]
 	},
 	"isolation": {
-		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/network/isolation.dot",
+		"source": "https://github.com/spin-stack/spin/blob/23d78100b9922cbf5f0edc8636ca18db6243bfc9/docs/network/isolation.dot",
 		"width": 499,
 		"words": [
 			"Same address, different segment",
@@ -221,7 +221,7 @@
 		]
 	},
 	"traffic": {
-		"source": "https://github.com/spin-stack/spin/blob/d5f1cf6db463e768d748b6139e705928288621f6/docs/security/traffic.dot",
+		"source": "https://github.com/spin-stack/spin/blob/23d78100b9922cbf5f0edc8636ca18db6243bfc9/docs/security/traffic.dot",
 		"width": 1915,
 		"words": [
 			"Traffic: every arrow is a connection opened in its direction, and nothing else is let in",

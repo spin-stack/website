@@ -157,7 +157,7 @@ Gives the caller's agent a task: a workspace of the project for it, as EnsureAge
 | `ref` | string | As EnsureAgentWorkspaceRequest's ref, size and fresh. |
 | `size` | string |  |
 | `fresh` | boolean |  |
-| `model` | [AgentModelSelection](/reference/api/types/#agentmodelselection) | The model the thread runs on; unset, T3 Code takes the project's own. |
+| `model` | [AgentModelSelection](/reference/api/types/#agentmodelselection) | The model the thread runs on: a provider and its model, the options going with both. Unset, Claude Opus 5.5, whatever the project's own default model. |
 | `requestId` | string | A UUIDv7 the client makes for this task: a retry after an answer never got answers the task and the workspace the first attempt made, rather than a second of either. |
 
 **Response**

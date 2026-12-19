@@ -772,7 +772,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "A size can boot shirudo: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, and placement keeps them to runners that hold one",
+		"name": "A size can boot shirudo, as the release's sizes do: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, which the control plane's start says naming the sizes it refuses, and placement keeps them to runners that hold one",
 		"state": "built",
 		"proof": "rpc:spin.v1.AdminService/CreateSize",
 		"note": "The create's refusal while the installation has no bootstrap, and placement on a runner that holds one, are the workspace server's test against the database: the e2e stack's one runner holds the bootstrap from the control plane's start.",
@@ -793,20 +793,23 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "An administrator loads a kernel patch into the installation's running shirudo workspaces, with their passkey and no reboot: the installation signs an object of its own release onto its own append-only upatch tree, every shirudo workspace reads it from the installation's own registry, and the tree says per workspace what each did with each operation - applied, passed over, waiting, or stale where it stopped reporting",
+		"name": "An administrator loads a kernel patch into a running shirudo workspace, with their passkey and no reboot: they attach an upatch policy, the installation signs the policy's upatches onto that workspace's own append-only upatch tree, the workspace reads its own tree and no other from the installation's registry, and a detach unloads them again and refuses them to that workspace for good",
 		"state": "built",
-		"proof": "rpc:spin.v1.AdminService/AppendUpatchTree",
-		"note": "The per-workspace half is each supervisor's own report and is taken as no more (spin-stack/spin#2043 R17): guest root can stop its supervisor or withhold a load, so the e2e puts a supervisor away and holds the record to stale rather than to a workspace that applied nothing. Only attestation evidence stops a workspace's agents, which is the row above. That an append naming an enforcement upatch, an unlisted name or no passkey publishes nothing is in that e2e too, and the signing and publishing of one operation is internal/controlplane/upatchregistry's test against the real bpm client.",
+		"proof": "rpc:spin.v1.AdminService/AttachUpatchPolicy",
+		"note": "What a workspace says it loaded is each supervisor's own report and is taken as no more (spin-stack/spin#2043 R17): guest root can stop its supervisor or withhold a load, so the record reads stale rather than a workspace that loaded nothing. Only attestation evidence stops a workspace's agents. The reconcile of a workspace's tree is internal/controlplane/shirudo's test against the database with the tools stood in for, and the signing and publishing of one operation is internal/controlplane/upatchregistry's test against the real bpm client.",
 		"endToEnd": [
-			"go:internal/e2e.TestAnAppendedUpatchReachesARunningShirudoWorkspaceAndADeleteTakesItBack"
+			"go:internal/e2e.TestAPublishersUpatchIsPulledOnceAndLoadedWithThePublisherGone",
+			"go:internal/e2e.TestANewWorkspaceSyncsAgainstATreeThatHasNotPublished",
+			"go:internal/e2e.TestAWorkspaceLoadsOnlyWhatItsUpatchPoliciesNameAndReadsNoOtherWorkspacesTree",
+			"go:internal/e2e.TestAnAdministratorAttachesAndDetachesAnUpatchPolicyFromTheCLI"
 		]
 	},
 	{
 		"area": "Workspaces",
-		"name": "An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its import key and serves it from its own tree, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or a security decision, and a name the installation's own upatches hold are refused",
+		"name": "An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its key for that publisher and serves it from the trees of the workspaces whose policies name it, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or grant what a security decision refuses, and a name the installation's own upatches hold are refused",
 		"state": "built",
 		"proof": "rpc:spin.v1.AdminService/PullUpatch",
-		"note": "The publisher is the lane's own: hack/fakeregistry in the control plane's container, with a key the test makes, stopped before the append so the workspace loads it with the publisher gone. Every rule of the import policy is internal/controlplane/publishers' test.",
+		"note": "The publisher is the lane's own: hack/fakeregistry in the control plane's container, with a key the test makes, stopped before the attach so the workspace loads it with the publisher gone. Its lsm upatch, named by a policy of its own, is pinned at file_open in the guest, refuses the one task it names there, and stays attached while the workspace's tree loads and unloads another. Every rule of the import policy is internal/controlplane/publishers' test.",
 		"endToEnd": [
 			"go:internal/e2e.TestAPublishersUpatchIsPulledOnceAndLoadedWithThePublisherGone"
 		]
