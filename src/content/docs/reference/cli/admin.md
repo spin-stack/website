@@ -33,7 +33,7 @@ What the installation allows:
   settings   The installation's settings: read them, and change one
   size       The sizes a workspace is made in: list, create, change and delete them
   policy     The installation's network policies, brokered rules and all
-  upatch     The installation's upatch tree, and what each shirudo workspace did with it
+  upatch     The publishers' registries the installation pulls upatches from
   forge      The GitHub apps people connect through and builds read through
 
 Storage and money:
@@ -691,42 +691,15 @@ Flags:
 ## spin admin upatch
 
 ```
-The installation's upatch tree, and what each shirudo workspace did with it
+The publishers' registries the installation pulls upatches from
 
 Usage:
   spin admin upatch [command]
 
 Commands:
-  list      List the upatch tree's operations and what each shirudo workspace did with each
   registry  The publishers' registries upatches are pulled from
 
 Use "spin admin upatch [command] --help" for more information about a command.
-```
-
-### spin admin upatch list
-
-```
-List the installation's upatch tree: every operation it has published, and what each
-running shirudo workspace says it did with each.
-
-An operation is applied where that workspace loaded it and measured it. It is passed over where
-the operation's selector does not name the workspace, and waiting where the workspace has not
-reached it yet. Stale is a workspace that stopped reporting: what it holds is not known, which is
-never that it holds nothing.
-
-Each state is that workspace's own supervisor speaking. Its root can stop the supervisor, withhold
-a load, or report whatever it likes, so this says what a workspace claims and stops nothing. What a
-workspace may run is decided by its attestation.
-
-An operation is appended in the dashboard, with a passkey: one reaches every shirudo workspace's
-kernel, and a key left in a file would reach it unattended.
-
-Usage:
-  spin admin upatch list [flags]
-
-Examples:
-  spin admin upatch list
-  spin admin upatch list -o json
 ```
 
 ### spin admin upatch registry

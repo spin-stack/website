@@ -126,7 +126,7 @@ Examples:
 
 Flags:
       --fresh                Open a new workspace for it whatever you have of the project
-      --model string         The model it runs on, by slug (default: the project's own in T3 Code)
+      --model string         The model it runs on, by slug (default: Claude Opus 5.5)
       --option stringArray   An option for the model, as id=value: effort=high (repeatable)
       --project string       The project it works on, by slug or TEAM/SLUG (required)
       --provider string      The provider the agent runs on, by its id in T3 Code (codex, claudeAgent)

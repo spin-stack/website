@@ -7,8 +7,8 @@
 - name: spin
   kind: git
   source: https://github.com/spin-stack/spin
-  version: v20261213.02
-  pin: d5f1cf6db463e768d748b6139e705928288621f6
+  version: v20261219.01
+  pin: 23d78100b9922cbf5f0edc8636ca18db6243bfc9
   track: github-release
   bump: task sources:bump
   note: >-
@@ -19,8 +19,8 @@
 - name: spin-terraform-aws
   kind: git
   source: https://github.com/spin-stack/spin-terraform-aws
-  version: v20261123.01
-  pin: ef3410ba7e6ea3d29eaf1d4caab6cff89e690908
+  version: v20261216.01
+  pin: 76d7731b444ebc66a6e1d71de33a024511341820
   track: github-release
   bump: task sources:bump
   note: >-

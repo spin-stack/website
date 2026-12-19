@@ -149,7 +149,8 @@ registration:
     - contractor@example.com
 
 # The sizes a person picks by name when creating a workspace. One may be the default. Left out,
-# the installation is given the release's: Small, Standard (the default) and Large.
+# the installation is given the release's: Small, Standard (the default) and Large, each booting
+# shirudo.
 # `sizes: []` gives it none. The description says what a size runs, in a few words: the create
 # page shows it beside the name, and never the numbers.
 # floor is what its workspaces hold, reserved on their host and charged: 2048 MB or more, which an
@@ -171,6 +172,11 @@ registration:
 # network_policies are the policies its workspaces start under, by name, each one network_policies
 # below declares: added to what a create names, or to default_network_policies where it names none.
 # A workspace keeps what it started under; left out, the size adds none.
+# upatch_policies are the upatch policies its workspaces start with, by name, each one
+# upatch_policies below declares; only a shirudo size names one. A workspace keeps its own set,
+# which an administrator attaches a policy to or detaches one from; left out, it starts with none.
+# The file proposes them and never writes them: a start makes the size with none, and the set is a
+# change an administrator applies in the dashboard, signed in, with their passkey.
 # includes_desktop has its workspaces serve a desktop from boot and keep it serving while they run,
 # through a memory checkpoint: KasmVNC's X server streaming on the guest's 127.0.0.1, openbox and
 # Chromium (about 0.3 GB at rest; the release's Small holds it). It runs as a user in the agents'
@@ -184,12 +190,14 @@ sizes:
     disk_gb: 20
     bandwidth_mbps: 100
     default: true
+    shirudo: true
   - name: Large
     description: Builds and test suites
     floor: {cpu: 2, memory_mb: 4096}
     ceiling: {cpu: 8, memory_mb: 16384}
     disk_gb: 100
     includes_agent: true
+    shirudo: true
 
 # Egress policies, by name. A workspace created with --policy agent runs under this one.
 #
@@ -263,4 +271,17 @@ network_policies:
       - allow: [1.1.1.1/32]
         ports: ["53/udp"]
       - ports: [icmp]
+
+# Upatch policies, by name: named sets of upatches a shirudo workspace loads, and no other. A size
+# names the ones its workspaces start with (upatch_policies above); an administrator attaches one to
+# a shirudo workspace, or detaches it, in the dashboard. upatches are objects of machine's release,
+# by name; the seal, which every shirudo workspace's handoff loads, is never one. An upatch pulled
+# from a publisher's registry joins a policy in the dashboard, since it exists only once pulled.
+# A start makes a policy the installation lacks with its name and description and no upatch: what
+# it loads is a change an administrator applies in the dashboard, signed in, with their passkey, so
+# a fresh installation's shirudo workspaces load no upatch until one does.
+upatch_policies:
+  - name: kernel-crypto
+    description: The kernel's AF_ALG sockets refused
+    upatches: [af-alg-block]
 ```
