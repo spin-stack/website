@@ -1,5 +1,5 @@
 {
-	"generated": "2026-12-13",
+	"generated": "2026-12-20",
 	"blog": "https://blog.spinbox.dev",
 	"posts": [
 		{
@@ -67,6 +67,30 @@
 			"path": "/spinbox/a-machine-that-grows-while-it-runs/",
 			"title": "A machine that grows while it runs",
 			"date": "2026-12-09"
+		},
+		{
+			"slug": "what-a-qemu-process-is-given",
+			"path": "/spinbox/what-a-qemu-process-is-given/",
+			"title": "What a QEMU process is given",
+			"date": "2026-12-15"
+		},
+		{
+			"slug": "keeping-a-distribution-current",
+			"path": "/construct/keeping-a-distribution-current/",
+			"title": "Keeping a distribution current without a team",
+			"date": "2026-12-16"
+		},
+		{
+			"slug": "tests-that-could-not-fail",
+			"path": "/kitchen/tests-that-could-not-fail/",
+			"title": "Tests that could not fail, and the checks that steer an agent",
+			"date": "2026-12-17"
+		},
+		{
+			"slug": "half-a-second-on-purpose",
+			"path": "/spinbox/half-a-second-on-purpose/",
+			"title": "Half a second, on purpose",
+			"date": "2026-12-18"
 		}
 	]
 }

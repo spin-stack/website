@@ -1,6 +1,6 @@
 {
-	"generated": "2026-12-13",
-	"published": "2026-12-11T17:48:25Z",
+	"generated": "2026-12-20",
+	"published": "2026-12-19T00:55:51Z",
 	"source": "https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/\u003cregion\u003e/Linux/index.json",
 	"machines": {
 		"controlPlane": "t8i.medium",
@@ -18,7 +18,7 @@
 			48
 		],
 		"runnerLocalDisk": true,
-		"maxRunners": 1
+		"maxRunners": 2
 	},
 	"runners": [
 		"c8id.8xlarge",

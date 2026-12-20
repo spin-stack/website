@@ -16,7 +16,7 @@ An installation runs Spinbox `v20261213.02`, the release of spin this site is ge
 |---|---|---|
 | spin: the control plane, the runner, the proxy and the CLI | `v20261213.02` | the site's `versions.yaml`, its pin of spin |
 | spin-machine: QEMU, the guest kernel, the firmware and the base image a workspace boots, as one artefact | [`v20261211.03`](https://github.com/spin-stack/machine/releases/tag/v20261211.03) | spin's `versions.yaml` at `v20261213.02` |
-| The OpenTofu module, spin-terraform-aws | [`v20261123.01`](https://github.com/spin-stack/spin-terraform-aws/releases/tag/v20261123.01) | its newest release tag |
+| The OpenTofu module, spin-terraform-aws | [`v20261216.01`](https://github.com/spin-stack/spin-terraform-aws/releases/tag/v20261216.01) | its newest release tag |
 
 The versions of QEMU and the guest kernel in spin-machine `v20261211.03` are its own [`versions.yaml`](https://github.com/spin-stack/machine/blob/v20261211.03/versions.yaml) at that tag. The host's kernel is the Spin OS image's: none of the sources this site is generated from records its version.
 

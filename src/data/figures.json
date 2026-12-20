@@ -126,7 +126,7 @@
 		]
 	},
 	"installation": {
-		"source": "https://github.com/spin-stack/spin-terraform-aws/blob/ef3410ba7e6ea3d29eaf1d4caab6cff89e690908/docs/diagrams/installation.d2",
+		"source": "https://github.com/spin-stack/spin-terraform-aws/blob/76d7731b444ebc66a6e1d71de33a024511341820/docs/diagrams/installation.d2",
 		"width": 0,
 		"words": [
 			"AWS",
