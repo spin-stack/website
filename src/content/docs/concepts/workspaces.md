@@ -73,6 +73,7 @@ is the image's size plus the size's free space.
 | `DEGRADED` | Its machine is up, and what was asked of it inside did not finish: its project's checkout, .spin.yaml or create tasks. Everything a running workspace allows is allowed; `spin workspace get` says what failed, and the next boot tries again. |
 
 An administrator [quarantines a workspace](<feature:Quarantine, by an administrator>): it cannot start until they release it.
+The installation holds one the same way when the guard in its machine refuses something tried inside it.
 A runner tries a start three times before the workspace is `FAILED`. `spin workspace status`
 [says why a workspace is not behaving](<feature:Why a workspace is not behaving: status, console, history>), and `spin workspace console` shows what its machine printed.
 
