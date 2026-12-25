@@ -86,8 +86,9 @@ where an administrator decides what an agent may reach: for example a policy tha
 Git forge and your package registry, and nothing else. See [Network and
 egress](/concepts/network/).
 
-Afterwards, `spin workspace egress <workspace>` shows what it reached, and an administrator's
-`spin workspace denials <workspace>` what its policy refused.
+Afterwards, `spin workspace egress <workspace>` shows what it reached. What its machine's kernel
+refused it is not a network policy's refusal, and is a list of its own among the
+[`spin workspace` commands](/reference/cli/workspace/).
 
 The key the agent talks to its provider with need not be on the disk at all: see [An agent
 without keys](/use/agent-keys/).
