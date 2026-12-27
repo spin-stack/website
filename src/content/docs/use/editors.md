@@ -3,12 +3,12 @@ title: Editors and SSH
 metaTitle: "Editors and SSH: VS Code, ssh, scp and rsync"
 description: Connect to a workspace with spin ssh, plain ssh, scp and rsync, VS Code Remote-SSH, or the terminal in the dashboard.
 reads:
-  - "spin:cmd/cli/cmd/ssh.go@v20261213.02"
-  - "spin:cmd/cli/cmd/sshconfig.go@v20261213.02"
-  - "spin:cmd/cli/cmd/code.go@v20261213.02"
-  - "spin:cmd/cli/cmd/exec.go@v20261213.02"
-  - "spin:cmd/cli/remote/openssh.go@v20261213.02"
-  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20261213.02"
+  - "spin:cmd/cli/cmd/ssh.go@v20261227.01"
+  - "spin:cmd/cli/cmd/sshconfig.go@v20261227.01"
+  - "spin:cmd/cli/cmd/code.go@v20261227.01"
+  - "spin:cmd/cli/cmd/exec.go@v20261227.01"
+  - "spin:cmd/cli/remote/openssh.go@v20261227.01"
+  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20261227.01"
 ---
 
 Every way into a workspace goes through the installation's relay. You never need network access
@@ -24,6 +24,7 @@ key of a type that logs in is added the same way from a terminal:
 
 ```bash
 spin ssh-key add laptop ~/.ssh/id_mldsa44_ed25519.pub
+spin ssh-key rename laptop desk
 ```
 
 [Who gets into your workspaces](/use/access/) says what a passkey is for, which keys log in,
@@ -41,6 +42,10 @@ You are `root`. The CLI carries the connection over a WebSocket to the relay, an
 stays end to end between your client and the workspace's `sshd`. At a terminal you log in to a
 session that outlives its connection: where a restore of the workspace resets it, `spin ssh`
 connects again. `--no-session` logs in to a shell of its own, and never reconnects.
+
+Your SSH agent and your display stay on your computer, even where your own SSH configuration
+forwards them, because root in a workspace could use them while you are connected. To forward the
+agent to one session, add `-- -A`.
 
 It runs your own `ssh`, which has to be OpenSSH 10.6 or newer: a workspace proves itself only
 with the post-quantum key `ssh-mldsa44-ed25519`, and accepts only the post-quantum key
@@ -61,7 +66,12 @@ and includes it from `~/.ssh/config`; for an older `ssh` it writes nothing, sinc
 the whole file over those lines. From then on,
 [any program that runs `ssh` reaches a workspace as the hostname `spin.<workspace>`](<feature:SSH keys, and plain ssh to spin.%3Cworkspace%3E>). Each connection
 gets a new certificate for your key that is valid for five minutes, so a certificate that leaks
-is useless minutes later; what lasts is the key itself, which stays on your machine.
+is useless minutes later; what lasts is the key itself, which stays on your machine. Your SSH agent
+is not forwarded here either: use `ssh -A`, or set `ForwardAgent yes` for that name above the
+`Include` line.
+
+`spin cp ./notes.txt api:/root/` copies with your own `scp`, over the connection `spin ssh` opens,
+and needs no SSH config.
 
 It uses the key you name with `-i`, or the first key this machine holds that you have added:
 `~/.ssh`'s, a FIDO2 key's among them, then `ssh-agent`'s. If you have added none of them, it takes
@@ -95,7 +105,8 @@ installation, where an administrator has accepted the server's terms (**Admin â†
 Otherwise VS Code downloads its own server into the workspace, about 220 MB, and `spin code`
 says so before connecting; where the workspace has no room for that download, it refuses and
 says what would free it. With Open Remote - SSH, the editor downloads and runs its own server, as
-that extension does, and `spin code` writes the SSH config and opens the folder.
+that extension does, and `spin code` writes the SSH config and opens the folder. `spin help editors`
+says the same from the terminal, and what an editor that runs `spin` itself asks for.
 
 The server is Microsoft's, and its [licence](https://code.visualstudio.com/license/server)
 allows it for an organization's own internal use only. An installation that offers workspaces
@@ -119,8 +130,18 @@ spin exec api -- cat build.log > local.log
 
 [`spin exec` runs a command in the workspace](<feature:Run a command in a workspace, copy files to and from it>), connects its standard input, output and error to
 yours, and exits with its exit status; a failure of spin's own, before or around the command, exits
-255, as `ssh` does. It allocates a terminal only when both ends are one, so
-its output is safe to pipe.
+255, as `ssh` does. The command runs in the project's checkout, or in `/workspace` in a workspace
+with no project, unless `-w` names another directory. It gets a terminal only when both ends are
+one, so its output is safe to pipe.
+
+`--detach` starts a command that goes on after `spin exec` ends, and prints its run id:
+
+```bash
+spin exec api --detach -- make release
+spin exec api --status <run-id>    # running, or how it ended, with its last lines
+spin exec api --attach <run-id>    # its output from the start, followed until it ends
+spin exec api --kill <run-id>
+```
 
 ## Letting someone else in
 
