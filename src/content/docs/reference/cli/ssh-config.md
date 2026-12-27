@@ -17,6 +17,11 @@ reaches a workspace as spin.<workspace>: ssh, scp, rsync, VS Code's Remote-SSH.
 Each connection gets a fresh five-minute certificate for your key, and is carried through
 the platform like 'spin ssh'. A workspace has to be running: a start under way is waited for.
 
+Your SSH agent and your display stay on this computer, even where your own configuration forwards
+them on each connection: root in a workspace, and anyone you let in, could sign with your keys while
+you are connected. To forward the agent to one, use ssh -A, or ForwardAgent yes for its name above
+the Include. Sessions share the first one's connection: ssh -O exit spin.<workspace> ends it.
+
 The block asks for the one key a workspace proves itself with, ssh-mldsa44-ed25519, which OpenSSH has
 from 10.6, and the one key exchange it accepts, mlkem768x25519-sha256. An older ssh refuses the
 whole of ~/.ssh/config over them, for every connection, so nothing is written for one.

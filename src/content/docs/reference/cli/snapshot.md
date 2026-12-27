@@ -61,14 +61,17 @@ Flags:
 Erase a snapshot
 
 Usage:
-  spin snapshot delete <workspace> <snapshot-id> [flags]
+  spin snapshot delete <snapshot-id> [flags]
+
+Aliases:
+  delete, rm
 
 Examples:
   spin snapshot list demo
-  spin snapshot delete demo snap-1a2b
+  spin snapshot delete 0194f0c2-7a10-7000-8000-00095d39b14a
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin snapshot diff
@@ -85,12 +88,12 @@ filtering the whole filesystem afterwards. That keeps the change you are looking
 answer: a diff is of a root filesystem, and one dependency install is tens of thousands of changes.
 
 Usage:
-  spin snapshot diff <workspace> <snapshot-id> [flags]
+  spin snapshot diff <snapshot-id> [flags]
 
 Examples:
   spin snapshot list demo
-  spin snapshot diff demo snap-3c4d
-  spin snapshot diff demo snap-3c4d --from snap-1a2b
+  spin snapshot diff 0194f0d5-31c4-7000-8000-000c1f7e20d8
+  spin snapshot diff 0194f0d5-31c4-7000-8000-000c1f7e20d8 --from 0194f0c2-7a10-7000-8000-00095d39b14a
 
 Flags:
       --from string    The earlier snapshot (default: what the workspace was created from)
@@ -104,6 +107,9 @@ List a workspace's snapshots, including those of disks it was restored away from
 
 Usage:
   spin snapshot list <workspace> [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin snapshot list demo
@@ -128,8 +134,8 @@ Usage:
 
 Examples:
   spin snapshot list demo
-  spin snapshot share snap-1a2b ana@example.com
-  spin snapshot share snap-1a2b --team
+  spin snapshot share 0194f0c2-7a10-7000-8000-00095d39b14a ana@example.com
+  spin snapshot share 0194f0c2-7a10-7000-8000-00095d39b14a --team
 
 Flags:
       --acknowledge-findings   Share it although its files hold what looks like credentials
@@ -163,7 +169,7 @@ Usage:
 
 Examples:
   spin snapshot list demo
-  spin snapshot shares snap-1a2b
+  spin snapshot shares 0194f0c2-7a10-7000-8000-00095d39b14a
 ```
 
 ## spin snapshot unshare
@@ -177,12 +183,12 @@ Usage:
   spin snapshot unshare <snapshot-id> [email | user id] [flags]
 
 Examples:
-  spin snapshot shares snap-1a2b
-  spin snapshot unshare snap-1a2b ana@example.com
-  spin snapshot unshare snap-1a2b --team
+  spin snapshot shares 0194f0c2-7a10-7000-8000-00095d39b14a
+  spin snapshot unshare 0194f0c2-7a10-7000-8000-00095d39b14a ana@example.com
+  spin snapshot unshare 0194f0c2-7a10-7000-8000-00095d39b14a --team
 
 Flags:
       --team   Stop sharing it with its team; the people it is shared with keep it
-  -y, --yes    Go ahead without asking
+  -y, --yes    Go ahead without asking, in a command that asks first
 ```
 

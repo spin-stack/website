@@ -42,7 +42,7 @@ Disk and trash:
   undelete      Take a workspace out of the trash, stopped
 
 Size and place:
-  resize        Change the cores and memory a workspace holds of its own
+  resize        Change the vCPUs and memory a workspace holds of its own
   move          Move a running workspace to another runner
 
 Sharing:
@@ -52,22 +52,29 @@ Sharing:
 
 Network:
   policies      The network policies a workspace can run under
-  egress        What a workspace has reached beyond this installation
+  github        Change how much of your GitHub account a workspace's agent has
+  site          The sites allowed and blocked for a workspace
+  egress        What a workspace did on the network, and what it was refused
   watch         Record where a workspace connects, into its logs
+
+Desktop:
+  record        Record a workspace's desktop while an agent drives it
+  recordings    List the recordings of a workspace's desktop, or save one
 
 When something is wrong:
   status        Why a workspace is not behaving
   history       List the states a workspace has been in, and when
   console       What the workspace's machine printed to its serial console
   logs          Search what the workspace's machine printed to its console
+  refusals      What a workspace attempted that its machine's kernel protection refused
   threads       The agent's chats, as the workspace last reported them
   recover       Re-home a workspace whose runner is gone
 
 For administrators:
-  bandwidth     Limit a workspace's network speed (admin)
-  denials       What a workspace attempted past its policy (admin)
+  bandwidth     Limit what a workspace's network may send (admin)
   quarantine    Hold a workspace in quarantine (admin)
   unquarantine  Release a quarantined workspace (admin)
+  upatches      The upatch policies of a shirudo workspace, and what it loads of each (admin)
 
 Use "spin workspace [command] --help" for more information about a command.
 ```
@@ -98,6 +105,9 @@ in the project's team, which is the one --team may name beside --project. A proj
 repository is on GitHub opens once you have connected your GitHub account (Settings → Git in the
 dashboard). --from starts the workspace from a snapshot instead of an image.
 
+--github is how much of your GitHub account the workspace's agent has, of what its network policies
+give it: 'spin workspace github' says what each is, and changes it later.
+
 --lasts gives the workspace an end: then it is erased with its disk and snapshots, past the trash,
 and a delete before it erases it too. 'spin workspace get' and 'list' say how long it has left.
 
@@ -109,28 +119,33 @@ Examples:
   spin workspace create scratch --lasts 30m
   spin workspace create demo --size large --env GOPROXY=direct
   spin workspace create --project /engineering/qboot --ref release/2
+  spin workspace create --project qboot --github read
 
 Flags:
-      --agent-home string   An agent's home of yours to mount, by id (spin agent home list): the chats of a workspace since erased
-      --env strings         An environment variable, as KEY=VALUE (repeatable)
-      --from string         A snapshot to start from instead of an image, by id
-      --image string        The image it starts from, by ref ('spin workspace images' lists them)
-      --lasts duration      How long it lasts before it is erased with its disk, past the trash: 10m, 2h (default: no end)
-      --no-wait             Return at once, without waiting until the workspace is running
-      --policy strings      A network policy to run under, by name (repeatable)
-      --project string      A project to open, by slug or TEAM/SLUG: its image, size and policies, and its repository cloned
-      --ref string          The branch or tag to open the project at (default: the project's)
-      --size string         The size it is made in, by name ('spin workspace sizes' lists them)
-      --team string         The team, by id, path or me (your personal team if empty)
+      --env strings      An environment variable, as KEY=VALUE (repeatable)
+      --from string      A snapshot to start from instead of an image, by id
+      --github access    How much of your GitHub account its agent has: full, read or none (default: full)
+      --image string     The image it starts from, by ref ('spin workspace images' lists them)
+      --lasts duration   How long it lasts before it is erased with its disk, past the trash: 10m, 2h (default: no end)
+      --no-wait          Return at once, without waiting until the workspace is running
+      --policy strings   A network policy to run under, by name (repeatable)
+      --project string   A project to open, by slug or TEAM/SLUG: its image, size and policies, and its repository cloned
+      --ref string       The branch or tag to open the project at (default: the project's)
+      --size string      The size it is made in, by name ('spin workspace sizes' lists them)
+      --team string      The team, by id, path or me (your personal team if empty)
 ```
 
 ## spin workspace list
 
 ```
-List your workspaces
+List your workspaces, each with its state. A suspended one keeps its memory, and its next
+start goes on from where it was; a stopped one keeps its disk, and its next start boots it.
 
 Usage:
   spin workspace list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin workspace list
@@ -255,21 +270,25 @@ Examples:
 ## spin workspace delete
 
 ```
-Delete a workspace. Where the installation keeps a trash, the workspace goes there with its
-disk, and 'spin workspace undelete' brings it back until its days are up. --permanently erases
-it now, and is the one way to erase a workspace already in the trash.
+Delete a workspace; one that runs is stopped first. Where the installation keeps a trash, the
+workspace goes there with its disk, and 'spin workspace undelete' brings it back until its days
+are up. --permanently erases it now, and is the one way to erase a workspace already in the
+trash.
 
 Usage:
   spin workspace delete <workspace> [flags]
+
+Aliases:
+  delete, rm
 
 Examples:
   spin workspace delete demo
   spin workspace delete demo --permanently
 
 Flags:
-      --force         Delete it in any state: a running one's machine is discarded without its guest shutting down
+      --force         Delete it in any state: one that runs is not stopped first, and ends without its guest shutting down
       --permanently   Erase it now instead of keeping it in the trash
-  -y, --yes           Go ahead without asking
+  -y, --yes           Go ahead without asking, in a command that asks first
 ```
 
 ## spin workspace clone
@@ -281,7 +300,8 @@ environment. It has the source's size, or the one --size names: this is how a wo
 holds more than it uses moves to a smaller size with its disk.
 
 The source runs on, and the snapshot stays as the clone's floor. This answers once the clone
-exists, which takes as long as publishing the source's disk.
+exists, which takes as long as publishing the source's disk. --from makes it of a snapshot
+already taken instead, which takes no other.
 
 Usage:
   spin workspace clone <workspace> [flags]
@@ -290,8 +310,10 @@ Examples:
   spin workspace clone demo
   spin workspace clone demo --name experiment --no-wait
   spin workspace clone demo --size small
+  spin workspace clone demo --from 0194f0c2-7a10-7000-8000-00095d39b14a
 
 Flags:
+      --from string   A snapshot of the workspace to clone, by id (default: its disk as it is now)
       --name string   The clone's name (default: one made up for you)
       --no-wait       Return at once, without waiting until the clone is running
       --size string   The clone's size, by name ('spin workspace sizes' lists them; default: the source's)
@@ -364,13 +386,13 @@ Usage:
 
 Examples:
   spin snapshot list demo
-  spin workspace restore demo snap-1a2b --start
+  spin workspace restore demo 0194f0c2-7a10-7000-8000-00095d39b14a --start
   spin workspace restore demo
 
 Flags:
       --start         Start the workspace on the restored disk and wait until it is running, or --timeout
       --with-memory   Resume the snapshot's processes too; the workspace may be running
-  -y, --yes           Go ahead without asking
+  -y, --yes           Go ahead without asking, in a command that asks first
 ```
 
 ## spin workspace trash
@@ -421,7 +443,7 @@ Examples:
   spin workspace resize demo --to-size
 
 Flags:
-      --cpu int32      The cores it holds of its own
+      --cpu int32      The vCPUs it holds of its own
       --for duration   How long it holds that before it is given back on its own (default: until it is resized again)
       --memory size    The memory it holds of its own, with its unit: 8GB, 512MB
       --move           Move it to a runner with room when its own has none (it is paused while it moves)
@@ -452,7 +474,8 @@ Examples:
 ```
 Share a workspace with a person, by the email they log in with or their user id. From then on
 they log in to it as its guest, with any key of their own. A guest is root, as you are, so your
-passkey confirms the share, in the browser.
+passkey confirms the share, in the browser. The workspace's agent stops using your GitHub account
+and your Claude or ChatGPT subscription, and does not get them back when they leave.
 
 Usage:
   spin workspace share <workspace> <email | user id> [flags]
@@ -479,7 +502,7 @@ Examples:
   spin workspace unshare demo ana@example.com
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin workspace guests
@@ -529,8 +552,9 @@ Replace the network policies a workspace runs under, while it runs. The runner i
 at once, so a change takes effect without a restart.
 
 The policies given are the whole set, not an addition: 'set ws web' leaves the workspace under
-web and nothing else. Naming none means what it means on a create - the installation's
-default. To have a workspace reach nothing, name the policy 'offline', which every runner has.
+web and nothing else. Naming none means what it means on a create: the workspace follows its
+project, its team and the installation, and changes when they do. One that names its own keeps
+them. To have a workspace reach nothing, name the policy 'offline', which every runner has.
 
 Taking a policy away closes what it opened, including the connections the workspace already
 had. The addresses its lookups opened under that policy are forgotten, and its open connections
@@ -545,26 +569,162 @@ Usage:
 
 Examples:
   spin workspace policies set demo web
-  spin workspace policies set demo web ping
+  spin workspace policies set demo web diagnostics
   spin workspace policies set demo offline
+```
+
+## spin workspace github
+
+```
+Change how much of your GitHub account a workspace's agent has:
+
+  full   It reads what you can, and pushes and opens pull requests on the project's repositories.
+  read   It reads what you can. A push or a pull request is refused.
+  none   It reaches GitHub as nobody, and reads public repositories only.
+
+It narrows what the workspace's network policies give the agent, and gives nothing they do not: an
+agent whose policies give it none of your account has none at 'full' either ('spin workspace
+policies'). In a workspace you let somebody into, the agent has none of it whatever you choose, and
+taking them out does not give it back. You go on with your own account there whatever its agent has.
+
+A workspace that runs follows within a minute, and holds it across stops and starts.
+
+Usage:
+  spin workspace github <workspace> <full|read|none> [flags]
+
+Examples:
+  spin workspace github demo read
+  spin workspace github demo full
+```
+
+## spin workspace site
+
+```
+An agent in a workspace reaches nothing its network policies do not broker for it, and the sites
+allowed here: one exact hostname each, on HTTPS. A site is allowed only where the workspace's own
+network policies already let you reach it, so allowing one opens nothing new for the workspace.
+Nothing is added to the agent's requests to it: no secret, no token, no key.
+
+A blocked site is closed to you and to the agent, whatever is allowed. It closes the name: where a
+network policy opens the site's address, the address is still reached.
+
+A workspace's project, its teams and the installation allow and block sites for it too.
+
+Usage:
+  spin workspace site [command]
+
+Commands:
+  allow    Let a workspace's agent reach a site
+  block    Close a site to a workspace, its person and its agent
+  list     List the sites allowed and blocked for a workspace
+  remove   Take a site back from a workspace's agent
+  unblock  Take back a workspace's own block of a site
+
+Use "spin workspace site [command] --help" for more information about a command.
+```
+
+### spin workspace site allow
+
+```
+Let a workspace's agent reach one site on HTTPS, while it runs. The site is an exact hostname,
+such as registry.npmjs.org, and one the workspace's network policies let you reach: past them it
+is refused, naming a policy that would reach it. Its own workspace's owner and whoever may change
+its network policies may do it; the agent may not.
+
+'spin project site allow' allows a site for every workspace of a project.
+
+Usage:
+  spin workspace site allow <workspace> <site> [flags]
+
+Examples:
+  spin workspace site allow demo registry.npmjs.org
+```
+
+### spin workspace site block
+
+```
+Close one site to a workspace, for you and for its agent, whatever its policies and its levels
+allow. The site is an exact hostname. What the workspace has open to it is closed.
+
+It closes the name. Where a network policy opens the site's address, as one that names no site
+does, the address is still reached.
+
+Usage:
+  spin workspace site block <workspace> <site> [flags]
+
+Examples:
+  spin workspace site block demo registry.npmjs.org
+```
+
+### spin workspace site list
+
+```
+List the sites a workspace's agent may reach and those blocked for the whole workspace, who says
+each, and whether the runner holds the workspace to it now.
+
+Usage:
+  spin workspace site list <workspace> [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin workspace site list demo
+```
+
+### spin workspace site remove
+
+```
+Take back a site the workspace allowed its agent. The agent's open connections to it are dropped.
+A site its project allows too stays allowed: 'spin project site remove' takes that back.
+
+Usage:
+  spin workspace site remove <workspace> <site> [flags]
+
+Aliases:
+  remove, rm
+
+Examples:
+  spin workspace site remove demo registry.npmjs.org
+```
+
+### spin workspace site unblock
+
+```
+Take back a block the workspace set itself. One its project, its team or the installation set
+stays: it is taken back where it was set. Nothing is allowed by it.
+
+Usage:
+  spin workspace site unblock <workspace> <site> [flags]
+
+Examples:
+  spin workspace site unblock demo registry.npmjs.org
 ```
 
 ## spin workspace egress
 
 ```
-List every destination a running workspace's machine has been allowed to reach, with the
-runner's own packet and byte counters and, where its resolver answered for it, the name it was
-asked for.
+Each site a workspace connected to, asked for something or was refused, the last first: its open
+connections, and then a row for each connection, request and refused lookup, or for those of one
+minute that are alike. SENT and RECEIVED are the workspace's, and "new" is a site it had not
+reached or been refused before.
 
-This is what an allowlist is written from: a network policy is a list of destinations, and a
-guess at one either breaks the workspace or allows what nobody meant to. The runner keeps the
-record for six hours, so a workspace has to be running on one to answer.
+A stopped workspace is answered too, for as long as the installation keeps its logs. A refused row
+says what lets it through, so this is what a network policy is written from.
 
 Usage:
   spin workspace egress <workspace> [flags]
 
 Examples:
   spin workspace egress demo
+  spin workspace egress demo --refused --since 1h
+  spin workspace egress demo --name github -o json
+
+Flags:
+      --limit int      How many rows, the last first, past the connections open now (default 100)
+      --name string    Only the sites with this in their name or address
+      --refused        Only what was refused
+      --since string   Only from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z); 31 days at most (default "720h")
 ```
 
 ## spin workspace watch
@@ -587,6 +747,44 @@ Examples:
 
 Flags:
       --off   Stop recording where the workspace connects
+```
+
+## spin workspace record
+
+```
+Have a workspace's desktop recorded while an agent drives it: a video of each stretch, from its first
+action until five minutes pass with no call. The desktop shows that it is recorded.
+
+It is off until you turn it on, and holds across stops and starts until --off, which ends a recording
+that runs. The videos are kept in the workspace, on its own disk, for 30 days: about 75 MB an hour of an
+agent's work. 'spin workspace recordings' lists them and saves one.
+
+Usage:
+  spin workspace record <workspace> [flags]
+
+Examples:
+  spin workspace record demo
+  spin workspace record demo --off
+
+Flags:
+      --off   Stop recording the desktop
+```
+
+## spin workspace recordings
+
+```
+List the videos of a workspace's desktop, newest first: each is named by when it began, in UTC. With
+--save, copy one into this directory. The workspace has to be running: they are on its disk.
+
+Usage:
+  spin workspace recordings <workspace> [flags]
+
+Examples:
+  spin workspace recordings demo
+  spin workspace recordings demo --save 2026-12-24T15-04-05Z.mp4
+
+Flags:
+      --save string   Copy the recording of this name into this directory
 ```
 
 ## spin workspace status
@@ -664,6 +862,38 @@ Flags:
       --since duration   How far back to look, at most 744h (31 days) (default 1h0m0s)
 ```
 
+## spin workspace refusals
+
+```
+What the kernel protection of a workspace's machine refused, the last reported first. SOURCE is
+which part refused, REASON is what for, and ATTEMPTED says it in words.
+
+The guard keeps an agent apart from the kernel, and what it refuses has the workspace held in
+quarantine. The seal keeps an agent's traffic marked as an agent's, and holds nothing.
+
+The times are when the installation was told: a few seconds after the attempt, or longer if the
+workspace's supervisor was away.
+
+An administrator also reads who was refused, each boot apart, and whether it held the workspace.
+"last:" before a caller means that only the last one is kept, and TIMES counts everybody.
+
+'spin workspace egress' lists what its network policies refused.
+
+Usage:
+  spin workspace refusals <workspace> [flags]
+
+Examples:
+  spin workspace refusals demo
+  spin workspace refusals demo --source guard --since 24h
+  spin workspace refusals demo --reason socket_create -o json
+
+Flags:
+      --limit int32     How many rows, the last reported first: at most 500 (default 100)
+      --reason string   Only what was refused for this (socket_create, daemon_connect, ...)
+      --since string    Only what was reported from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z)
+      --source string   Only what this refused: guard, seal or upatch:<name>@<build>
+```
+
 ## spin workspace threads
 
 ```
@@ -703,9 +933,10 @@ Flags:
 ## spin workspace bandwidth
 
 ```
-Limit a workspace's network speed each way, in megabits a second; 0 lifts the limit. A running
-workspace is limited where it runs, and its open connections stay open. A stopped or suspended
-workspace takes the limit at its next start.
+Limit what a workspace's network may send, in megabits a second; 0 lifts the limit. What it
+receives is held to 1000 Mbit/s, or to the limit where that is more. A running workspace is limited
+where it runs, and its open connections stay open. A stopped or suspended workspace takes the limit
+at its next start.
 
 An administrator's to set, logged in: the limit bounds what the workspace can cost in egress, so
 its own person may not raise it. Its runner is told after the value is recorded; if it cannot take it
@@ -718,31 +949,13 @@ Examples:
   spin workspace bandwidth demo 100
 ```
 
-## spin workspace denials
-
-```
-The egress a workspace's policy refused, as its supervisor reported it, newest first:
-what was attempted while it was held, and around the holding. Reading it is an
-administrator's act.
-
-Usage:
-  spin workspace denials <workspace> [flags]
-
-Examples:
-  spin workspace denials demo
-  spin workspace denials demo --limit 20
-
-Flags:
-      --limit int32   How many of the newest to read (default 100)
-```
-
 ## spin workspace quarantine
 
 ```
 Hold a workspace in quarantine: an administrator's decision, and until one releases it
 the workspace cannot be started, moved or deleted by its own person, its disk kept as it was.
-A running workspace is stopped first, forced, and held when its runner says it stopped. What the
-workspace attempted, kept beside it, is what spin workspace denials reads.
+A running workspace is stopped first, forced, and held when its runner says it stopped. What its
+machine's guard refused of it is what 'spin workspace refusals' reads.
 
 Usage:
   spin workspace quarantine <workspace> [flags]
@@ -752,7 +965,7 @@ Examples:
 
 Flags:
       --reason string   Why it is held: kept on the audit entry for the act
-  -y, --yes             Go ahead without asking
+  -y, --yes             Go ahead without asking, in a command that asks first
 ```
 
 ## spin workspace unquarantine
@@ -760,8 +973,7 @@ Flags:
 ```
 Release a quarantined workspace: back to stopped, where it was held from, with its disk
 as it was - or, where the stop its quarantine asked for ended failed, failed as it is and no
-longer held. The account of what it attempted is kept, and stays to be read (spin workspace
-denials).
+longer held. What its machine's guard refused of it is kept: 'spin workspace refusals' reads it.
 
 Usage:
   spin workspace unquarantine <workspace> [flags]
@@ -770,6 +982,80 @@ Examples:
   spin workspace unquarantine demo
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
+```
+
+## spin workspace upatches
+
+```
+The kernel patches a shirudo workspace loads, and the upatch policies an administrator attaches
+to it to say which. 'spin admin upatch' is where they come from; a workspace whose size does not
+boot shirudo loads none and takes no policy.
+
+Usage:
+  spin workspace upatches [command]
+
+Examples:
+  spin workspace upatches list demo
+  spin workspace upatches attach demo kernel-crypto
+
+Commands:
+  attach  Attach an upatch policy to a shirudo workspace, with your passkey
+  detach  Detach an upatch policy from a shirudo workspace, with your passkey
+  list    The upatch policies attached to a shirudo workspace, and what it loads of each
+
+Use "spin workspace upatches [command] --help" for more information about a command.
+```
+
+### spin workspace upatches attach
+
+```
+Attach an upatch policy to a shirudo workspace: it loads the upatches the policy names from
+its next sync on. Your passkey confirms it, on the workspace's page in the browser. Refused where
+the policy names a build the workspace was detached from: its tree never adds that build again.
+
+Usage:
+  spin workspace upatches attach <workspace> <upatch policy> [flags]
+
+Examples:
+  spin workspace upatches attach demo kernel-crypto
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+### spin workspace upatches detach
+
+```
+Detach an upatch policy from a shirudo workspace: it unloads the upatches no other policy of
+it names, at its next sync. Your passkey confirms it, on the workspace's page in the browser. The
+workspace is never given those builds again: a policy of them is refused to it from then on.
+
+Usage:
+  spin workspace upatches detach <workspace> <upatch policy> [flags]
+
+Examples:
+  spin workspace upatches detach demo kernel-crypto
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+### spin workspace upatches list
+
+```
+The upatch policies an administrator attached to a shirudo workspace, then each upatch they
+declare. Each is said against what the workspace's own tree published and what the workspace
+reports of it: loaded, unloaded, waiting for its sync, or not known while it does not report. A
+build the workspace was detached from is listed as detached: its tree never adds it again.
+
+Usage:
+  spin workspace upatches list <workspace> [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin workspace upatches list demo
 ```
 

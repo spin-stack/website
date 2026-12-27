@@ -1,7 +1,7 @@
 ---
 title: "SSHKeyService"
 metaTitle: "SSHKeyService: procedures and fields | Spinbox API"
-description: "spin.v1.SSHKeyService, 4 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.SSHKeyService, 5 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -88,4 +88,23 @@ List user's SSH public keys
 |---|---|---|
 | `sshKeys` | list of [SSHKey](/reference/api/types/#sshkey) |  |
 | `page` | [PageResponse](/reference/api/types/#pageresponse) |  |
+
+## RenameSSHKey
+
+`POST /spin.v1.SSHKeyService/RenameSSHKey`
+
+Renames a key of the caller's. Asks no passkey, as DeleteSSHKey asks none: the name is a label for the person, and what the key lets in is the same under any.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string | The key, as DeleteSSHKeyRequest.id names it. |
+| `name` | string | What it is called from now on; not empty. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `sshKey` | [SSHKey](/reference/api/types/#sshkey) |  |
 

@@ -28,6 +28,7 @@ Teams and who is in them:
 
 What a team shares:
   policy           The network policies a team's workspaces may run under
+  site             The sites allowed and blocked for every workspace under team
   model-key        The keys a team's agents reach Anthropic and OpenAI with
   secret           The secrets the egress proxy adds for a team's workspaces
   agent-policy     How much a team's agents do without asking
@@ -65,6 +66,9 @@ List the teams you are in
 
 Usage:
   spin team list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin team list
@@ -128,6 +132,9 @@ List a team's members and their roles
 Usage:
   spin team member list <team> [flags]
 
+Aliases:
+  list, ls
+
 Examples:
   spin team member list /engineering
 ```
@@ -140,12 +147,15 @@ Take a member out of a team, by their email or their user id
 Usage:
   spin team member remove <team> <email | user id> [flags]
 
+Aliases:
+  remove, rm
+
 Examples:
   spin team member list /engineering
   spin team member remove /engineering ana@example.com
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin team member role
@@ -205,7 +215,7 @@ Examples:
   spin team everybody /company off
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin team delete
@@ -217,13 +227,16 @@ Delete a team. Its owner is the one who can. A team with teams under it is delet
 Usage:
   spin team delete <team> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin team delete /engineering/backend
   spin team delete /engineering --recursive
 
 Flags:
       --recursive   Delete every team under it too
-  -y, --yes         Go ahead without asking
+  -y, --yes         Go ahead without asking, in a command that asks first
 ```
 
 ## spin team policy
@@ -241,6 +254,7 @@ Commands:
   delete  Delete a team's network policy no workspace runs under
   list    List a team's network policies and what each allows
   set     Make a team's policy, or replace what it allows
+  start   Say which policies a team's workspaces start under
 
 Use "spin team policy [command] --help" for more information about a command.
 ```
@@ -253,12 +267,15 @@ Delete a team's network policy no workspace runs under
 Usage:
   spin team policy delete <team> <name> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin team policy list /engineering
   spin team policy delete /engineering builds
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin team policy list
@@ -268,6 +285,9 @@ List a team's network policies and what each allows
 
 Usage:
   spin team policy list <team> [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin team policy list /engineering
@@ -290,6 +310,107 @@ Examples:
 
 Flags:
       --rule stringArray   Destinations and ports, as dest,dest:port,port (repeatable)
+```
+
+### spin team policy start
+
+```
+Say which network policies the workspaces of a team, and of the teams below it, run under where
+neither they nor their project say. The policies given are the whole set, and they take the place of
+those a team above or the installation says. Workspaces that follow the team change at once, those
+running too; one that states its own keeps them.
+
+With no policy it prints what they start under and who says so. --follow takes back what the team
+says, so its workspaces follow the teams above it and the installation again. The team's admins
+only.
+
+Usage:
+  spin team policy start <team> [policy...] [flags]
+
+Examples:
+  spin team policy start /engineering
+  spin team policy start /engineering web registries
+  spin team policy start /engineering --follow
+
+Flags:
+      --follow   Take back the team's own, and follow the teams above and the installation
+```
+
+## spin team site
+
+```
+A site allowed is one the agent of every workspace under team may reach on HTTPS, within what
+each workspace's own network policies reach. One blocked is closed to each whole workspace, its
+person and its agent, whatever a project or a workspace allows. Running workspaces take a change
+at once.
+
+Usage:
+  spin team site [command]
+
+Commands:
+  allow  Let the agents of the workspaces under it reach a site
+  block  Close a site to the workspaces under it
+  clear  Take back what was said of a site
+  list   List the sites team allows and blocks
+
+Use "spin team site [command] --help" for more information about a command.
+```
+
+### spin team site allow
+
+```
+Let the agent of every workspace under team reach one site on HTTPS, within what each
+workspace's own network policies reach. The site is an exact hostname, and one a network policy
+those workspaces may run under reaches.
+
+Usage:
+  spin team site allow <team> <site> [flags]
+
+Examples:
+  spin team site allow /engineering registry.npmjs.org
+```
+
+### spin team site block
+
+```
+Close one site, an exact hostname, to every workspace under team, each person and each
+agent, whatever a project or a workspace allows. What a running one has open to it is closed.
+
+It closes the name. Where a network policy opens the site's address, as one that names no site
+does, the address is still reached.
+
+Usage:
+  spin team site block <team> <site> [flags]
+
+Examples:
+  spin team site block /engineering registry.npmjs.org
+```
+
+### spin team site clear
+
+```
+Take back a site team allowed or blocked. What another level says of it stays.
+
+Usage:
+  spin team site clear <team> <site> [flags]
+
+Examples:
+  spin team site clear /engineering registry.npmjs.org
+```
+
+### spin team site list
+
+```
+List the sites team allows and blocks
+
+Usage:
+  spin team site list <team> [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin team site list /engineering
 ```
 
 ## spin team model-key
@@ -339,12 +460,15 @@ Delete a team's model key
 Usage:
   spin team model-key delete <team> <anthropic|openai> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin team model-key list /engineering
   spin team model-key delete /engineering anthropic
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin team model-key list
@@ -354,6 +478,9 @@ List the keys a team's agents use, where, and which team above gives one
 
 Usage:
   spin team model-key list <team> [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin team model-key list /engineering
@@ -408,12 +535,15 @@ Delete a team's secret
 Usage:
   spin team secret delete <team> <name> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin team secret list /engineering
   spin team secret delete /engineering github
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin team secret list
@@ -425,6 +555,9 @@ Delete removes only a team's own.
 
 Usage:
   spin team secret list <team> [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin team secret list /engineering
@@ -547,12 +680,15 @@ Delete a team's service account, and its keys
 Usage:
   spin team service-account delete <team> <name> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin team service-account list /engineering
   spin team service-account delete /engineering deploy
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin team service-account key
@@ -602,6 +738,9 @@ List the keys of a team's service account
 Usage:
   spin team service-account key list <team> <account> [flags]
 
+Aliases:
+  list, ls
+
 Examples:
   spin team service-account key list /engineering deploy
 ```
@@ -620,7 +759,7 @@ Examples:
   spin team service-account key revoke /engineering deploy ci
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin team service-account list
@@ -630,6 +769,9 @@ List a team's service accounts
 
 Usage:
   spin team service-account list <team> [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin team service-account list /engineering
@@ -689,7 +831,7 @@ Examples:
   spin team quota set /engineering/batch --priority low
 
 Flags:
-      --cores count         The cores its tree's running workspaces may hold, or inherit
+      --cores count         The vCPUs its tree's running workspaces may hold, or inherit
       --disk size           The disk every workspace of its tree not deleted may hold, with its unit (2TB), or inherit
       --memory size         The memory they may hold, with its unit (256GB), or inherit
       --priority priority   Low, normal or high: who gets a runner first and keeps its memory longest, or inherit

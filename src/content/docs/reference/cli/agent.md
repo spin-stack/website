@@ -17,8 +17,8 @@ T3 Code is the server that drives Claude Code and Codex from a browser: threads,
 and switching between them. The workspace's supervisor runs it on demand - the same server the
 dashboard's Agents opens - as the workspace's agent user, spin-agent-t3: no capability, its
 egress brokered and marked, given only path. It listens on the workspace's loopback alone, and
-your own SSH session forwards it here, so the UI is at http://127.0.0.1:3773 and
-the link printed pairs your browser with it. Closing the session, with Ctrl-C, ends the
+your own SSH session forwards it here: that server, and nothing else on its port. The UI is at
+http://127.0.0.1:3773, and the link printed pairs your browser with it. Closing the session, with Ctrl-C, ends the
 forwarding; the server goes on for half an hour with nothing asked of it and no chat running,
 then stops, and its threads stay in the agent's home on the disk. A workspace whose size
 includes the agent serves it from boot and keeps it serving while it runs, so this opens the
@@ -29,67 +29,15 @@ workspace with no project.
 
 Usage:
   spin agent <workspace> [path] [flags]
-  spin agent [command]
 
 Examples:
   spin agent demo
   spin agent demo /workspace/app --start
   spin agent demo --port 4000
 
-Commands:
-  home  The agent's homes: volumes that outlive their workspaces
-
 Flags:
   -i, --identity string   The SSH private key to log in with
       --port int          The port on this computer the session forwards T3 Code to (default 3773)
       --start             Start the workspace first if it is stopped
-
-Use "spin agent [command] --help" for more information about a command.
-```
-
-## spin agent home
-
-```
-An agent's home is a volume of its own, mounted at /home/spin-agent-t3 in the workspace: what
-T3 Code and Claude Code keep there - the chats - outlives the workspace. Erasing a workspace
-leaves its home yours, unmounted; a new workspace mounts it at its creation (spin workspace
-create --agent-home <id>) and finds the chats there.
-
-Usage:
-  spin agent home [command]
-
-Commands:
-  delete  Erase an agent home no workspace mounts: its chats, its key and its bytes
-  list    Your agent homes, and which workspace mounts each
-
-Use "spin agent home [command] --help" for more information about a command.
-```
-
-### spin agent home delete
-
-```
-Erase an agent home no workspace mounts: its chats, its key and its bytes
-
-Usage:
-  spin agent home delete <id> [flags]
-
-Examples:
-  spin agent home list
-  spin agent home delete home-8e4a
-
-Flags:
-  -y, --yes   Go ahead without asking
-```
-
-### spin agent home list
-
-```
-Your agent homes, and which workspace mounts each
-
-Usage:
-  spin agent home list [flags]
-
-Examples:
-  spin agent home list
 ```
 

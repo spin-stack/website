@@ -1,7 +1,7 @@
 ---
 title: "TeamService"
 metaTitle: "TeamService: procedures and fields | Spinbox API"
-description: "spin.v1.TeamService, 37 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.TeamService, 40 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -305,6 +305,24 @@ What the team's workspaces cost in the month in progress, each and summed, for t
 | `currency` | string | ISO 4217; every amount here is in millionths of it. |
 | `total` | [CostShare](/reference/api/types/#costshare) | Its workspaces, summed. |
 | `workspaces` | list of [WorkspaceShare](/reference/api/types/#workspaceshare) | Costliest first. |
+
+## GetTeamNetwork
+
+`POST /spin.v1.TeamService/GetTeamNetwork`
+
+What a team states of its workspaces' network and of the teams' below it: the policies they start under, and the sites its agents are allowed or nobody reaches. Any member reads it; its admins change it, within the policies a workspace of the team may run under. A change reaches the running workspaces that follow it at once.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `teamId` | string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `network` | [TeamNetwork](/reference/api/types/#teamnetwork) |  |
 
 ## GetTeamQuota
 
@@ -613,6 +631,43 @@ Makes everybody in the installation a member of the team, or stops adding people
 **Response**
 
 No fields: `{}`.
+
+## SetTeamSiteRule
+
+`POST /spin.v1.TeamService/SetTeamSiteRule`
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `teamId` | string |  |
+| `site` | string |  |
+| `rule` | [SiteRule](/reference/api/types/#siterule) |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `network` | [TeamNetwork](/reference/api/types/#teamnetwork) |  |
+
+## SetTeamStartingPolicies
+
+`POST /spin.v1.TeamService/SetTeamStartingPolicies`
+
+Naming none takes back what the team stated: its workspaces follow the teams above it.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `teamId` | string |  |
+| `networkPolicies` | list of string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `network` | [TeamNetwork](/reference/api/types/#teamnetwork) |  |
 
 ## TransferOwnership
 

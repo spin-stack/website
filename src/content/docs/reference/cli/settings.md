@@ -131,11 +131,14 @@ Delete your subscription's token
 Usage:
   spin settings subscription delete <anthropic|openai> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin settings subscription delete anthropic
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin settings subscription list
@@ -145,6 +148,9 @@ List the subscriptions you keep, and what their provider last answered
 
 Usage:
   spin settings subscription list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin settings subscription list
@@ -227,6 +233,9 @@ Delete a VS Code setting, so VS Code uses its own default
 Usage:
   spin settings vscode delete <key> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin settings vscode delete editor.fontSize
 ```
@@ -238,6 +247,9 @@ List your VS Code settings, each value as you typed it
 
 Usage:
   spin settings vscode list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin settings vscode list

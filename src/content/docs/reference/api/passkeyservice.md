@@ -1,7 +1,7 @@
 ---
 title: "PasskeyService"
 metaTitle: "PasskeyService: procedures and fields | Spinbox API"
-description: "spin.v1.PasskeyService, 4 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.PasskeyService, 5 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -82,6 +82,26 @@ Registers a passkey to the caller's account. The first is registered on their se
 | `clientDataJson` | string (byte) |  |
 | `authenticatorData` | string (byte) | AuthenticatorAttestationResponse.getAuthenticatorData: its attested credential data carries the credential's id and public key, a COSE_Key of one of BeginPasskeyCeremonyResponse.algorithms, which the control plane reads, as a browser's getPublicKey answers nothing for a kind it does not know. |
 | `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | An assertion of a passkey the account has, over a PASSKEY_PURPOSE_ADD_PASSKEY challenge naming this credential; unset for the account's first. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `passkey` | [Passkey](/reference/api/types/#passkey) |  |
+
+## RenamePasskey
+
+`POST /spin.v1.PasskeyService/RenamePasskey`
+
+Renames a passkey of the caller's, with an assertion of one of theirs over a challenge naming the passkey and its new name: the name is how its person tells it from their others, and a session alone changes no passkey of theirs.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string |  |
+| `name` | string | What it is called from now on; not empty. |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) |  |
 
 **Response**
 

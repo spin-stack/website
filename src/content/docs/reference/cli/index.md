@@ -38,9 +38,9 @@ Work in a workspace:
 Workspaces and what they hold:
   workspace   Create, start, stop and delete workspaces, and see why one is not running
   snapshot    Take, list, share and delete a workspace's snapshots
-  port        Publish a workspace's ports, and say who reaches them
+  port        Reach a workspace's ports, publish them, and say who reaches them
   project     Projects: a repository, and the workspace that opens it
-  task        Your agents' tasks, the ones the dashboard's Inbox lists
+  task        Your agents' tasks
 
 You and your team:
   login       Log in to an installation
@@ -72,6 +72,12 @@ Flags:
   -o, --output string      Output format: text, or json for a program ('spin help output') (default "text")
       --profile string     The login to use, or SPIN_PROFILE's when this flag is not given (default "default")
       --timeout duration   The longest spin waits for an answer or a state (default: SPIN_TIMEOUT, or each wait's own)
+  -y, --yes                Go ahead without asking, in a command that asks first
+
+More help:
+  spin help output      What -o json writes
+  spin help exit-codes  What each exit status means
+  spin help editors     How an editor opens a workspace, and where its server comes from
 
 Use "spin [command] --help" for more information about a command.
 ```
@@ -86,9 +92,9 @@ Use "spin [command] --help" for more information about a command.
 - [`spin agent`](/reference/cli/agent/): Run T3 Code in a workspace and use it from this computer
 - [`spin workspace`](/reference/cli/workspace/): Create, start, stop and delete workspaces, and see why one is not running
 - [`spin snapshot`](/reference/cli/snapshot/): Take, list, share and delete a workspace's snapshots
-- [`spin port`](/reference/cli/port/): Publish a workspace's ports, and say who reaches them
+- [`spin port`](/reference/cli/port/): Reach a workspace's ports, publish them, and say who reaches them
 - [`spin project`](/reference/cli/project/): Projects: a repository, and the workspace that opens it
-- [`spin task`](/reference/cli/task/): Your agents' tasks, the ones the dashboard's Inbox lists
+- [`spin task`](/reference/cli/task/): Your agents' tasks
 - [`spin login`](/reference/cli/login/): Log in to an installation
 - [`spin logout`](/reference/cli/logout/): End the profile's session and forget its login
 - [`spin whoami`](/reference/cli/whoami/): Show who this profile is logged in as

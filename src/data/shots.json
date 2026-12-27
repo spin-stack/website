@@ -1,6 +1,6 @@
 {
-	"release": "v20261213.02",
-	"commit": "d5f1cf6db463e768d748b6139e705928288621f6",
+	"release": "v20261227.01",
+	"commit": "91eb3582cbb1580f93d999fa63a4afaf76b172c4",
 	"shots": [
 		{
 			"name": "workspaces",

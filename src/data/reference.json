@@ -1,24 +1,24 @@
 {
 	"spin": {
-		"installs": "v20261213.02",
-		"commit": "d5f1cf6db463e768d748b6139e705928288621f6",
-		"tag": "v20261213.02",
-		"machine": "v20261211.03"
+		"installs": "v20261227.01",
+		"commit": "91eb3582cbb1580f93d999fa63a4afaf76b172c4",
+		"tag": "v20261227.01",
+		"machine": "v20261226.01"
 	},
 	"terraform": {
-		"commit": "ef3410ba7e6ea3d29eaf1d4caab6cff89e690908",
-		"release": "v20261123.01"
+		"commit": "0474641503737126aeb3e55a44c7d5918e60df91",
+		"release": "v20261225.01"
 	},
 	"brand": {
-		"commit": "70a55bb1de16644f07a101839e51e79b69d235e2"
+		"commit": "4d0144ad2636cb9dc33d99dedc1e2beb1f444258"
 	},
 	"counts": {
-		"built": 124,
+		"built": 130,
 		"partial": 0,
 		"notBuilt": 4,
 		"limits": 16,
-		"endToEnd": 110,
+		"endToEnd": 116,
 		"gap": 14
 	},
-	"openapiSha256": "b797be97eb6da4a3475e0853db3f92a55e096696c6c17a5484a8f2c6ad5d1e8b"
+	"openapiSha256": "8807b167137fde24649c61b81d7d1846a1412d118e2ddfa1dd0babb499cac585"
 }

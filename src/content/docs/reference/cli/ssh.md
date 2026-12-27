@@ -13,12 +13,12 @@ sidebar:
 ```
 Connect to a workspace via SSH.
 
-The connection is tunneled through the platform using WebSocket,
-so no direct network access to the workspace is required.
+The connection is tunneled through the platform, so it needs no network access to the workspace.
 
-It runs your ssh, which has to be OpenSSH 10.6 or newer: a workspace proves itself only with the
-post-quantum key ssh-mldsa44-ed25519, and an older ssh is refused before anything is asked
-of the workspace.
+It runs your ssh, OpenSSH 10.6 or newer: a workspace proves itself only with the post-quantum key
+ssh-mldsa44-ed25519, and an older ssh is refused before anything is asked of the workspace.
+Your SSH agent and your display stay here, whatever your ssh configuration gives each connection:
+root in a workspace could use them while you are connected. To forward the agent, add -- -A.
 
 A login at a terminal outlives its connection: spin connects again when a restore of the workspace
 resets it. It exits with the session's status, and with 255 when spin or ssh could not open it.
@@ -28,7 +28,7 @@ Usage:
 
 Examples:
   spin ssh demo
-  spin ssh demo -- -L 8080:localhost:80
+  spin ssh demo -- -v
 
 Flags:
   -i, --identity string     The SSH private key to log in with

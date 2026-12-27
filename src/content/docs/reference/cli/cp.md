@@ -14,8 +14,8 @@ sidebar:
 Copy files and directories, recursively, between this machine and a workspace.
 
 One of the two is <workspace>:<path>, a path in the workspace (relative to the user's
-home); the other is a path here. The copy is SFTP over the same brokered connection as
-'spin ssh', with the same key.
+home); the other is a path here. Your own scp makes the copy, over the connection 'spin ssh'
+opens and with the same key, so an error that starts with "scp:" is scp's.
 
 Usage:
   spin cp <from> <to> [flags]

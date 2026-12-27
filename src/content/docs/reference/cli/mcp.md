@@ -13,9 +13,12 @@ sidebar:
 ```
 Serve the Model Context Protocol on stdin and stdout, with the tools an agent works in
 workspaces with. It can create, show, start, stop and delete a workspace, run a command and read
-and write files in it, and publish a port. On a workspace whose size includes the desktop, it can
-see the screen (desktop_screenshot), click, type, press keys and scroll there (desktop_click,
-desktop_type, desktop_key, desktop_scroll), and read what its browser downloaded (desktop_files).
+and write files in it, and publish a port. On a workspace's desktop, it can
+see the screen (desktop_screenshot, desktop_tree, desktop_windows) and read what its browser
+downloaded (desktop_files). It can click, drag, type, press keys and scroll there (desktop_click,
+desktop_drag, desktop_type, desktop_key, desktop_scroll). It can open an app, bring a window to the
+front or close it (desktop_launch, desktop_focus, desktop_close), and copy and paste
+(desktop_clipboard).
 Each tool is one call to this installation's API, with
 this login's credential. A refused tool answers what the CLI would say, with the next steps as data:
 each step names the tool that takes it and its arguments, where one here does.

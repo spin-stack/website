@@ -1,7 +1,7 @@
 ---
 title: "spin task"
-metaTitle: "spin task: usage and flags | Spinbox CLI"
-description: "spin task: Your agents' tasks, the ones the dashboard's Inbox lists. Its usage and flags, from the CLI's own help."
+metaTitle: "spin task: Your agents' tasks | Spinbox CLI"
+description: "spin task: Your agents' tasks. Its usage and flags, from the CLI's own help."
 source: "spin:cmd/cli"
 editUrl: false
 sidebar:
@@ -12,9 +12,9 @@ sidebar:
 
 ```
 Each chat your agent ran in T3 Code is a task, kept past the workspace it ran in, and 'spin
-task new' gives an agent one. Its state is its kind, as the dashboard's Inbox places it (working,
-quiet, waiting for you, run failed), and what it asks of you while it waits. Done and snooze put one out of the
-Inbox, undo takes either back, and discard puts it away for good.
+task new' gives an agent one. Its state is its kind (working, quiet, waiting for you, run failed),
+and what it asks of you while it waits. Done takes one off your list of open tasks, undo takes that
+back, and discard puts it away for good.
 
 What a task asks of you is answered in T3 Code: 'spin agent <workspace>' opens it.
 
@@ -23,13 +23,12 @@ Usage:
 
 Commands:
   discard  Put a task away for good
-  done     Mark a task done, out of the Inbox
+  done     Mark a task done, off your list of open tasks
   events   What happened to a task, oldest first
   get      Show a task: where it is, what it asks of you, its workspace and pull request
   list     List your open tasks, newest first
   new      Give an agent a task: a chat it starts on the text, in a workspace of a project
-  snooze   Put a task out of the Inbox for a while
-  undo     Take back a task's done or snooze
+  undo     Take back a task's done
 
 Use "spin task [command] --help" for more information about a command.
 ```
@@ -47,13 +46,13 @@ Examples:
   spin task discard 0198c4f2-7a8b-7c3d-9e1f-2a3b4c5d6e7f
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin task done
 
 ```
-Mark a task done, in place of a snooze it had. 'spin task undo <task>' takes it back.
+Mark a task done. 'spin task undo <task>' takes it back.
 
 Usage:
   spin task done <task> [flags]
@@ -91,12 +90,15 @@ Examples:
 ## spin task list
 
 ```
-List your tasks that are neither done nor closed, newest first, each with its kind as the
-dashboard's Inbox has it (working, quiet, waiting for you, run failed) and what it asks of you. --done lists those done today, by this computer's clock, and --all every
-task but a discarded one, closed ones too.
+List your tasks that are neither done nor closed, newest first, each with its kind
+(working, quiet, waiting for you, run failed) and what it asks of you. --done lists those done
+today, by this computer's clock, and --all every task but a discarded one, closed ones too.
 
 Usage:
   spin task list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin task list
@@ -110,12 +112,20 @@ Flags:
 ## spin task new
 
 ```
-Give an agent a task: T3 Code starts a chat on the text, as the dashboard's New task does. It
-runs in your running workspace of --project, else your newest stopped one, else a new one, in the
-project's team; --fresh always makes a new one. '-' reads the text from standard input. The text
-goes through Spinbox to the workspace, which starts the chat, so no SSH key is needed. It waits
-until the workspace has the chat; 'spin task get' follows the task, and 'spin agent <workspace>'
-opens its chat.
+Give an agent a task: T3 Code starts a chat on the text. It runs in your running workspace of
+--project, else your newest stopped one, else a new one, in the project's team; one whose agent does
+not open is passed over. --fresh always makes a new one, as Start on the project's page does.
+--workspace sends it to that workspace of yours and no other, started again if it is stopped. '-'
+reads the text from standard input. The text goes through Spinbox to the workspace, which starts the
+chat, so no SSH key is needed. It waits until the workspace has the chat; 'spin task get' follows the
+task, and 'spin agent <workspace>' opens its chat.
+
+From inside a workspace it runs in that workspace, where it is of --project, and in a new one with
+--fresh or where you have none that would take it. Where another of yours would, it is refused: ask
+that from the dashboard, or with spin on your own computer.
+
+--github is how much of your GitHub account the agent has: 'spin workspace github' says what each
+is. The task runs in a workspace whose agent has just that, or full where you do not say.
 
 Usage:
   spin task new <text> [flags]
@@ -123,35 +133,25 @@ Usage:
 Examples:
   spin task new "Fix the flaky login test" --project qboot
   spin task new - --project qboot --ref release/2 --fresh < task.md
+  spin task new "Why is the login test flaky?" --project qboot --github read
+  spin task new "Now add a test for it" --workspace dev
 
 Flags:
       --fresh                Open a new workspace for it whatever you have of the project
-      --model string         The model it runs on, by slug (default: the project's own in T3 Code)
+      --github access        How much of your GitHub account the agent has: full, read or none (default: full)
+      --model string         The model it runs on, by slug (default: Claude Opus 5.5)
       --option stringArray   An option for the model, as id=value: effort=high (repeatable)
-      --project string       The project it works on, by slug or TEAM/SLUG (required)
+      --project string       The project it works on, by slug or TEAM/SLUG
       --provider string      The provider the agent runs on, by its id in T3 Code (codex, claudeAgent)
       --ref string           The branch or tag the workspace is at (default: the project's)
       --size string          The size a new workspace is made in, by name (default: the project's)
-```
-
-## spin task snooze
-
-```
-Put a task out of the Inbox for the duration given (2h, 90m, 48h), in place of a done it had.
-It comes back then, or sooner where it asks you something new. 'spin task undo <task>' takes it
-back now.
-
-Usage:
-  spin task snooze <task> <duration> [flags]
-
-Examples:
-  spin task snooze 0198c4f2-7a8b-7c3d-9e1f-2a3b4c5d6e7f 2h
+      --workspace string     The workspace of yours whose agent gets it, by name or id, in place of --project
 ```
 
 ## spin task undo
 
 ```
-Take back the last of a task's done and snooze, T3 Code's done too: it is in the Inbox again.
+Take back a task's done, T3 Code's too: it is an open task again.
 
 Usage:
   spin task undo <task> [flags]

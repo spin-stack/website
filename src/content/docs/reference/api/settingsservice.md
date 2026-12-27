@@ -56,7 +56,7 @@ No fields: `{}`.
 
 | Field | Type | What it is |
 |---|---|---|
-| `preferences` | list of [NotificationPreference](/reference/api/types/#notificationpreference) | One per event a person may be told of, in the order they are shown: an administrator's include the installation's. |
+| `preferences` | list of [NotificationPreference](/reference/api/types/#notificationpreference) | One per event a person may be told of, in the order they are shown: an administrator's include the installation's kinds their roles are told of. |
 | `emailConfigured` | boolean |  |
 
 ## GetUserSettings

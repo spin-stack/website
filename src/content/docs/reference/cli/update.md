@@ -14,13 +14,15 @@ sidebar:
 An installation serves a CLI of its own release alone. This asks yours which it runs, pulls
 that release's CLI, and replaces this one once the release's signature and provenance say it is
 what the release workflow built. Whichever release it runs is the one installed, an older one
-included: it is the only one it serves.
+included: it is the only one it serves. Where this one is not yours to replace, it is kept in your
+cache directory: run the 'sudo install' this prints, or, inside a workspace, go on as you were.
 
 It needs no login, only the installation, named as 'spin login' names it: --endpoint,
 SPIN_ENDPOINT, the profile's, the workspace's own installation (inside a workspace), and
 https://app.spinbox.dev.
 
-A command the installation refuses for a CLI behind it does this by itself and runs again.
+A command the installation refuses for a CLI behind it does this by itself and runs again. One
+that had read its input says so instead, since none of it is left.
 
 Usage:
   spin update [flags]

@@ -21,10 +21,10 @@ curl -s https://app.example.com/spin.v1.WorkspaceService/ListWorkspaces \
 
 ## Services
 
-- [TaskService](/reference/api/taskservice/): TaskService is a person's agent tasks, as the Inbox reads and puts them away: their own, the. owner's of the workspace each ran in. A key bound to a team or projects reaches the tasks of. those alone. A team's tasks have no procedure yet.
+- [TaskService](/reference/api/taskservice/): TaskService is a person's agent tasks, read and put away by their person: their own, the. owner's of the workspace each ran in. A key bound to a team or projects reaches the tasks of. those alone. A team's tasks have no procedure yet.
 - [PasskeyService](/reference/api/passkeyservice/): PasskeyService is a person's passkeys: WebAuthn credentials of their account, under the. installation's base domain (internal/passkey). A passkey signs a challenge the control plane. issued, never a document: what turns a session into a key that logs in (SSHKeyService.AddSSHKey) is an assertion of one, so a session alone - stolen, or an agent's - is no shell.
 - [AuthService](/reference/api/authservice/): 20 procedures
-- [TeamService](/reference/api/teamservice/): 37 procedures
+- [TeamService](/reference/api/teamservice/): 40 procedures
 - [SettingsService](/reference/api/settingsservice/): 9 procedures
 - [ProjectService](/reference/api/projectservice/): ProjectService is the teams' projects (spin#720, spin#2673): a repository and the shape of the. workspace that opens it (CreateWorkspaceRequest.project_id). A project belongs to one team, and. who may do what with it is where they stand to that team (projects.Place): the members of the. team and of every team below it see it and open workspaces from it; its members make projects. in it, where the installation lets everybody (the setting project_creation); its admins and. owners change and delete them and run their prebuilds. The instance's admins do all of it. A. project the caller does not reach is not found; one they see and may not change is refused for. their role in its team.
 - [AdminService](/reference/api/adminservice/): AdminService manages installation-wide settings, user management, and sizes. Only accessible to instance administrators.
@@ -38,5 +38,5 @@ curl -s https://app.example.com/spin.v1.WorkspaceService/ListWorkspaces \
 - [SetupService](/reference/api/setupservice/): SetupService handles initial platform setup and admin bootstrap. Most endpoints require admin authentication, except GetSetupStatus and PasswordLogin.
 - [ShareService](/reference/api/shareservice/): Who may create a workspace from a snapshot besides its owner: the people it is shared with, or the. whole of its team. A snapshot is used in its team and nowhere else: by who can have a workspace. there, which for a project's are the team's members and those of the teams below it. Nobody else is. in a personal team, so its snapshots are shared with nobody.
 - [SSHKeyService](/reference/api/sshkeyservice/): SSHKeyService is the keys that log in as the person, to every workspace that lets them in: a key. of their own, for good, or a browser's or a CLI's enrolled for twelve hours. Each is added with an. assertion of a passkey of theirs (PasskeyService), so a session alone adds none.
-- [WorkspaceService](/reference/api/workspaceservice/): 68 procedures
+- [WorkspaceService](/reference/api/workspaceservice/): 78 procedures
 - [Types](/reference/api/types/): every message and enum the procedures name

@@ -18,30 +18,39 @@ network access to the workspace. Its standard input, output and error are connec
 yours, and its exit status becomes this command's exit status. A failure of spin's own, before
 or around the command, exits 255, as ssh's does.
 
+It runs in the project's checkout, where a terminal opened on the workspace is, and in
+/workspace where the workspace has no project. -w names another directory, and nothing runs where
+that one is not there.
+
 A terminal is allocated when both ends are one - so an interactive program works and a
 pipeline does not get control characters in its data. Force either with --tty/--no-tty.
 
 --detach starts the command under systemd in the workspace and prints its run id: it goes on
 after this command ends, and its output and error, merged, are kept on the workspace's disk.
 --attach <id> prints that output from the start and follows it until the run ends, with its
-exit status. 'systemctl stop spin-exec-<id>' in the workspace stops it.
+exit status. --status <id> answers at once whether it is running, has exited and with what,
+or was stopped, with the last lines of its output. --kill <id> stops it.
 
 Usage:
   spin exec <workspace> -- <command> [args...] [flags]
 
 Examples:
-  spin exec demo -- ls -la
-  spin exec demo -w /srv/app -- git status
+  spin exec demo -- git status
+  spin exec demo -w /srv/app -- ls -la
   spin exec demo --detach -w /srv/app -- make release
+  spin exec demo --status 3f9a1c2b7e4d -o json
 
 Flags:
       --attach string       Print a detached run's output until it ends, and exit with its status
   -d, --detach              Start the command, print its run id and leave it running
   -i, --identity string     The SSH private key to log in with
+      --kill string         Stop a detached run
+      --lines uint          How many of the run's last lines --status shows (default 20)
   -u, --login-user string   The user in the workspace to run the command as (default "root")
       --no-tty              Give the command no terminal
       --start               Start the workspace first if it is stopped
+      --status string       Say whether a detached run is running or how it ended, with its last lines, without waiting
   -t, --tty                 Give the command a terminal, even when spin is not run in one
-  -w, --workdir string      The directory to run the command in
+  -w, --workdir string      The directory to run the command in (default: the project's checkout)
 ```
 

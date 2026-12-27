@@ -1,7 +1,7 @@
 ---
 title: "WorkspaceService"
 metaTitle: "WorkspaceService: procedures and fields | Spinbox API"
-description: "spin.v1.WorkspaceService, 68 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.WorkspaceService, 78 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -14,7 +14,7 @@ sidebar:
 
 `POST /spin.v1.WorkspaceService/ActOnDesktop`
 
-Click, type, press keys or scroll on a running workspace's desktop, for its owner on a key that holds desktop:control: as the desktop's user, an agent's, in whatever sites its browser is logged in to. Recorded and holding the workspace awake as ScreenshotDesktop is.
+Click, drag, type, press keys, scroll, open an app, focus or close a window, or copy a text on a running workspace's desktop, for its owner on a key that holds desktop:control: as the desktop's user, an agent's, in the project, whose files and terminal the desktop opens, and whatever sites its browser is logged in to. Recorded and holding the workspace awake as ScreenshotDesktop is.
 
 **Request**
 
@@ -26,10 +26,37 @@ Click, type, press keys or scroll on a running workspace's desktop, for its owne
 | `type` | [DesktopType](/reference/api/types/#desktoptype) |  |
 | `key` | [DesktopKey](/reference/api/types/#desktopkey) |  |
 | `scroll` | [DesktopScroll](/reference/api/types/#desktopscroll) |  |
+| `drag` | [DesktopDrag](/reference/api/types/#desktopdrag) |  |
+| `launch` | [DesktopLaunch](/reference/api/types/#desktoplaunch) |  |
+| `focus` | [DesktopFocus](/reference/api/types/#desktopfocus) |  |
+| `close` | [DesktopClose](/reference/api/types/#desktopclose) |  |
+| `copy` | [DesktopCopy](/reference/api/types/#desktopcopy) |  |
 
 **Response**
 
 No fields: `{}`.
+
+## AllowAgentSite
+
+`POST /spin.v1.WorkspaceService/AllowAgentSite`
+
+Allow a workspace's agent one site over HTTPS, while it runs. Whoever may change the workspace's policies may, and never past them: a site they do not let the person reach is refused, naming the policy that would.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `site` | string |  |
+| `threadId` | string | The agent's thread whose chat this is allowed over (AgentThread.id), which is told once the site is in force: one message in Spinbox's own words, so the agent goes on by itself. Once for each time the site is allowed, however often it is asked; one at work, when its run ends within five minutes, and never one waiting on its person's answer. Empty tells nobody. It asks for what opening the chat asks for too. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [Workspace](/reference/api/types/#workspace) |  |
+| `notApplied` | string | Empty when the agent reaches the site now, as the workspace's runner answered. Otherwise why it does not yet, and when it will: what tells an agent to try again waits for empty here, or for the site's in_force in ListAgentSites. |
+| `agentNotTold` | string | Why the request's thread was not told, in words: its person has to write to it. Empty where it was told or needs no telling, where none was named, and while the site is not in force. |
 
 ## AttachVSCodeServer
 
@@ -102,27 +129,29 @@ Whether a published port's name is one this installation serves, whoever may rea
 
 `POST /spin.v1.WorkspaceService/CheckRepositoryReach`
 
-Whether a workspace of a project the caller opens would clone its repository with the account they connected on its forge: the check CreateWorkspace refuses a project's open by (FORGE_NOT_CONNECTED, FORGE_APP_NOT_INSTALLED), asked when a project is chosen, before Create is pressed, so the page offers the step first. It makes nothing, and CreateWorkspace refuses the same open whether this was asked or not.
+Whether a workspace of a project the caller opens would clone its repository with the account they connected on its forge: the check CreateWorkspace refuses a project's open by (FORGE_NOT_CONNECTED, FORGE_APP_NOT_INSTALLED, REPOSITORY_UNREACHABLE), asked when a project is chosen, before Create is pressed, so the page offers the step first. It makes nothing, and CreateWorkspace refuses the same open whether this was asked or not.
 
 **Request**
 
 | Field | Type | What it is |
 |---|---|---|
 | `projectId` | string | The project a create would open, one the caller sees. |
+| `size` | string | What the create would name beside it, as CreateWorkspaceRequest has them: the policies of the size, and how much of the caller's account the agent has, decide whether the clone is signed. It is asked of the project's own ref. |
+| `agentForgeAccess` | [AgentForgeAccess](/reference/api/types/#agentforgeaccess) |  |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
 | `refusal` | string | Why CreateWorkspace would refuse it, in the words it would use. |
-| `refusalReason` | [RefusalReason](/reference/api/types/#refusalreason) | The reason that refusal carries: FORGE_NOT_CONNECTED or FORGE_APP_NOT_INSTALLED. |
-| `nextStep` | [NextStep](/reference/api/types/#nextstep) | What the caller does about it: CONNECT_FORGE or INSTALL_FORGE_APP. |
+| `refusalReason` | [RefusalReason](/reference/api/types/#refusalreason) | The reason that refusal carries: FORGE_NOT_CONNECTED, FORGE_APP_NOT_INSTALLED or REPOSITORY_UNREACHABLE. |
+| `nextStep` | [NextStep](/reference/api/types/#nextstep) | What the caller does about it: CONNECT_FORGE, INSTALL_FORGE_APP or ASK_FOR_REPOSITORY_ACCESS. Unset where refusal alone says it: what the create names, or what somebody else changes. |
 
 ## CloneWorkspace
 
 `POST /spin.v1.WorkspaceService/CloneWorkspace`
 
-Clone a running workspace: a snapshot of its disk, published, and a workspace created from it with the source's team, project and ref, network policies and environment, and its size or the one asked for, owned by the caller. Disk only: a clone has an identity of its own, so no memory goes with it. The snapshot stays, as the clone's floor. Answers once the clone exists, which takes as long as publishing the source's disk.
+Clone a running workspace: a snapshot of its disk, published, and a workspace created from it with the source's team, project and ref, network policies and environment, and its size or the one asked for, owned by the caller. Disk only: a clone has an identity of its own, so no memory goes with it. The snapshot stays, as the clone's floor. Answers once the clone exists, which takes as long as publishing the source's disk. Its agent has as much of the owner's account on a forge as the source's, so a key bound to a workspace whose agent has less is refused.
 
 **Request**
 
@@ -131,13 +160,14 @@ Clone a running workspace: a snapshot of its disk, published, and a workspace cr
 | `workspaceId` | string |  |
 | `name` | string | The clone's name; generated when empty. |
 | `size` | string | The clone's size, by name; empty for the source's own. Asked for, it is how a workspace that holds more than it uses comes down with its disk (NEXT_STEP_KIND_CLONE_AT_SIZE): a size that is not one, or is disabled, is refused before the source is snapshotted. |
+| `snapshotId` | string | A published snapshot of the source the clone is made of, holding the disk as it was then; empty for the source's disk now, snapshotted for the clone. |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
 | `workspace` | [Workspace](/reference/api/types/#workspace) |  |
-| `snapshot` | [Snapshot](/reference/api/types/#snapshot) | The source's snapshot the clone was made from, which stays as the clone's floor. |
+| `snapshot` | [Snapshot](/reference/api/types/#snapshot) | The source's snapshot the clone was made from, taken for it or the one named, which stays as the clone's floor. |
 
 ## CreateSnapshot
 
@@ -179,30 +209,14 @@ Create a new workspace
 | `projectId` | string | A project the caller sees: the workspace is the project's - its image and policies, which the request then names neither of, and its size unless size names another - in the project's team, whoever opens it, so that team's secrets, model keys and policies are the workspace's; and its guest clones the project's repository at ref, the project's own when empty. Refused while the repository is on a forge the installation connects to (ForgeService) and the caller has not connected their account there. |
 | `ref` | string |  |
 | `requestId` | string | Optional, at most 128 bytes: the client's key for this create, so a retry after an answer it never got is answered with the workspace the first attempt made. The same key with another request is refused (FAILED_PRECONDITION). |
-| `agentVolumeId` | string | Optional: an agent's home of the caller's to mount (ListAgentVolumes), one no workspace mounts now - the history of a workspace since erased, found again in this one. Empty makes the workspace a new one. Refused while no host has room: a workspace that waits for a host gets its new home when it is placed, and mounts none it was named. |
 | `lasts` | `Duration` | Optional: how long it lasts from now before it is erased with its disk and snapshots, past the trash (Workspace.ends_at): at least a minute, and at most the installation's workspace_end_max_minutes, which at 0 gives no workspace an end. Unset is no end. A workspace with an end is erased by a delete before it too: it never goes to the trash. |
+| `agentForgeAccess` | [AgentForgeAccess](/reference/api/types/#agentforgeaccess) | Optional: how much of its owner's account on a forge its agent has. Of a project's workspace too, whose policies are the project's: this narrows what they give. A key bound to a workspace gives what that workspace's agent has where it names none, and is refused more; a login's names none. |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
 | `workspace` | [Workspace](/reference/api/types/#workspace) |  |
-
-## DeleteAgentVolume
-
-`POST /spin.v1.WorkspaceService/DeleteAgentVolume`
-
-Erase an agent home no workspace mounts: its volume, its key and its bytes.
-
-**Request**
-
-| Field | Type | What it is |
-|---|---|---|
-| `id` | string |  |
-
-**Response**
-
-No fields: `{}`.
 
 ## DeleteSnapshot
 
@@ -263,11 +277,32 @@ Compare two of a workspace's snapshots file by file.
 | `changes` | list of [FileChange](/reference/api/types/#filechange) | Every change from one snapshot to the other, a directory before what is under it. |
 | `truncated` | boolean | truncated says there are more changes than one answer carries. |
 
+## DisallowAgentSite
+
+`POST /spin.v1.WorkspaceService/DisallowAgentSite`
+
+Take it back. The connections it opened are closed.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `site` | string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [Workspace](/reference/api/types/#workspace) |  |
+| `notApplied` | string | Why the machine still lets the agent reach it, and when it will not; empty when it does not. |
+| `stillAllowedAt` | list of [RuleLevel](/reference/api/types/#rulelevel) | The levels that still allow the site: the agent reaches it until it is taken back there too. |
+
 ## EnsureAgentWorkspace
 
 `POST /spin.v1.WorkspaceService/EnsureAgentWorkspace`
 
-A workspace of a project for the caller's agent to work in, in the project's team: the one of theirs at the ref that runs or is on its way up, else the newest of those that is stopped - started again - else a new one, made as CreateWorkspace makes a project's, from its prebuild where one is ready. fresh asks for a new one whatever there is: a task kept apart. With a thread, the task the person sent is made with it. Answers once it is chosen, started or made; how its start goes is the workspace's progress, as for any other.
+A workspace of a project for the caller's agent to work in, in the project's team: of those of theirs at the ref whose agent opens (GetAgentReadiness), the one that runs or is on its way up, else the newest that is stopped - started again - else a new one, made as CreateWorkspace makes a project's, from its prebuild where one is ready. fresh asks for a new one whatever there is: a task kept apart. A new one whose agent would not open is refused before it is made. It makes no task: TaskService.StartTask does, choosing by this rule. Answers once it is chosen, started or made; how its start goes is the workspace's progress, as for any other. With preview, answers the choice and does nothing, which is how a client says where a task would run.
 
 **Request**
 
@@ -275,11 +310,11 @@ A workspace of a project for the caller's agent to work in, in the project's tea
 |---|---|---|
 | `projectId` | string | A project the caller sees, as CreateWorkspace's project_id. The workspace is in its team. |
 | `fresh` | boolean | A new workspace whatever the caller has of the project: a task kept apart from the others. The caller's UserSettings.workspace_per_task asks it of every request. |
-| `requestId` | string | As CreateWorkspace's: a retry after an answer never got is answered with the workspace the first attempt made, rather than a second one, and makes no second task. |
+| `requestId` | string | As CreateWorkspace's: a retry after an answer never got is answered with the workspace the first attempt made, rather than a second one. |
 | `ref` | string | The ref, the project's own when empty, as CreateWorkspace's. Only a workspace opened at it is chosen: one at another ref is another checkout, so a new one is opened at this one. |
 | `size` | string | The size, as CreateWorkspace's. One other than the project's is a new workspace at it: one chosen is at the project's. |
-| `threadId` | string | The thread of the person's task in T3 Code, named by the client before T3 Code makes it: at most 64 bytes of printable text. With it the task is made, starting, in the workspace answered, and the first index of that workspace that names the thread opens it (Task.phase). |
-| `modelSelection` | [AgentModelSelection](/reference/api/types/#agentmodelselection) | The model the person chose for the task, which it says until its thread is reported. Only with thread_id. |
+| `preview` | boolean | The answer without the doing: the outcome, and the workspace a task would go to, as is (none where one would be made), with nothing started, made or recorded. Refused as the request itself would be until its choice; what a start or a make then refuses on its own, a team's quota or a person's first passkey, is not asked. A client says with it where a task would run before it is sent, rather than choosing again by a rule of its own. |
+| `agentForgeAccess` | [AgentForgeAccess](/reference/api/types/#agentforgeaccess) | How much of the caller's account on a forge the agent has. Only a workspace that gives it just as much is chosen, and a new one is made with it: none named is WRITE, so a workspace its owner narrowed is chosen only by a request that says so. With a key bound to a workspace, none named is what that workspace's agent has, and more is refused. |
 
 **Response**
 
@@ -430,27 +465,6 @@ What deleting a workspace would do, asked before it is done: what goes to the tr
 | `trashDays` | integer (int32) | How many days the delete keeps the workspace in the trash; 0 is an erase now - the installation keeps no trash, or permanently was asked. |
 | `effects` | list of [DeletionEffect](/reference/api/types/#deletioneffect) | Everything the delete does to what the workspace has, ordered erased, trashed, kept. Only what this workspace has: one with no snapshot is told nothing of snapshots. |
 
-## GetWorkspaceEgress
-
-`POST /spin.v1.WorkspaceService/GetWorkspaceEgress`
-
-What a running workspace has actually reached beyond the node.
-
-**Request**
-
-| Field | Type | What it is |
-|---|---|---|
-| `workspaceId` | string |  |
-
-**Response**
-
-| Field | Type | What it is |
-|---|---|---|
-| `destinations` | list of [ObservedDestination](/reference/api/types/#observeddestination) | Most traffic first, so what an allowlist has to carry is at the top. |
-| `lookups` | list of [ResolverLookup](/reference/api/types/#resolverlookup) | The workspace's recent lookups its host's resolver did not answer as asked, newest first: "it cannot resolve github.com" is an upstream failing, a name pointing into the node being removed, or a query type refused, and this says which. Answered lookups are not kept. |
-| `refused` | list of [RefusedDestination](/reference/api/types/#refuseddestination) | What the host's drops refused the workspace in the last hour, most packets first: the node's own networks, or what none of its policies allows. The other half of destinations, and what a policy that is too narrow looks like from outside the machine. |
-| `brokered` | list of [BrokeredRequest](/reference/api/types/#brokeredrequest) | The workspace's recent requests to names its policies broker with an injection, newest first: what the host's egress proxy set a header on, and what it refused and why. A brokered name no rule injects on is relayed byte for byte and leaves no request here. |
-
 ## GetWorkspaceHistory
 
 `POST /spin.v1.WorkspaceService/GetWorkspaceHistory`
@@ -519,6 +533,11 @@ What every party believes about one workspace, and where they disagree.
 | `failure` | [WorkspaceFailure](/reference/api/types/#workspacefailure) | Which part failed, when state = FAILED; failure_reason is the detail. Workspace.failure. |
 | `injections` | list of [InjectionStatus](/reference/api/types/#injectionstatus) | Each header a brokered rule of the workspace's policies sets, and whether what it is set from is there to set: a request to a brokered name is refused when it is not, and this is where that is seen from outside the machine. |
 | `network` | list of [WorkspaceNetworkStatus](/reference/api/types/#workspacenetworkstatus) | The policies the workspace's network is under (Workspace.network_policies), in their order, and whether each is declared and installed on its host. Empty for a workspace with no tag, which reaches anything beyond its host's own networks. |
+| `attestation` | [WorkspaceAttestation](/reference/api/types/#workspaceattestation) | What the installation last proved of the kernel of a workspace that boots shirudo (Workspace.shirudo); unset for one that does not. |
+| `idle` | [WorkspaceIdle](/reference/api/types/#workspaceidle) | What the control plane holds of its use, from its host's last minutes of reports; unset where its host has not reported it lately, which is every workspace that does not run. |
+| `startResumes` | boolean | Its next start resumes the memory it was suspended with, and what it is STOPPING for is a suspension that kept its memory: Workspace.start_resumes and Workspace.suspending, so its state is said as every list says it (TestEveryAnswerThatSaysAWorkspacesStateSaysHowItRests). |
+| `suspending` | boolean |  |
+| `resuming` | boolean | What its start under way is for is a resume of memory: Workspace.resuming. |
 
 ## GetWorkspaceUsage
 
@@ -587,6 +606,25 @@ Keep a running workspace awake for a while: neither the idle suspension nor the 
 |---|---|---|
 | `workspace` | [Workspace](/reference/api/types/#workspace) |  |
 
+## ListAgentSites
+
+`POST /spin.v1.WorkspaceService/ListAgentSites`
+
+The sites a workspace's agent is allowed, and those blocked for the workspace, where each was stated, and whether each is in force on its machine now. It answers for a workspace that is not running too.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `sites` | list of [AgentSite](/reference/api/types/#agentsite) |  |
+| `blocked` | list of [AgentSite](/reference/api/types/#agentsite) | The sites blocked for the whole workspace, its person and its agent, with the levels that block each. None of them is in sites, whatever allows it. in_force is whether its runner keeps them from it now. |
+
 ## ListAgentThreads
 
 `POST /spin.v1.WorkspaceService/ListAgentThreads`
@@ -606,22 +644,7 @@ The agent's threads - T3 Code's chats - as the workspace's supervisor last repor
 | `environmentId` | string | environment_id is T3 Code's id for the workspace's server: a thread's page in its web client is /&lt;environment_id>/&lt;thread id>, served at the port `spin agent` forwards. |
 | `threads` | list of [AgentThread](/reference/api/types/#agentthread) | Newest first. |
 | `reportedAt` | `Timestamp` | reported_at is when the supervisor last sent the index; unset where it never has - a workspace that ran no agent. |
-
-## ListAgentVolumes
-
-`POST /spin.v1.WorkspaceService/ListAgentVolumes`
-
-The caller's agent homes: the volume each workspace of theirs mounts at /home/spin-agent-t3, which outlives the workspace - its chats, its sessions - and which another workspace mounts at its creation (CreateWorkspaceRequest.agent_volume_id).
-
-**Request**
-
-No fields: `{}`.
-
-**Response**
-
-| Field | Type | What it is |
-|---|---|---|
-| `volumes` | list of [AgentVolume](/reference/api/types/#agentvolume) |  |
+| `notTold` | list of [AgentNotTold](/reference/api/types/#agentnottold) | The Allows pressed over a chat while its agent worked or waited, whose agent was then not told: its person has to write to it. Each is said until its chat is at work again, or for an hour. |
 
 ## ListDeletedWorkspaces
 
@@ -662,6 +685,7 @@ The workspace's log of the calls made to its desktop, for its owner on a key tha
 | `calls` | list of [TimelineEvent](/reference/api/types/#timelineevent) | Newest first. Each is a workspace_desktop audit entry: its details are the call and its arguments - what was typed as its characters alone, never its words - and who asked: opened_by api_key with api_key_id, or session. |
 | `page` | [PageResponse](/reference/api/types/#pageresponse) |  |
 | `keptDays` | integer (int32) | kept_days is how long a call is kept: before it, none is the log gone, not nothing done. |
+| `recorded` | list of [DesktopCallRecorded](/reference/api/types/#desktopcallrecorded) | Where each of these calls that was recorded is in its recording. |
 
 ## ListDesktopDownloads
 
@@ -681,6 +705,47 @@ The files the browser of a running workspace's desktop downloaded, in its user's
 |---|---|---|
 | `files` | list of [DesktopDownload](/reference/api/types/#desktopdownload) | Newest first, at most 1000. |
 | `more` | boolean | more is that there were files past the ones listed. |
+
+## ListDesktopRecordings
+
+`POST /spin.v1.WorkspaceService/ListDesktopRecordings`
+
+The recordings of a running workspace's desktop, for its owner on a key that holds desktop:view: MP4 files on the workspace's own disk, which whoever is root there can change or remove. Recorded as ScreenshotDesktop is.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `recordings` | list of [DesktopRecording](/reference/api/types/#desktoprecording) | Newest first, at most 1000. |
+| `more` | boolean | more is that there were recordings past the ones listed. |
+
+## ListDesktopWindows
+
+`POST /spin.v1.WorkspaceService/ListDesktopWindows`
+
+The windows open on a running workspace's desktop, with the title and the place of each, for its owner on a key that holds desktop:view. Recorded and holding the workspace awake as ScreenshotDesktop is.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `width` | integer | width is the width of the screenshot the boxes are in, as ScreenshotDesktopRequest asks one: zero is the screen's own pixels. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `windows` | list of [DesktopWindow](/reference/api/types/#desktopwindow) | In the order they were opened, at most 200. |
+| `more` | boolean | more is that there were windows past the ones listed. |
+| `screenWidth` | integer | The screen's own size. |
+| `screenHeight` | integer |  |
 
 ## ListExposedPorts
 
@@ -789,24 +854,51 @@ The people who log in to a workspace besides its owner, oldest invitation first.
 |---|---|---|
 | `guests` | list of [WorkspaceGuest](/reference/api/types/#workspaceguest) |  |
 
-## ListWorkspaceQuarantineDenials
+## ListWorkspaceRefusalDetails
 
-`POST /spin.v1.WorkspaceService/ListWorkspaceQuarantineDenials`
+`POST /spin.v1.WorkspaceService/ListWorkspaceRefusalDetails`
 
-What a workspace attempted past its policy: the refusals its supervisor reported, newest first - an administrator's reading of what was tried while it was held.
+The same of any workspace, by boot and by caller, each with its details: an administrator's to read.
 
 **Request**
 
 | Field | Type | What it is |
 |---|---|---|
-| `workspaceId` | string | The workspace's id. |
-| `limit` | integer (int32) | How many of the newest to answer; the newest first. |
+| `workspaceId` | string | The workspace's id, and the rest as in ListWorkspaceRefusalsRequest. |
+| `since` | `Timestamp` |  |
+| `source` | string |  |
+| `reason` | string |  |
+| `limit` | integer (int32) |  |
 
 **Response**
 
 | Field | Type | What it is |
 |---|---|---|
-| `denials` | list of [QuarantineDenial](/reference/api/types/#quarantinedenial) | Newest first. |
+| `refusals` | list of [WorkspaceRefusal](/reference/api/types/#workspacerefusal) | The last told of first, each with its details. |
+| `truncated` | boolean |  |
+
+## ListWorkspaceRefusals
+
+`POST /spin.v1.WorkspaceService/ListWorkspaceRefusals`
+
+What the kernel protection of a workspace's machine refused, added up by source and reason, the last told of first: what its owner reads of it. Who was refused is an administrator's to read (ListWorkspaceRefusalDetails), and what its network policies refuse is ListWorkspaceTraffic's.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string | The workspace, by id or by name. |
+| `since` | `Timestamp` | Only what the installation was told more of from then on, each with its whole count. |
+| `source` | string | Only this source's, and only for this reason. Empty is any. |
+| `reason` | string |  |
+| `limit` | integer (int32) | How many to answer: 100 where it is not said, 500 at most. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `refusals` | list of [WorkspaceRefusal](/reference/api/types/#workspacerefusal) | The last told of first. |
+| `truncated` | boolean | There are more than limit. |
 
 ## ListWorkspaceTimeline
 
@@ -830,6 +922,34 @@ What happened to a workspace, newest first, between two instants: its own events
 | `events` | list of [TimelineEvent](/reference/api/types/#timelineevent) |  |
 | `page` | [PageResponse](/reference/api/types/#pageresponse) |  |
 | `keptDays` | integer (int32) | kept_days is how long what the timeline reads is kept: before it, an empty timeline is the records gone, not nothing having happened. |
+
+## ListWorkspaceTraffic
+
+`POST /spin.v1.WorkspaceService/ListWorkspaceTraffic`
+
+What a workspace did on the network, while it runs and after: its lookups, its connections and the requests the egress proxy opened, each with what became of it. A path is in no other answer.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `from` | `Timestamp` | A day before to, where not set. At most 31 days before it. |
+| `to` | `Timestamp` | Now, where not set. |
+| `name` | string | Any part of a name or an address. |
+| `results` | list of [TrafficResult](/reference/api/types/#trafficresult) | Only rows that ended so; none is every one. |
+| `answeredLookups` | boolean | The lookups that were answered too: beside each is the connection it was for. |
+| `page` | [PageRequest](/reference/api/types/#pagerequest) |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `rows` | list of [TrafficRow](/reference/api/types/#trafficrow) |  |
+| `page` | [PageResponse](/reference/api/types/#pageresponse) |  |
+| `keptMissing` | string | Why no row is of the log store, in words; empty where it answered. The rows are then what the workspace's runner still holds. |
+| `liveMissing` | string | Why no row is of the workspace's runner, in words; empty where it answered, or where the workspace is not running. A row then comes a minute or two after what it says. |
+| `open` | list of [TrafficRow](/reference/api/types/#trafficrow) | The connections that are open now and that the request asks for, the last to begin first: with the first page of what goes up to now, and not counted in its size. at is when each began, and its end is a row of the same id. Those alike are one row, and its count how many are open. |
 
 ## ListWorkspaceUsage
 
@@ -938,6 +1058,25 @@ Hold a workspace in quarantine: an administrator's decision, held until one rele
 | `state` | [WorkspaceState](/reference/api/types/#workspacestate) |  |
 | `quarantineHeld` | boolean | Held, as Workspace.quarantine_held: a running workspace answers STOPPING, and this is what says the stop is the quarantine's. |
 
+## ReadDesktopClipboard
+
+`POST /spin.v1.WorkspaceService/ReadDesktopClipboard`
+
+The text on a running workspace's desktop's clipboard, for its owner on a key that holds desktop:control, which is made with their passkey, and not desktop:view: whoever watches their desktop has what they copied on their own machine put there at their next click on it. Recorded, as that it was read, and holding the workspace awake as ScreenshotDesktop is.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `text` | string | At most 32 KiB; empty where nothing was copied. |
+| `more` | boolean | more is that there was more of it. |
+
 ## ReadDesktopDownload
 
 `POST /spin.v1.WorkspaceService/ReadDesktopDownload`
@@ -958,6 +1097,49 @@ Read one of the files ListDesktopDownloads lists, as ScreenshotDesktop is asked 
 |---|---|---|
 | `content` | string (byte) | At most 2 MiB from the offset asked, and none past the file's end. |
 | `size` | string (int64) | The file's whole size: more past offset and content is read from where this read ended. |
+
+## ReadDesktopRecording
+
+`POST /spin.v1.WorkspaceService/ReadDesktopRecording`
+
+Read one of the recordings ListDesktopRecordings lists, in pieces, as ReadDesktopDownload reads a download.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `name` | string | name is a recording's, as ListDesktopRecordings lists it. |
+| `offset` | string (int64) | offset is where to read from: a recording larger than one read is read in pieces. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `content` | string (byte) | At most 2 MiB from the offset asked, and none past the recording's end. |
+| `size` | string (int64) | The recording's whole size: more past offset and content is read from where this read ended. |
+
+## ReadDesktopTree
+
+`POST /spin.v1.WorkspaceService/ReadDesktopTree`
+
+What is on a running workspace's desktop as elements - each button, field and line of text with its name, what it holds and where it is - for its owner on a key that holds desktop:view: what ScreenshotDesktop shows, to be read and acted on without its pixels. Recorded and holding the workspace awake as it does.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `width` | integer | width is the width of the screenshot the boxes are in, as ScreenshotDesktopRequest asks one: zero is the screen's own pixels. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `elements` | list of [DesktopElement](/reference/api/types/#desktopelement) | Those on the screen, in the order their programs hold them. |
+| `more` | boolean | more is that there were elements past the ones answered, or a program that did not answer. |
+| `screenWidth` | integer | The screen's own size. |
+| `screenHeight` | integer |  |
 
 ## RecoverWorkspace
 
@@ -981,6 +1163,10 @@ Re-home a workspace whose host is gone, at a cost its owner accepts.
 | `unpublishedBytes` | string (int64) |  |
 | `hostLastReportedAt` | `Timestamp` | When that report was made. The two numbers above are only as fresh as this. |
 | `newHostId` | string | The host it now runs on. Set only when recovered. |
+| `state` | [WorkspaceState](/reference/api/types/#workspacestate) | What the move left it: STARTING, its new host booting it, where it was wanted running; STOPPED otherwise. Set only when recovered. |
+| `startResumes` | boolean | Its next start resumes the memory it was suspended with, and what it is STOPPING for is a suspension that kept its memory: Workspace.start_resumes and Workspace.suspending, so its state is said as every list says it (TestEveryAnswerThatSaysAWorkspacesStateSaysHowItRests). |
+| `suspending` | boolean |  |
+| `resuming` | boolean | What its start under way is for is a resume of memory: Workspace.resuming. |
 
 ## ReleaseWorkspaceQuarantine
 
@@ -1002,6 +1188,9 @@ Release what was quarantined: stopped, with its disk as it was - or, where the s
 | `name` | string |  |
 | `state` | [WorkspaceState](/reference/api/types/#workspacestate) |  |
 | `quarantineHeld` | boolean |  |
+| `startResumes` | boolean | Its next start resumes the memory it was suspended with, and what it is STOPPING for is a suspension that kept its memory: Workspace.start_resumes and Workspace.suspending, so its state is said as every list says it (TestEveryAnswerThatSaysAWorkspacesStateSaysHowItRests). |
+| `suspending` | boolean |  |
+| `resuming` | boolean | What its start under way is for is a resume of memory: Workspace.resuming. |
 
 ## ReleaseWorkspaceResources
 
@@ -1084,11 +1273,30 @@ Who may reach a published port: its owner, the people it is shared with, or anyo
 |---|---|---|
 | `exposedPort` | [ExposedPort](/reference/api/types/#exposedport) |  |
 
+## SetWorkspaceAgentForgeAccess
+
+`POST /spin.v1.WorkspaceService/SetWorkspaceAgentForgeAccess`
+
+Set how much of its owner's account on a forge a workspace's agent has, of what its network policies give it. Whoever may change those may change this, and no other. A key bound to a workspace changes no workspace's, whatever its scopes: not one its workload exchanged its identity for, nor a login's.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `agentForgeAccess` | [AgentForgeAccess](/reference/api/types/#agentforgeaccess) | One is named: none is refused. |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [Workspace](/reference/api/types/#workspace) |  |
+
 ## SetWorkspaceBandwidth
 
 `POST /spin.v1.WorkspaceService/SetWorkspaceBandwidth`
 
-Set what a workspace's network carries each way, an instance admin's to change: the limit bounds the installation's egress bill. A running machine is brought to it where it runs, with its connections open; any other takes it at its next start.
+Set what a workspace's network may send, an instance admin's to change: the limit bounds the installation's egress bill. A running machine is brought to it where it runs, with its connections open; any other takes it at its next start.
 
 **Request**
 
@@ -1104,7 +1312,29 @@ Set what a workspace's network carries each way, an instance admin's to change: 
 | `workspaceId` | string |  |
 | `name` | string |  |
 | `state` | [WorkspaceState](/reference/api/types/#workspacestate) |  |
-| `bandwidthMbps` | integer (int32) | Megabits a second each way now in force; zero is unshaped. |
+| `bandwidthMbps` | integer (int32) | Megabits a second it may send now; zero is unshaped. |
+| `startResumes` | boolean | Its next start resumes the memory it was suspended with, and what it is STOPPING for is a suspension that kept its memory: Workspace.start_resumes and Workspace.suspending, so its state is said as every list says it (TestEveryAnswerThatSaysAWorkspacesStateSaysHowItRests). |
+| `suspending` | boolean |  |
+| `resuming` | boolean | What its start under way is for is a resume of memory: Workspace.resuming. |
+
+## SetWorkspaceDesktopRecording
+
+`POST /spin.v1.WorkspaceService/SetWorkspaceDesktopRecording`
+
+Have a workspace's desktop recorded, or not, for its owner on a key that holds workspace:configure: a video of each stretch in which an agent drives it, from its first action until five minutes pass with no call, kept in the workspace for 30 days. Off until it is turned on; turned off, a recording that runs ends. Never on a key a workspace holds: an agent does not say whether what it does is recorded. Recorded in the audit log.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `record` | boolean |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [Workspace](/reference/api/types/#workspace) |  |
 
 ## SetWorkspaceNetworkPolicies
 
@@ -1118,6 +1348,7 @@ Change which egress policies a workspace runs under, while it runs.
 |---|---|---|
 | `workspaceId` | string |  |
 | `networkPolicies` | list of string |  |
+| `threadId` | string | As AllowAgentSiteRequest.thread_id, told of the policies this adds. |
 
 **Response**
 
@@ -1127,6 +1358,7 @@ Change which egress policies a workspace runs under, while it runs.
 | `droppedConnections` | integer (int32) | dropped_connections is how many of the machine's open connections were cut, because the change took a policy away and what a policy no longer allows must not survive in a socket that was opened before it. Zero when the change only added. |
 | `notApplied` | string | Empty when the machine runs under the new policies now. Otherwise why it does not yet - its host is not connected, did not answer, or refused, or the workspace is still starting - while the change is recorded and its host is sent it until it takes it: the change was made, and this says it has not reached the machine. |
 | `removedNetworkPolicies` | list of string | The policies it ran under before and does not now: the set given replaces the whole. |
+| `agentNotTold` | string | As AllowAgentSiteResponse.agent_not_told. |
 
 ## SetWorkspaceNetworkWatch
 
@@ -1146,6 +1378,28 @@ Watch where a workspace connects: its host records each lookup, each destination
 | Field | Type | What it is |
 |---|---|---|
 | `workspace` | [Workspace](/reference/api/types/#workspace) |  |
+
+## SetWorkspaceSiteBlocked
+
+`POST /spin.v1.WorkspaceService/SetWorkspaceSiteBlocked`
+
+Block a site for the workspace, its person and its agent, or take its own block back. One a level above blocks stays blocked.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspaceId` | string |  |
+| `site` | string |  |
+| `blocked` | boolean |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [Workspace](/reference/api/types/#workspace) |  |
+| `notApplied` | string | Why the machine does not hold to it yet, and when it will; empty where it does. |
+| `stillBlocked` | [AgentSite](/reference/api/types/#agentsite) | After a block is taken back, the site as the levels above still block it; unset where none does. |
 
 ## SharePort
 
@@ -1189,7 +1443,7 @@ No fields: `{}`.
 
 `POST /spin.v1.WorkspaceService/StartWorkspace`
 
-Start a stopped workspace on its own disk, or resume a suspended one from the memory it kept. It answers once a host has the workspace, or it waits for one; whether it came up is what WaitWorkspace answers. A suspended one that did not stays suspended, failure_reason saying why.
+Start a stopped workspace on its own disk, or resume a suspended one from the memory it kept. It answers once a host has the workspace, or it waits for one; whether it came up is what WaitWorkspace answers. A suspended one that did not stays suspended, failure_reason saying why. ABORTED while its last resume is not finished, as its memory may yet be put back: ask again shortly.
 
 **Request**
 
@@ -1208,7 +1462,7 @@ Start a stopped workspace on its own disk, or resume a suspended one from the me
 
 `POST /spin.v1.WorkspaceService/StopWorkspace`
 
-Stop a running workspace. Its disk is its volume, kept as it is; no snapshot is taken.
+Stop a running workspace. Its disk is its volume, kept as it is. On a runner that can be taken away, a stop without force first takes the stop's backup: the disk published as a snapshot (WORKSPACE_PHASE_BACKUP), which the workspace stops suspended on, so its next start needs nothing only that runner held. It answers STOPPING meanwhile, and is refused while that runner is not connected. A backup that fails every attempt is given up, and a guest that still runs is shown RUNNING again. Anywhere else, or with force, no snapshot is taken.
 
 **Request**
 
@@ -1227,7 +1481,7 @@ Stop a running workspace. Its disk is its volume, kept as it is; no snapshot is 
 
 `POST /spin.v1.WorkspaceService/SuspendWorkspace`
 
-Put a running workspace down with its processes where they are: its memory and its disk are checkpointed and the machine is stopped, and its next start resumes that instant - on any host carrying the same machine. The same thing a drained host does to what it runs. The guest is paused from the checkpoint until it is resumed: it does nothing in between, and nothing it did is given up. Answered once the memory is stored and the disk published. One that fails after the checkpoint lets the guest run on where it was.
+Put a running workspace down with its processes where they are: its memory and its disk are checkpointed and the machine is stopped, and its next start resumes that instant - on any host carrying the same machine. The same thing a drained host does to what it runs. The guest is paused from the checkpoint until it is resumed: it does nothing in between, and nothing it did is given up. Answered once the memory is stored and the disk published. One that fails after the checkpoint lets the guest run on where it was. One that stopped the workspace and could not keep its memory fails with ABORTED, saying so: it keeps its disk.
 
 **Request**
 
@@ -1240,7 +1494,7 @@ Put a running workspace down with its processes where they are: its memory and i
 | Field | Type | What it is |
 |---|---|---|
 | `workspace` | [Workspace](/reference/api/types/#workspace) |  |
-| `snapshotId` | string | snapshot_id is the checkpoint the next start resumes, and a snapshot like any other: it is listed, it can be restored by name, and deleting it is what makes the workspace start from its disk instead. |
+| `snapshotId` | string | snapshot_id is the checkpoint the next start resumes, and a snapshot like any other: it is listed, it can be restored by name, and deleting it is what makes the workspace start from its disk instead. Empty where something else was asked of the workspace since, as a start or a restore: workspace says what it is now. |
 
 ## The TCP ports a running workspace listens on, as its guest last said, for whoever may publish
  them: what to offer publishing, never what decides it. The guest is the tenant's, so a port
