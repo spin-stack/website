@@ -3,7 +3,7 @@ title: Reporting a vulnerability
 metaTitle: "Reporting a vulnerability in Spinbox"
 description: How to report a security problem in Spinbox privately, and what to include.
 reads:
-  - "spin:SECURITY.md@v20261108.01"
+  - "spin:SECURITY.md@v20261227.01"
 ---
 
 Report a vulnerability through a private security advisory on spin's repository, never in a

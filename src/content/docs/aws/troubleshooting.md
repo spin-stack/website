@@ -3,11 +3,11 @@ title: Troubleshooting
 metaTitle: "Troubleshooting an installation on AWS"
 description: Where to look when an installation does not come up, a workspace waits for a runner, a start fails, or a workspace cannot reach something.
 reads:
-  - "spin-terraform-aws:outputs.tf@v20261123.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
-  - "spin:cmd/cli/cmd/status.go@v20261213.02"
-  - "spin:docs/runbook.md@v20261213.02"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261213.02"
+  - "spin-terraform-aws:outputs.tf@v20261225.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
+  - "spin:cmd/cli/cmd/status.go@v20261227.01"
+  - "spin:docs/runbook.md@v20261227.01"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261227.01"
 ---
 
 ## A machine does not come up
@@ -63,7 +63,7 @@ Spin OS has the tools to look with — `tcpdump`, `strace`, `ss`, `nft`, `conntr
 
 ## A workspace waits for a runner
 
-A workspace waits in *Waiting for a runner* while no runner has room for it, and says why.
+A workspace is *Waiting to start* while no runner has room for it, and says why.
 
 - **No runner is up.** The control plane has asked for one. The first runner takes a few
   minutes to boot and register.
@@ -103,9 +103,20 @@ searching for `span_name:workspace.start`.
 spin workspace egress <name>
 ```
 
-It lists what the workspace reached, what was refused, and the lookups that failed, with why. A destination refused by policy is fixed with a policy (`spin workspace policies set`), not with the
-network. The record lives only while the workspace runs: start it and try again before reading
-it.
+It lists each site the workspace reached or was refused, and a refused row says what would let it
+through. A destination refused by policy is fixed with a policy (`spin workspace policies set`), not
+with the network. The rows are kept with the installation's logs, so a stopped workspace is answered
+too.
+
+When a program in the workspace is told "operation not permitted", or the workspace is held and nobody
+put it there, its kernel refused a call:
+
+```bash
+spin workspace refusals <name>
+```
+
+[Kernel protection](/security/kernel-protection/) says what each reason is, and who releases a held
+workspace.
 
 ## A runner is wedged
 

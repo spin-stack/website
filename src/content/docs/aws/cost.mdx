@@ -3,16 +3,16 @@ title: Cost
 metaTitle: "What Spinbox costs on AWS, and how to read the bill"
 description: "What an installation costs on AWS: the part that runs all the time, the runners while workspaces run, the bytes a stopped one keeps, and reading the bill."
 reads:
-  - "spin-terraform-aws:variables.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/variables.tf@v20261123.01"
-  - "spin-terraform-aws:modules/runners/variables.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/budget.tf@v20261123.01"
-  - "spin-terraform-aws:bootstrap/cost.tf@v20261123.01"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261213.02"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261213.02"
-  - "spin:internal/controlplane/domain/finops/rate.go@v20261213.02"
-  - "spin:internal/controlplane/domain/bill/job.go@v20261213.02"
+  - "spin-terraform-aws:variables.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/variables.tf@v20261225.01"
+  - "spin-terraform-aws:modules/runners/variables.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/budget.tf@v20261225.01"
+  - "spin-terraform-aws:bootstrap/cost.tf@v20261225.01"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261227.01"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261227.01"
+  - "spin:internal/controlplane/domain/finops/rate.go@v20261227.01"
+  - "spin:internal/controlplane/domain/bill/job.go@v20261227.01"
 ---
 
 import Scenarios from '../../../components/Scenarios.astro';
@@ -170,5 +170,6 @@ when it is passed.
 | `runner_spot = false` | On-demand runners: more expensive, never reclaimed |
 | `runner_instance_types`, `runner_vcpus` | Smaller or larger runners |
 | `instance_type`, `proxy_instance_type` | The size of the control plane and the proxy |
+| `database_mode = "aurora"` | An Aurora Serverless v2 cluster of two instances, up all the time, each between `database_min_acu` and `database_max_acu`, and one more KMS key |
 | `flow_logs`, `dns_query_logs`, `log_retention_days` | What is kept in CloudWatch: the flow log is on by default, the DNS query log off |
 | `monthly_budget_usd` | A budget and its alerts; it stops nothing |

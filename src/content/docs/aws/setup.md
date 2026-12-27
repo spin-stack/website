@@ -3,9 +3,9 @@ title: Install
 metaTitle: "Install Spinbox on AWS, step by step"
 description: Install Spinbox in an AWS account step by step, from the state bucket to the first login and the first workspace.
 reads:
-  - "spin-terraform-aws:outputs.tf@v20261123.01"
-  - "spin-terraform-aws:examples/complete/main.tf@v20261123.01"
-  - "spin-terraform-aws:bootstrap/main.tf@v20261123.01"
+  - "spin-terraform-aws:outputs.tf@v20261225.01"
+  - "spin-terraform-aws:examples/complete/main.tf@v20261225.01"
+  - "spin-terraform-aws:bootstrap/main.tf@v20261225.01"
 ---
 
 Read [Before you start](/aws/prerequisites/) first: the region must be one the release has
@@ -61,6 +61,7 @@ change:
 | Variable | What it decides |
 |---|---|
 | `installation_config` | The installation's config file: policies, presets, limits. See [Installation settings](/admin/configuration/). |
+| `database_mode` | Who runs the database: `embedded`, the control plane on its own machine (the default); `aurora`, a cluster the module makes; `existing`, a cluster you already run. Choose before the first apply: a change is a new, empty database. |
 | `admin_email` | Who the first administrator is. `admin@<domain>` if unset. |
 | `proxy_allowed_cidrs` | Where users may reach the installation from. Anywhere if unset. |
 | `runner_idle_minutes` | When runners go back to none. |
@@ -95,9 +96,10 @@ About ten minutes the first time. Each machine's group says `InService` when it 
 
 ## 6. Log in
 
-Open `https://app.<domain>` and log in as the first administrator, with the one-time password
-the apply wrote to SSM. It never passed through the state. Step 3 of `next_steps` has the
-command that reads it.
+Open `https://app.<domain>` and log in as the first administrator, with a one-time password. The
+control plane makes it at its first start and keeps it in its own database until you replace it, so
+no apply and no state holds it. Step 3 of `next_steps` has the command that prints it from the control
+plane's machine, through Session Manager.
 
 The first page asks for a password of your own.
 
@@ -123,5 +125,4 @@ spin smoke
 It creates a workspace of its own, runs a command in it, checks the workspace cannot reach the
 cloud's metadata service, suspends and resumes it, and erases it. It exits 0 when every step
 passed; [`spin smoke`](/reference/cli/smoke/) lists the other exit codes. No runner is up yet,
-so the first workspace waits a few minutes in *Waiting for a runner* while the control plane
-starts one.
+so the first workspace is *Waiting to start* for a few minutes while the control plane starts one.

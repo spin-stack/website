@@ -3,13 +3,13 @@ title: Users and teams
 metaTitle: "Users and teams: login, roles, API keys and audit"
 description: How people log in, who may register, administrators, teams and their roles, API keys, and the audit log.
 reads:
-  - "spin:internal/controlplane/settings/registry.go@v20261213.02"
-  - "spin:cmd/cli/cmd/team.go@v20261213.02"
-  - "spin:cmd/cli/cmd/apikey.go@v20261213.02"
-  - "spin:internal/controlplane/server/teamserver/invitations.go@v20261213.02"
-  - "spin:internal/controlplane/instancerole/instancerole.go@v20261213.02"
-  - "spin:cmd/cli/cmd/team_service_account.go@v20261213.02"
-  - "spin:internal/controlplane/server/middleware/admin_rpcs.go@v20261213.02"
+  - "spin:internal/controlplane/settings/registry.go@v20261227.01"
+  - "spin:cmd/cli/cmd/team.go@v20261227.01"
+  - "spin:cmd/cli/cmd/apikey.go@v20261227.01"
+  - "spin:internal/controlplane/server/teamserver/invitations.go@v20261227.01"
+  - "spin:internal/controlplane/instancerole/instancerole.go@v20261227.01"
+  - "spin:cmd/cli/cmd/team_service_account.go@v20261227.01"
+  - "spin:internal/controlplane/server/middleware/admin_rpcs.go@v20261227.01"
 ---
 
 ## Logging in
@@ -23,8 +23,9 @@ reads:
 Providers are the installation's alone. A security admin configures them in **Admin → Security**.
 Spinbox has no multi-factor authentication of its own: require it in your provider.
 
-The first administrator logs in with a password, from the one-time password the install wrote.
-Once a provider works, password login can be turned off.
+The first administrator logs in with a one-time password, which the control plane makes at its first
+start and prints on its own machine, and replaces it at that login
+([Set up on AWS](/aws/setup/)). Once a provider works, password login can be turned off.
 
 The CLI logs in through the dashboard, [with a code the user approves](<feature:Device login for a terminal>) (see [The CLI](/use/cli/)).
 Sessions last seven days by default.
@@ -44,8 +45,8 @@ section of the dashboard and the `spin admin` commands as those roles allow:
 
 | Role | Can |
 |---|---|
-| Operator | Run the fleet: runners and their classes, sizes, releases and upatches, storage, jobs, and other people's workspaces |
-| Security admin | Decide who gets in and what they reach: identity providers, registration, network policies, people's keys and passkeys, audit settings, and these roles |
+| Operator | Run the fleet: runners and their classes, sizes, releases and [upatches](/admin/operations/#kernel-patches), storage, jobs, and other people's workspaces |
+| Security admin | Decide who gets in and what they reach: identity providers, registration, network policies, people's keys and passkeys, audit settings, and these roles. Release a workspace held [for what its kernel refused](/security/kernel-protection/) |
 | Auditor | Read what the other two read, and change nothing |
 
 The first administrator holds all three. A security admin grants and revokes roles in

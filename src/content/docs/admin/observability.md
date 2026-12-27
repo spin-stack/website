@@ -3,12 +3,13 @@ title: Observability
 metaTitle: "Observability: logs, traces and metrics"
 description: The logs, traces and metrics an installation keeps about itself and its workspaces, where they are kept, how long, and how administrators read them.
 reads:
-  - "spin:internal/metricstore/metricstore.go@v20261213.02"
-  - "spin:internal/controlplane/app/stores.go@v20261213.02"
-  - "spin:internal/metricstore/profile.go@v20261213.02"
-  - "spin:internal/db/queries/installation_events.sql@v20261213.02"
-  - "spin-terraform-aws:modules/controlplane/telemetry.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/logging.tf@v20261123.01"
+  - "spin:internal/metricstore/metricstore.go@v20261227.01"
+  - "spin:internal/controlplane/app/stores.go@v20261227.01"
+  - "spin:internal/metricstore/profile.go@v20261227.01"
+  - "spin:internal/db/queries/installation_events.sql@v20261227.01"
+  - "spin:internal/controlplane/notify/installation.go@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/telemetry.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/logging.tf@v20261225.01"
 ---
 
 An installation keeps its own logs, traces and metrics. Nothing is sent outside it, and there is
@@ -49,8 +50,10 @@ Retention and [whether workspaces' console output is collected](<feature:A works
 | **Admin → Traces** | Find a trace, such as one workspace's start from the request to the guest (`span_name:workspace.start`) |
 | **Admin → Metrics** | [Grafana, over the metric store, inside the dashboard](<feature:Metrics, with Grafana on the control plane>) |
 | A workspace's **Logs** tab | What its machine printed |
+| A workspace's **Traffic** tab | Where it sent its traffic, and what was refused. The rows are kept with the installation's logs |
 | `spin admin logs` | The same search as Admin → Logs, from the CLI |
 | `spin workspace logs <name>` | A workspace's console, from the CLI |
+| `spin workspace egress <name>` | The same rows as its Traffic tab, from the CLI |
 
 Grafana is served to administrators alone, through the control plane, which signs each request.
 Grafana has no accounts and no password of its own.
@@ -81,6 +84,10 @@ minute.
   control plane: it records each firing and resolution once, and emails every
   [operator](/admin/users/#administrators) who has not turned that kind off, with the rule and its
   runbook. An alert is an email, nothing louder. A workspace's owner is emailed when it waits for them.
+- **Kernel protection writes to administrators too.** A security admin is emailed when a workspace is
+  held for what its kernel refused, since a security admin releases it. Operators and security admins
+  are emailed when a workspace's kernel stops proving what it has loaded
+  ([Kernel protection](/security/kernel-protection/)).
 - The collector accepts OpenTelemetry from whatever its security group lets in: the proxy and the
   runners.
 - AWS keeps its own records outside the installation: the VPC flow log and every machine's boot

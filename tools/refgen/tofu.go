@@ -22,6 +22,11 @@ var notTerraformNames = map[string]string{
 	// The removal (spin-terraform-aws's README) says what decommission turns on in the plan: an
 	// argument of the aws_s3_bucket resource, which a reader sees in that plan.
 	"force_destroy": "an argument of aws_s3_bucket the removal's plan shows",
+	// Settings of an installation, which spin's registry declares and an administrator changes in
+	// the dashboard: the module sets none of them.
+	"rehome_after_seconds":           "a setting of spin's the update's README text names",
+	"rehome_max_unpublished_bytes":   "a setting of spin's the update's README text names",
+	"workspace_running_wait_minutes": "a setting of spin's the profiles say beside the running cap",
 }
 
 // tfNames is what the pages may name of spin-terraform-aws: each module's variables and

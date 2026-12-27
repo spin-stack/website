@@ -3,9 +3,9 @@ title: Try it on one machine
 metaTitle: "Try Spinbox on one Linux machine with KVM"
 description: The development stack on a single Linux machine with KVM - from git clone to a running workspace and a command in it. Not an installation.
 reads:
-  - "spin:taskfiles/e2e.yml@v20261213.02"
-  - "spin:hack/kvm-runner-check.sh@v20261213.02"
-  - "spin:cmd/cli/remote/openssh.go@v20261213.02"
+  - "spin:taskfiles/e2e.yml@v20261227.01"
+  - "spin:hack/kvm-runner-check.sh@v20261227.01"
+  - "spin:cmd/cli/remote/openssh.go@v20261227.01"
 ---
 
 This is the **development stack**: the control plane, the proxy and the stores in containers,

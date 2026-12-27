@@ -3,14 +3,14 @@ title: "NitroTPM: how a machine proves its build"
 metaTitle: "NitroTPM attestation for Spinbox runners on AWS"
 description: How OpenTofu, NitroTPM, AWS STS and KMS make a runner prove both its AWS identity and the image it booted before it is trusted.
 reads:
-  - "spin:internal/installation/provider/aws/machine.go@v20261213.02"
-  - "spin:internal/installation/provider/aws/awscp/join.go@v20261213.02"
-  - "spin:internal/installation/provider/aws/attestedkey/attestedkey.go@v20261213.02"
-  - "spin:docs/security/README.md@v20261213.02"
-  - "spin-terraform-aws:modules/controlplane/config.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/identity.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/volume_keys.tf@v20261123.01"
+  - "spin:internal/installation/provider/aws/machine.go@v20261227.01"
+  - "spin:internal/installation/provider/aws/awscp/join.go@v20261227.01"
+  - "spin:internal/installation/provider/aws/attestedkey/attestedkey.go@v20261227.01"
+  - "spin:docs/security/README.md@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/config.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/identity.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/volume_keys.tf@v20261225.01"
 ---
 
 A runner needs to prove two independent facts before the control plane trusts it:
@@ -41,7 +41,11 @@ its release workflow signed them, or from `image_measurements` when an installat
 images. A release is built again when what is under spin
 moves, and each build is a revision of it. The module accepts every revision of the installed
 release that is not revoked, so a machine of an earlier build goes on until it is replaced, but a
-build removed from that set can no longer join as a runner.
+build removed from that set can no longer join as a runner. During an update it also keeps the builds
+of a control plane or a proxy of the release before that still runs, so that the old one works until the
+new one takes over, and drops them once it is gone. It finds that release by a tag on the machine, which
+machines made by a module release dated before 2026-12-25 do not have. It keeps no runner's build that
+way: a runner of the release before is [emptied and replaced](/concepts/runners/#after-an-update).
 
 ## How a runner is admitted
 
@@ -73,7 +77,8 @@ measured runner image.
 ## Why KMS checks the same evidence
 
 The admission check decides whether a runner joins. KMS decides on its own whether it can open a
-key. For a volume or workload-identity key, the runner
+key. For a volume key, or for the workload-identity key and the certificate authority that signs
+workspaces' commits, the runner
 creates a short-lived recipient key, has NitroTPM attest to its public half, and sends that document
 to KMS. KMS encrypts its answer to that recipient only if the document's PCRs match its key policy.
 

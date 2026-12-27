@@ -3,13 +3,13 @@ title: What is Spinbox
 metaTitle: "What is Spinbox: VM workspaces in your AWS account"
 description: What Spinbox is, who it is for, what it lets you do, how to evaluate it, and the projects an installation is made of.
 reads:
-  - "spin:internal/features/features.go@v20261213.02"
-  - "spin-terraform-aws:README.md@v20261123.01"
+  - "spin:internal/features/features.go@v20261227.01"
+  - "spin-terraform-aws:README.md@v20261225.01"
 ---
 
 Spinbox runs **workspaces**: virtual machines that a person or a program uses to run code. You
 install it in your own AWS account. It was built as a place to work, and what makes it a good one
-(a whole machine, snapshots, a network closed until you open it) is what makes it a place to run code
+(a whole machine, snapshots, a network that reaches only what a policy names) is what makes it a place to run code
 you don't fully trust, an agent's included, and to see what that code changed and undo it.
 
 Each workspace is its own QEMU/KVM machine. It has a kernel of its own, root access, a
