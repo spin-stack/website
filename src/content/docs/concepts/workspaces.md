@@ -3,9 +3,9 @@ title: Workspaces
 metaTitle: "Workspaces: states, resources and lifecycle"
 description: What a workspace is, its states, its resources and disk, what runs inside it, and how it is started, stopped, suspended and recovered.
 reads:
-  - "spin:cmd/cli/cmd/workspace.go@v20261213.02"
-  - "spin:docs/reconciliation.md@v20261213.02"
-  - "spin:docs/workspace-filesystem.md@v20261213.02"
+  - "spin:cmd/cli/cmd/workspace.go@v20261227.01"
+  - "spin:docs/reconciliation.md@v20261227.01"
+  - "spin:docs/workspace-filesystem.md@v20261227.01"
 ---
 
 A workspace is a virtual machine that belongs to a person, or to a team. It has its own
@@ -37,15 +37,19 @@ Each returns once the workspace is running; `--no-wait` returns at once.
   team. A workspace of a project is in the project's team, and one made from a snapshot in the
   snapshot's. Either way only you log in to it, and the guests you let in with
   `spin workspace share`.
-- **Network.** `--policy` names the policies it runs under. See
-  [Network and egress](/concepts/network/).
+- **Network.** `--policy` names the policies it runs under. Without it, the workspace follows its
+  project, its team and the installation. See [Network and egress](/concepts/network/).
+- **GitHub.** `--github` is how much of your connected GitHub account its agent has: `full`, `read`
+  or `none`. See [An agent in the workspace](/use/agent/).
 
 ## Resources
 
-A workspace is made in [a **size**](<feature:Workspace sizes: a floor held, a ceiling grown to>): the cores and memory it holds, the
+A workspace is made in [a **size**](<feature:Workspace sizes: a floor held, a ceiling grown to>): the cores (vCPUs) and memory it holds, the
 ceiling it may grow to, and its free disk. An administrator defines the sizes and marks one as
 the default. See [Installation settings](/admin/configuration/). An installation whose
-configuration names none is given the release's three: Small, Standard (the default) and Large.
+configuration names none is given the release's three: Small, Standard (the default) and Large, and
+[all three boot shirudo](<feature:A size can boot shirudo, as the release's sizes do: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, which the control plane's start says naming the sizes it refuses, and placement keeps them to runners that hold one>),
+so root in them cannot take off their [kernel protection](/security/kernel-protection/).
 A size that holds less than 2 GB is refused: with less, the guest's own out-of-memory killer could
 take the supervisor with it, and an editor's server needs room beside what runs in the workspace.
 
@@ -73,7 +77,8 @@ is the image's size plus the size's free space.
 | `DEGRADED` | Its machine is up, and what was asked of it inside did not finish: its project's checkout, .spin.yaml or create tasks. Everything a running workspace allows is allowed; `spin workspace get` says what failed, and the next boot tries again. |
 
 An administrator [quarantines a workspace](<feature:Quarantine, by an administrator>): it cannot start until they release it.
-The installation holds one the same way when the guard in its machine refuses something tried inside it.
+The installation holds one the same way when the guard in its machine refuses something tried inside it
+([Kernel protection](/security/kernel-protection/)).
 A runner tries a start three times before the workspace is `FAILED`. `spin workspace status`
 [says why a workspace is not behaving](<feature:Why a workspace is not behaving: status, console, history>), and `spin workspace console` shows what its machine printed.
 
@@ -86,16 +91,20 @@ the API.
   the disk. The next start boots from it. Stopping does not take a snapshot.
   `spin workspace stop --force` stops the machine without waiting for the guest, and waits only
   a short while for the upload: what is not in the bucket by then goes up from the runner after.
-  It is also what ends a stop that did not finish.
+  It is also what ends a stop that did not finish. A workspace stopped this way is said to be
+  *stopped*, and one whose memory is kept *suspended*.
 - **Suspend** [keeps the running processes](<feature:Suspend with the processes where they are; a start resumes them>): the workspace's memory and disk are saved, and the
   next start resumes from that instant, on any runner that carries the same machine.
-- **Delete** puts the workspace in [the trash](<feature:A trash: a deleted workspace stays whole, for its owner to undelete, until its days are up>), with its disk. `spin workspace trash` lists the
+- **Delete** asks first, stops a workspace that runs, and puts it in [the trash](<feature:A trash: a deleted workspace stays whole, for its owner to undelete, until its days are up>), with its disk. `spin workspace trash` lists the
   trash, and `spin workspace undelete` takes one out, stopped, by the name it was deleted under, or
   by its id where the trash holds that name twice. Its snapshots stay with it while it is
   there, and go with it when its days are up; `spin workspace delete --permanently` erases it,
   and them, at once.
 
-A workspace nobody uses is [suspended with its processes](<feature:Idle suspend, with a question before it that a keep answers>), and so is one that [has run longer than the installation allows](<feature:A workspace that ran as long as the installation allows is suspended>), used or not. An administrator sets both times in the installation's
+A workspace nobody uses is [suspended with its processes](<feature:Idle suspend, with a question before it that a keep answers>). So is one that [has run as long as the installation allows](<feature:A workspace that ran as long as the installation allows is suspended>),
+once nobody has used it for 20 minutes. One still in use then runs on, for at most
+`workspace_running_wait_minutes` more, and is suspended at the end of that wait whatever it is
+doing. An administrator sets these times in the installation's
 settings. Ten minutes before a suspension its owner is asked, on the workspace's page and in its
 terminals; `spin workspace keep <workspace> 2h` answers. A start resumes a suspended workspace.
 

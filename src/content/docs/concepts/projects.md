@@ -3,18 +3,21 @@ title: Projects and repositories
 metaTitle: "Projects: open a repository's workspace from a URL"
 description: How a project ties a repository to the shape of its workspace, and how you open one from a URL, prebuild its refs and connect your GitHub account.
 reads:
-  - "spin:cmd/cli/cmd/project.go@v20261213.02"
-  - "spin:cmd/cli/cmd/project_prebuild.go@v20261213.02"
-  - "spin:cmd/cli/cmd/open.go@v20261213.02"
-  - "spin:cmd/cli/cmd/git.go@v20261213.02"
+  - "spin:cmd/cli/cmd/project.go@v20261227.01"
+  - "spin:cmd/cli/cmd/project_prebuild.go@v20261227.01"
+  - "spin:cmd/cli/cmd/open.go@v20261227.01"
+  - "spin:cmd/cli/cmd/git.go@v20261227.01"
 ---
 
-A project is [a repository and the shape of the workspace that opens it](<feature:Projects of the installation: a repository and the shape of the workspace that opens it, shared with everyone or some>).
+A project is [a repository and the shape of the workspace that opens it](<feature:A team's projects: a repository and the shape of the workspace that opens it>).
 The shape is the image, the size and the network policies. The project also names the ref a
 workspace opens at.
 
 The guest of a workspace made from a project clones the repository into
-`/workspace/<repository name>` and runs the repository's own `.spin.yaml` tasks there.
+`/workspace/<repository name>` and runs the repository's own `.spin.yaml` tasks there: `create`
+once, and `start` at every start. A workspace whose clone would be refused is refused when you
+create it, and the refusal says what to change: a GitHub account that does not reach a private
+repository, or network policies that do not reach the forge.
 
 ## A project's team
 
@@ -25,9 +28,13 @@ administrators may do all of it. An installation can keep making projects to its
 with `project_creation` in the [configuration file](/reference/configuration/file/).
 
 ```bash
+spin project create --repository <https-url>
 spin project create --team <team> --name <name> --repository <https-url> --ref <branch> --size <size>
 spin project list
 ```
+
+`--repository` alone is enough: the project takes the repository's name and opens at its default
+branch.
 
 `spin project list` lists the projects you see by team, your personal team's first as `me`. A
 command names a project by its slug, or by its team and slug where two of your teams have one of
@@ -62,8 +69,8 @@ spin open https://github.com/<owner>/<repository>/pull/<n>
 ```
 
 The project is found by its repository among the projects you see. When more than one has it,
-`--project` says which, by slug or by team and slug. A repository no project has is one to make a
-project of first.
+`--project` says which, by slug or by team and slug. When no project has the repository,
+`spin open` asks to make a personal one, with every default, and opens that.
 
 A plain repository URL opens at the project's ref. A workspace can also be
 [opened at a commit or at a pull request, which is checked out as `pr-<n>`](<feature:A workspace opened at a commit or a pull request, checked out as pr-%3Cn%3E>).
@@ -82,25 +89,58 @@ spin workspace create --project <slug> --ref <branch-or-tag>
 
 A project can name refs to prebuild. Each one is built as it moves, and the result is a
 snapshot. [A workspace that opens the project at that ref is cloned from its prebuild](<feature:Prebuilds of a project's refs, as the floor of the workspaces that open them>),
-so it starts from what the build already made. A build is the project's team's, and no person's.
-It reads a private repository on GitHub with a token for that repository alone, which reads its
-contents and nothing else, given by the installation's read app
-(`spin admin forge create --read-app`); without one installed on the repository's owner, it reads
-public repositories only. Whoever names a project's repository and prebuild refs must be able to
+so it starts from what the build already made. Its first boot then brings the checkout to the
+commit, pull request or ref you opened.
+
+### What a build runs
+
+A build clones the repository and runs the `create` task of its `.spin.yaml`. `start` and `stop`
+run in the workspaces opened from a prebuild, and in no build. Put what a workspace should find
+done at its first start, such as pulled images, in `create`.
+
+[What `create` installs with mise, Go or pnpm is in one place outside any home](<feature:What a workspace's tasks install - tools with mise, Go's modules, pnpm's packages - is in one place outside any home, which a task, a person's session and an agent are pointed at alike and root alone writes>),
+and your sessions, the tasks and the agents all use it from there.
+
+Write `create` so that it can run twice, because a build made on an earlier build's disk runs it
+again there:
+
+```yaml title=".spin.yaml"
+tasks:
+  create:
+    cmds:
+      - docker network inspect dev || docker network create dev
+```
+
+A `create` that fails on an earlier build's disk is built again from the image. It may run for 30
+minutes, or for as long as a `timeout` on the task says, up to 50. A `create` stopped at its limit
+has failed, and the build's page shows what it wrote.
+
+The disk is then scanned for credentials, and a prebuild with a finding is never ready.
+
+### What a build can read
+
+A build is made as the project, not as a person. It reads a private repository on GitHub with a
+token for that repository alone, which reads its contents and nothing else. The installation's read
+app gives that token (`spin admin forge create --read-app`). Without a read app installed on the
+repository's owner, a build reads public repositories only. Whoever names a project's repository and prebuild refs must be able to
 read it themselves.
 
+### Naming the refs, and building one now
+
 ```bash
-spin project create --name <name> --repository <https-url> --ref <branch> --prebuild-ref <branch>
+spin project create --repository <https-url> --prebuild-ref <branch>
 spin project prebuilds <project>
 spin project prebuild <project> <ref>
 ```
 
-`spin project prebuilds` lists each build of a ref at a commit and what became of it.
+`spin project prebuilds` lists each build of a ref at a commit and what became of it, and each ref
+whose next build waits, with what for.
 `spin project prebuild` builds a ref now, at the commit the forge says it is at. A commit whose
 build failed is built again. Only those who may change the project can run it.
 
-An installation can retire a ready prebuild that no workspace has opened for a while. The
-project's next open then starts from the image. See [Snapshots](/concepts/snapshots/).
+An installation can retire a ready prebuild that no workspace has opened for a while, and a new
+installation does so after 30 days. The project's next open then starts from the image. See
+[Snapshots](/concepts/snapshots/).
 
 ## Your GitHub account
 

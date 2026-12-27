@@ -3,11 +3,13 @@ title: Runners
 metaTitle: "Runners: placement, scaling and loss"
 description: What a runner is, how it joins, how workspaces are placed on it, how runners scale from zero, and what happens when one is lost.
 reads:
-  - "spin:docs/runners.md@v20261213.02"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261213.02"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261213.02"
-  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261213.02"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
+  - "spin:docs/runners.md@v20261227.01"
+  - "spin:docs/releases.md@v20261227.01"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261227.01"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261227.01"
+  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261227.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261225.01"
 ---
 
 import Value from '../../../components/Value.astro';
@@ -38,9 +40,26 @@ is the whole of it.
 
 A machine outside the groups can join with a one-time registration token from Admin → Runners.
 
-A runner must run the control plane's release. One of any other, older or newer, is refused when it
-registers, and the refusal says which release to run. On AWS the control plane replaces the machine
-of a refused runner in its group, unless a workspace's disk is only there.
+### After an update
+
+A runner takes new work only on the control plane's own release. After an update, a runner of the
+release before still registers, and is emptied without stopping what it runs:
+
+- It takes no new workspace. The ones it runs go on running, and you reach them as before.
+- Each of them that is suspended then starts from its disk on a runner of the new release.
+- What the runner still runs after `drain_within_hours` (24 hours by default) is suspended, and
+  started again on another runner.
+- Once nothing is only on it, the control plane has its group replace the machine.
+
+This reaches a runner up to 90 days behind the control plane whose release is dated 2026-12-23 or
+later. Any other runner of another release is refused when it registers, and the refusal says which
+release to run. A runner refused by a newer release for ten minutes stops its workspaces and saves their disks
+to the bucket.
+
+On AWS the wait is shorter. After an update, the Terraform module trusts only the new release's
+runner images, so the control plane suspends what a runner of the release before runs within 30
+minutes, and starts it from its disk on a runner of the new release.
+[Update](/aws/update/) is how to choose the moment.
 
 ## Placement
 
@@ -61,7 +80,7 @@ five minutes, then tries spot again. Each time AWS refuses again, the wait doubl
 On AWS [the control plane sizes the runners' groups itself](<feature:Runners start when a workspace waits for one, keep the room each kind is told to keep free for the next, and stop when nothing runs>). It knows what nothing else does: that
 a workspace is waiting, and when the last one stopped.
 
-- With no runner up, the first workspace to start waits in *Waiting for a runner* while the control
+- With no runner up, the first workspace to start is *Waiting to start* while the control
   plane asks for one. It is placed on the runner as soon as it registers.
 - When workspaces wait, the control plane places them, as placement would, on the runners there
   are, the runners already coming, and new ones of the class, and asks at once for every new
@@ -110,7 +129,8 @@ so they resume on another runner; **activate** it again; **remove** a machine of
 group, which gives it back to its group; or **revoke** a runner registered with a token, for good. [Taking a runner out](/admin/runners/) is what each does and how.
 A machine of a group that an administrator cordoned or drained is given back to its group once
 `autoscaling_cordon_minutes` have passed and it holds no workspace, no disk only it has and no
-root shell.
+root shell. The machine of a revoked runner goes back without that wait, once every workspace on it
+is suspended, moved off or deleted.
 
 ## When a runner is lost
 
