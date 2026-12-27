@@ -12,7 +12,8 @@ sidebar:
 
 ```
 Run the installation: its runners and their tokens, storage, costs, jobs, settings, sizes and
-health, other people's workspaces, the audit log of who did what, and who holds the installation's roles.
+health, other people's workspaces and what their kernels refused, the audit log of who did what, and
+who holds the installation's roles.
 Only an administrator of the installation can, each as their roles allow ('spin admin roles list').
 
 Usage:
@@ -33,7 +34,8 @@ What the installation allows:
   settings   The installation's settings: read them, and change one
   size       The sizes a workspace is made in: list, create, change and delete them
   policy     The installation's network policies, brokered rules and all
-  upatch     The installation's upatch tree, and what each shirudo workspace did with it
+  site       The sites allowed and blocked for every workspace under the installation
+  upatch     The publishers' registries the installation pulls upatches from
   forge      The GitHub apps people connect through and builds read through
 
 Storage and money:
@@ -42,7 +44,8 @@ Storage and money:
   costs      What the installation cost this month, by service, its forecast and its budget
 
 Other people's workspaces:
-  workspace  List somebody else's workspaces, and stop, recover or read the egress of one
+  workspace  List, stop or recover somebody else's workspace, or read its egress or records
+  refusals   What kernel protection refused, in every workspace
   shell      Root shells on runners: asked for, recorded, and the runner retired after
 
 Who administers it:
@@ -58,9 +61,11 @@ One sentence for the whole installation, then each part as the control plane kno
 degraded or failed, why, and as of when. The verdict and the names are the dashboard overview's.
 
 The parts are the database and its archive, the log store, the collector, the jobs, the runners,
-the workspaces waiting for a runner, those that failed, and what the config file proposes that
-nobody has answered. A part the installation does not have is not listed. Exits non-zero when
-any part has failed.
+the workspaces waiting to start, those that failed, the mail server, and what the config file
+proposes that nobody has answered. Two more are the workspaces held because their machine's guard
+refused what they attempted ('spin admin refusals list --held --by workspace' says what), and those
+that do not prove their kernel. A part the installation does not have is not listed. Exits non-zero
+when any part has failed.
 
 Usage:
   spin admin health [flags]
@@ -140,6 +145,9 @@ Every job, how often it runs and how its last run went
 
 Usage:
   spin admin jobs list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin jobs list
@@ -257,10 +265,10 @@ Examples:
   spin admin runner limits r-7f3c --max-workspace-cpu 8 --max-workspace-memory 16GB
 
 Flags:
-      --cpu int32                               cores this runner advertises; unset advertises what it has
+      --cpu int32                               vCPUs this runner advertises; unset advertises what it has
       --disk size                               disk this runner advertises, with its unit (500GB); unset advertises what it has
       --machine-overhead size                   memory each running workspace's machine costs this runner beyond its size, with its unit; unset is 170MB, 0 charges nothing
-      --max-workspace-cpu int32                 the cores one workspace may grow to there
+      --max-workspace-cpu int32                 the vCPUs one workspace may grow to there
       --max-workspace-io-ops-per-second int32   I/O operations one workspace may read, and write, a second there; unset is no bound
       --max-workspace-io-per-second size        what one workspace may read, and write, a second there, with its unit (200MB); unset is no bound
       --max-workspace-memory size               the memory one workspace may grow to there, with its unit (16GB)
@@ -270,7 +278,7 @@ Flags:
       --preemptible                             a stop on this runner is the machine being taken away, not a restart
       --preemption-metadata-url string          where that cloud's metadata service answers; empty is its own link-local address
       --preemption-source string                the cloud that announces a reclaim: aws, gcp or azure (implies --preemptible)
-      --reserved-cpu int32                      cores this runner keeps for itself, never sold to a workspace; unset keeps 1, 0 keeps none
+      --reserved-cpu int32                      vCPUs this runner keeps for itself, never sold to a workspace; unset keeps 1, 0 keeps none
       --reserved-memory size                    memory this runner keeps for itself, never sold to a workspace, with its unit; unset keeps 1GB and 4% of its memory, 0 keeps none
       --shutdown-grace duration                 how long this runner stays up after a stop signal so its workspaces can be moved off it
       --writeback-background size               dirty page cache at which this runner starts writing back (vm.dirty_background_bytes), below the limit, with its unit (256MB)
@@ -284,6 +292,9 @@ List the installation's runners and their states
 
 Usage:
   spin admin runner list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin runner list
@@ -310,6 +321,9 @@ workspaces runs again only once recovered onto another runner ('spin workspace r
 Usage:
   spin admin runner remove <runner-id> [flags]
 
+Aliases:
+  remove, rm
+
 Examples:
   spin admin runner list
   spin admin runner remove r-7f3c
@@ -318,7 +332,7 @@ Examples:
 Flags:
       --leave-workspaces   With --taken, remove it although some disks are only on it: each runs again once recovered
       --taken              The machine may be compromised: revoke it before its group is asked anything
-  -y, --yes                Go ahead without asking
+  -y, --yes                Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin runner revoke
@@ -344,7 +358,7 @@ Examples:
 
 Flags:
       --leave-workspaces   Revoke it although workspaces are on it: each runs again only once recovered onto another runner
-  -y, --yes                Go ahead without asking
+  -y, --yes                Go ahead without asking, in a command that asks first
 ```
 
 ## spin admin token
@@ -387,12 +401,12 @@ Examples:
   spin admin token create --description "spot group" --reusable --expires 168h --preemption-source aws --shutdown-grace 100s
 
 Flags:
-      --cpu int32                               cores each runner it registers advertises; unset advertises what it has
+      --cpu int32                               vCPUs each runner it registers advertises; unset advertises what it has
       --description string                      A description of the token, as the token list shows it
       --disk size                               disk each runner it registers advertises, with its unit (500GB); unset advertises what it has
       --expires duration                        How long the token registers runners, at most 30 days (default: 24 hours)
       --machine-overhead size                   memory each running workspace's machine costs each runner it registers beyond its size, with its unit; unset is 170MB, 0 charges nothing
-      --max-workspace-cpu int32                 the cores one workspace may grow to there
+      --max-workspace-cpu int32                 the vCPUs one workspace may grow to there
       --max-workspace-io-ops-per-second int32   I/O operations one workspace may read, and write, a second there; unset is no bound
       --max-workspace-io-per-second size        what one workspace may read, and write, a second there, with its unit (200MB); unset is no bound
       --max-workspace-memory size               the memory one workspace may grow to there, with its unit (16GB)
@@ -402,7 +416,7 @@ Flags:
       --preemptible                             a stop on each runner it registers is the machine being taken away, not a restart
       --preemption-metadata-url string          where that cloud's metadata service answers; empty is its own link-local address
       --preemption-source string                the cloud that announces a reclaim: aws, gcp or azure (implies --preemptible)
-      --reserved-cpu int32                      cores each runner it registers keeps for itself, never sold to a workspace; unset keeps 1, 0 keeps none
+      --reserved-cpu int32                      vCPUs each runner it registers keeps for itself, never sold to a workspace; unset keeps 1, 0 keeps none
       --reserved-memory size                    memory each runner it registers keeps for itself, never sold to a workspace, with its unit; unset keeps 1GB and 4% of its memory, 0 keeps none
       --reusable                                Make a pool's token, which registers every runner that presents it until it expires
       --shutdown-grace duration                 how long each runner it registers stays up after a stop signal so its workspaces can be moved off it
@@ -418,6 +432,9 @@ List the registration tokens not yet used
 
 Usage:
   spin admin token list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin token list
@@ -440,7 +457,7 @@ Examples:
   spin admin token revoke tok-3b8a
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin admin settings
@@ -519,15 +536,13 @@ Usage:
 
 Examples:
   spin admin size create Medium --cpu 2 --memory 4GB --disk 40GB
-  spin admin size create Agent --cpu 2 --memory 4GB --max-cpu 8 --max-memory 16GB --disk 60GB --agent --policy web
+  spin admin size create Agent --cpu 2 --memory 4GB --max-cpu 8 --max-memory 16GB --disk 60GB --policy web
 
 Flags:
-      --agent                Its workspaces serve the agent from boot
-      --bandwidth int32      Megabits a second each way a workspace of it may carry; 0 is no limit
+      --bandwidth int32      Megabits a second a workspace of it may send; 0 is no limit
       --cpu int32            Cores its workspaces hold
       --default              Make it the size a workspace is made in when its create names none
       --description string   A few words the create page shows beside the name
-      --desktop              Its workspaces serve the desktop from boot
       --disk size            Its workspaces' disk, with its unit (20GB)
       --enabled              Offer it to a create; --enabled=false keeps it from new workspaces (default true)
       --max-cpu int32        Cores its workspaces may grow to (default: --cpu)
@@ -548,12 +563,15 @@ Delete a size, which no workspace is made in again
 Usage:
   spin admin size delete <name> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin admin size list
   spin admin size delete Large
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin size list
@@ -563,6 +581,9 @@ Every size, the ones kept from new workspaces among them
 
 Usage:
   spin admin size list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin size list
@@ -583,12 +604,10 @@ Examples:
   spin admin size update Small --name Tiny --default
 
 Flags:
-      --agent                Its workspaces serve the agent from boot
-      --bandwidth int32      Megabits a second each way a workspace of it may carry; 0 is no limit
+      --bandwidth int32      Megabits a second a workspace of it may send; 0 is no limit
       --cpu int32            Cores its workspaces hold
       --default              Make it the size a workspace is made in when its create names none
       --description string   A few words the create page shows beside the name
-      --desktop              Its workspaces serve the desktop from boot
       --disk size            Its workspaces' disk, with its unit (20GB)
       --enabled              Offer it to a create; --enabled=false keeps it from new workspaces (default true)
       --max-cpu int32        Cores its workspaces may grow to (default: --cpu)
@@ -630,12 +649,15 @@ Delete a policy no workspace runs under and no create defaults to
 Usage:
   spin admin policy delete <name> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin admin policy list
   spin admin policy delete models
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin policy list
@@ -645,6 +667,9 @@ List the installation's policies, what each brokers and who runs under it
 
 Usage:
   spin admin policy list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin policy list
@@ -688,45 +713,95 @@ Flags:
       --port stringArray         A port those are reached on (443, 53/udp, 8000-8100); repeat it for more
 ```
 
+## spin admin site
+
+```
+A site allowed is one the agent of every workspace under the installation may reach on HTTPS, within what
+each workspace's own network policies reach. One blocked is closed to each whole workspace, its
+person and its agent, whatever a project or a workspace allows. Running workspaces take a change
+at once.
+
+Usage:
+  spin admin site [command]
+
+Commands:
+  allow  Let the agents of the workspaces under it reach a site
+  block  Close a site to the workspaces under it
+  clear  Take back what was said of a site
+  list   List the sites the installation allows and blocks
+
+Use "spin admin site [command] --help" for more information about a command.
+```
+
+### spin admin site allow
+
+```
+Let the agent of every workspace under the installation reach one site on HTTPS, within what each
+workspace's own network policies reach. The site is an exact hostname, and one a network policy
+those workspaces may run under reaches.
+
+Usage:
+  spin admin site allow <site> [flags]
+
+Examples:
+  spin admin site allow registry.npmjs.org
+```
+
+### spin admin site block
+
+```
+Close one site, an exact hostname, to every workspace under the installation, each person and each
+agent, whatever a project or a workspace allows. What a running one has open to it is closed.
+
+It closes the name. Where a network policy opens the site's address, as one that names no site
+does, the address is still reached.
+
+Usage:
+  spin admin site block <site> [flags]
+
+Examples:
+  spin admin site block registry.npmjs.org
+```
+
+### spin admin site clear
+
+```
+Take back a site the installation allowed or blocked. What another level says of it stays.
+
+Usage:
+  spin admin site clear <site> [flags]
+
+Examples:
+  spin admin site clear registry.npmjs.org
+```
+
+### spin admin site list
+
+```
+List the sites the installation allows and blocks
+
+Usage:
+  spin admin site list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin site list
+```
+
 ## spin admin upatch
 
 ```
-The installation's upatch tree, and what each shirudo workspace did with it
+The publishers' registries the installation pulls upatches from
 
 Usage:
   spin admin upatch [command]
 
 Commands:
-  list      List the upatch tree's operations and what each shirudo workspace did with each
   registry  The publishers' registries upatches are pulled from
 
 Use "spin admin upatch [command] --help" for more information about a command.
-```
-
-### spin admin upatch list
-
-```
-List the installation's upatch tree: every operation it has published, and what each
-running shirudo workspace says it did with each.
-
-An operation is applied where that workspace loaded it and measured it. It is passed over where
-the operation's selector does not name the workspace, and waiting where the workspace has not
-reached it yet. Stale is a workspace that stopped reporting: what it holds is not known, which is
-never that it holds nothing.
-
-Each state is that workspace's own supervisor speaking. Its root can stop the supervisor, withhold
-a load, or report whatever it likes, so this says what a workspace claims and stops nothing. What a
-workspace may run is decided by its attestation.
-
-An operation is appended in the dashboard, with a passkey: one reaches every shirudo workspace's
-kernel, and a key left in a file would reach it unattended.
-
-Usage:
-  spin admin upatch list [flags]
-
-Examples:
-  spin admin upatch list
-  spin admin upatch list -o json
 ```
 
 ### spin admin upatch registry
@@ -756,6 +831,9 @@ List the publishers' registries the installation pins
 Usage:
   spin admin upatch registry list [flags]
 
+Aliases:
+  list, ls
+
 Examples:
   spin admin upatch registry list
   spin admin upatch registry list -o json
@@ -764,17 +842,23 @@ Examples:
 #### spin admin upatch registry packages
 
 ```
-List each version of each package a publisher's registry offers, by the digest a pull of it
+List the newest version of each package a publisher's registry offers, by the digest a pull of it
 approves. The control plane reads the publisher's index now and checks its signature against the
 certificate pinned for it.
 
-A package whose signer the registry does not pin is listed and cannot be pulled.
+An older version can still be pulled, as a way back: --all-versions lists them. The newest is the
+newest whose signer the registry pins. A newer one by another signer is listed and cannot be
+pulled, and neither can one whose version is not three numbers and an optional prerelease.
 
 Usage:
   spin admin upatch registry packages <registry> [flags]
 
 Examples:
   spin admin upatch registry packages acme
+  spin admin upatch registry packages acme --all-versions
+
+Flags:
+      --all-versions   Every version, the older ones too
 ```
 
 ## spin admin forge
@@ -849,6 +933,9 @@ until it is deleted there.
 Usage:
   spin admin forge delete <forge> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin admin forge list
   spin admin forge delete github
@@ -856,7 +943,7 @@ Examples:
 
 Flags:
       --read-app   Delete the app a project's builds read through
-  -y, --yes        Go ahead without asking
+  -y, --yes        Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin forge list
@@ -866,6 +953,9 @@ The apps on each forge, and where each is installed from
 
 Usage:
   spin admin forge list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin forge list
@@ -939,6 +1029,9 @@ read the store (it reads it daily; the dashboard reads it now).
 Usage:
   spin admin storage list [flags]
 
+Aliases:
+  list, ls
+
 Examples:
   spin admin storage list
 ```
@@ -955,12 +1048,15 @@ release of an extension, one a workspace runs, and a workspace's disk are refuse
 Usage:
   spin admin storage remove <volume-id> [flags]
 
+Aliases:
+  remove, rm
+
 Examples:
   spin admin storage list
   spin admin storage remove vol-2c9d
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin storage untag-image
@@ -1052,14 +1148,15 @@ Flags:
 ## spin admin workspace
 
 ```
-List somebody else's workspaces, and stop, recover or read the egress of one
+List, stop or recover somebody else's workspace, or read its egress or records
 
 Usage:
   spin admin workspace [command]
 
 Commands:
-  egress   What somebody else's workspace has reached beyond this installation
+  egress   What somebody else's workspace did on the network
   list     A person's workspaces, or a runner's
+  records  What a workspace's confidential upatches recorded, and what is missing from it
   recover  Move somebody else's workspace off a runner that is gone
   stop     Stop somebody else's workspace
 
@@ -1069,19 +1166,23 @@ Use "spin admin workspace [command] --help" for more information about a command
 ### spin admin workspace egress
 
 ```
-List every destination a running workspace that is not yours has been allowed to reach,
-as its owner's 'spin workspace egress' does: the runner's counters by destination, and nothing of
-what was carried. The reading is audited, with the reason.
+Each site a workspace that is not yours connected to or was refused. The rows are those of
+'spin workspace egress' with the ones of a site added up. They leave out what was asked of a site:
+its method, its path and its status. The reading is audited, with the reason.
 
 Usage:
   spin admin workspace egress <workspace-id> [flags]
 
 Examples:
   spin admin workspace list --owner ana@example.com
-  spin admin workspace egress ws-5e1d --reason "the owner reports blocked calls"
+  spin admin workspace egress ws-5e1d --refused --reason "the owner reports blocked calls"
 
 Flags:
+      --limit int       How many rows, the last first, past the connections open now (default 100)
+      --name string     Only the sites with this in their name or address
       --reason string   Why: kept on the audit entry for the reading
+      --refused         Only what was refused
+      --since string    Only from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z); 31 days at most (default "720h")
 ```
 
 ### spin admin workspace list
@@ -1095,6 +1196,9 @@ yours.
 Usage:
   spin admin workspace list [flags]
 
+Aliases:
+  list, ls
+
 Examples:
   spin admin workspace list --owner ana@example.com
   spin admin workspace list --runner r-7f3c --state running
@@ -1102,7 +1206,37 @@ Examples:
 Flags:
       --owner string    Whose: a person's id, or the email they log in with
       --runner string   Which runner's: its id
-      --state string    Only those in this state (running, stopped, deleted for the trash, ...)
+      --state string    Only those in this state (running, stopped, suspended, deleted for the trash, ...)
+```
+
+### spin admin workspace records
+
+```
+Read what the kernel recorded in a workspace through its confidential upatches, a deleted
+workspace's too, with whether its records arrive and what is missing from them. The reading is
+audited, and nobody in the workspace is told.
+
+A record is certified by the workspace's TPM a few minutes after it arrives. Until then root in
+the workspace could have written it. What is in one is always text the workspace chose.
+
+With -o json the records of an interval are JSON in a string: jq's fromjson reads them.
+
+Usage:
+  spin admin workspace records <workspace-id> [flags]
+
+Examples:
+  spin admin workspace records ws-5e1d --reason "incident 41"
+  spin admin workspace records ws-5e1d --upatch kernel-obs --map exec --since 2h
+  spin admin workspace records ws-5e1d -o json
+
+Flags:
+      --limit int32     How many intervals, each about a minute of one map: 1 to 200 (default 50)
+      --map string      Only what this map of the upatch recorded
+      --oldest-first    Begin with the oldest, not with the newest
+      --reason string   Why: kept on the audit entry for the reading
+      --since string    Only what arrived from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z)
+      --until string    Only what arrived before then, written as --since is
+      --upatch string   Only what this upatch recorded
 ```
 
 ### spin admin workspace recover
@@ -1147,7 +1281,65 @@ Examples:
 Flags:
       --force           Give up what only its runner has, rather than publish it first
       --reason string   Why: kept on the audit entry for the stop
-  -y, --yes             Go ahead without asking
+  -y, --yes             Go ahead without asking, in a command that asks first
+```
+
+## spin admin refusals
+
+```
+What kernel protection refused, in every workspace
+
+Usage:
+  spin admin refusals [command]
+
+Commands:
+  list  What the kernel protection of any workspace's machine refused
+
+Use "spin admin refusals [command] --help" for more information about a command.
+```
+
+### spin admin refusals list
+
+```
+What the kernel protection of the workspaces' machines refused, across the installation, the last
+reported first. SOURCE is which part refused, REASON is what for, and ATTEMPTED says it in words.
+
+TIMES IN THIS BOOT is how often in one boot of the workspace's machine, from its start, as that
+machine counted it; its next boot is another row. It is never how often in the time you ask about:
+--since keeps what was reported from then on, and still shows the count of the whole boot.
+
+--by adds them up by workspace, source, reason or owner. Workspaces still held come first, then
+the most refused. TIMES IN THOSE BOOTS is the sum of those whole boots, and ATTEMPTED is what was
+refused most.
+
+HELD says whether the guard's refusal had the workspace held in quarantine, and whether it still
+is. No setting lets a refused attempt through. What you can do is release a workspace that is
+held, once you know what it attempted: the list ends with the command for each one.
+
+'spin workspace refusals <id>' reads one workspace's. The reading is audited: it names workspaces
+that are not yours.
+
+Usage:
+  spin admin refusals list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin refusals list
+  spin admin refusals list --held --by workspace
+  spin admin refusals list --by reason --since 24h
+  spin admin refusals list --owner ana@example.com --source guard -o json
+
+Flags:
+      --by string          Add them up by this: workspace, source, reason or owner
+      --held               Only what had its workspace held; --held=false is only what did not
+      --limit int32        How many rows: at most 500 (default 100)
+      --owner string       Only those of this person's workspaces: their id, or the email they log in with
+      --reason string      Only what was refused for this (socket_create, daemon_connect, ...)
+      --since string       Only what was reported since: how long ago (2h), or an RFC 3339 time; a count is still of a whole boot
+      --source string      Only what this refused: guard, seal or upatch:<name>@<build>
+      --workspace string   Only this workspace's: its id, or the name of one of yours
 ```
 
 ## spin admin shell
@@ -1210,6 +1402,9 @@ List the root shells on runners, newest first, or on one runner
 
 Usage:
   spin admin shell list [runner-id] [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin shell list
@@ -1308,6 +1503,9 @@ Show what each of the installation's roles may do, as the control plane checks i
 
 Usage:
   spin admin roles list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin admin roles list

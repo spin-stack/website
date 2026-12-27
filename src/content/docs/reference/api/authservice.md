@@ -139,7 +139,7 @@ Create API key
 | `name` | string |  |
 | `scopes` | list of string | e.g., ["workspace:read", "workspace:write"] |
 | `expiresAt` | `Timestamp` |  |
-| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | An assertion of a passkey of the caller's over a PASSKEY_PURPOSE_CREATE_EXEC_KEY challenge naming the key, asked for a key with workspace:exec alone: that key is a shell, which a session alone does not open. |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | An assertion of a passkey of the caller's over a PASSKEY_PURPOSE_CREATE_EXEC_KEY challenge naming the key where it holds workspace:exec, or else a PASSKEY_PURPOSE_CREATE_DESKTOP_KEY one where it holds desktop:control, and asked for no other key: each of those is a shell, which a session alone does not open. |
 | `teamId` | string | What it reaches and what its tree may have running at once: as APIKey's, where what is counted is said. Asked by a key holding keys:delegate, it is that key's child, and holds no more than it (delegation.Within). |
 | `projectIds` | list of string |  |
 | `maxWorkspaces` | integer or null (int32) |  |
@@ -289,7 +289,9 @@ Logout (invalidate session)
 
 **Request**
 
-No fields: `{}`.
+| Field | Type | What it is |
+|---|---|---|
+| `sessionToken` | string | The session the installation's proxy ends for a workspace's visitor, whose cookie holds it, so the proxy's own token can be the credential and the visitor pays for the logout (#3426). Only a call carrying the proxy's token may set it; anyone else ends the session its credential names. |
 
 **Response**
 

@@ -67,24 +67,38 @@ settings:
   # How many days a ready prebuild may go without a workspace opened from it before it is retired
   # and its disk given back - the newest of its ref too, so the project's next open starts from the
   # image. It is built again when its ref moves to another commit, or when an admin runs it.
-  # Counted from its build for one never opened. 0 or unset retires none for this; at most 365.
+  # Counted from its build for one never opened. 0 retires none for this; at most 365. Unset, a new
+  # installation starts with 30, and one that has people in it keeps what it has, 0 where nobody said.
   # prebuild_retire_unused_days: 30
   # A root shell on a host: whether a second administrator approves each before its host is
   # touched (off where unset), and the most minutes one may be open, 1 to 1440 (30 where unset).
   # host_shell_needs_approval: true
   # host_shell_max_minutes: 30
   # What a workspace created without a tag of its own runs under, by policy name - the
-  # network_policies block below, or a host's own. Unset, it is "offline", the policy every
+  # network_policies block below, or a host's own. Empty, it is "offline", the policy every
   # host has and which allows nothing: a workspace nobody chose a policy for reaches nothing
   # past its own namespace. An agent creating its own workspaces is exactly the caller that
   # names no tag, so this is where an installation decides what that one may reach.
   #
-  # Declared empty it is "offline" as well: no spelling of this setting means open. An
-  # installation that wants such a workspace to reach the internet declares a policy that says
-  # so - allow: ["0.0.0.0/0"], which the node's own drops still come before - and names it
-  # here, so what a workspace may reach always has a name somebody chose.
+  # Unset it is "offline" as well, but for a new installation (below), and no spelling of this
+  # setting means open. An installation that wants such a workspace to reach the whole internet
+  # declares a policy that says so - allow: ["0.0.0.0/0"], which the node's own drops still come
+  # before - and names it here, so what a workspace may reach always has a name somebody chose.
+  #
+  # Left out of a new installation's file, it starts as web, models and agent-github, and the first
+  # two are made with it, as they are declared below: a person's programs reach the web, and their
+  # agents the model providers and the sites a person allows. A file that says this setting, [] too,
+  # is given neither, and declares each policy it names.
+  #
+  # agent-github is a policy the release ships, given to every installation and not declared below:
+  # an agent under it reaches github.com and api.github.com with its workspace's owner's GitHub
+  # account, once an administrator has set the installation's GitHub App and the person has connected
+  # theirs; until then, and where they have not, as anybody does. It writes only to its project's
+  # repositories. An installation that has people in it keeps the default it has, so no update hands an
+  # agent its owner's account.
   default_network_policies:
     - agent
+    - agent-github
   # Moving a workspace off a host that stopped answering, without anybody asking.
   #
   # A host that *stops* says so and is emptied first. This is the other one: the machine that
@@ -149,21 +163,19 @@ registration:
     - contractor@example.com
 
 # The sizes a person picks by name when creating a workspace. One may be the default. Left out,
-# the installation is given the release's: Small, Standard (the default) and Large.
+# the installation is given the release's: Small, Standard (the default) and Large, each booting
+# shirudo.
 # `sizes: []` gives it none. The description says what a size runs, in a few words: the create
 # page shows it beside the name, and never the numbers.
 # floor is what its workspaces hold, reserved on their host and charged: 2048 MB or more, which an
 # editor's server needs beside what runs in the workspace. ceiling is what they may grow to while
 # they run, borrowing memory and cores from their host and giving them back; left out, the floor,
 # a size that never grows.
-# bandwidth_mbps is what its network carries each way (left out: 100; 0: unshaped, a bill with
-# no bound that has to be asked for); ssh, the editor and forwarded ports are not held to it.
+# bandwidth_mbps is what its network may send (left out: 100; 0: unshaped, a bill with no bound that
+# has to be asked for); ssh, the editor and forwarded ports are not held to it. What it receives,
+# which clouds do not charge for, is held to 1000, or to this where it is more.
 # rpo_seconds is how far behind the object store its disk may fall (left out: the installation's
 # volume_rpo_seconds).
-# includes_agent has its workspaces serve T3 Code from boot and keep it serving while they run
-# (about 0.4 GB), rather than starting it when someone opens it; a memory checkpoint resumes it
-# serving. Its floor has to hold 2048 MB or more for it. Only a turn the agent is working keeps one
-# of them awake: a turn waiting on its person's answer lets it sleep, and goes on after the resume.
 # shirudo has its workspaces boot shirudo: the kernel's BPF keyring sealed to the installation's own
 # keys, and the egress seal loaded where the workspace's root cannot take it off. A workspace keeps
 # what its size said when it was made; one is created only while the installation has a shirudo
@@ -171,25 +183,26 @@ registration:
 # network_policies are the policies its workspaces start under, by name, each one network_policies
 # below declares: added to what a create names, or to default_network_policies where it names none.
 # A workspace keeps what it started under; left out, the size adds none.
-# includes_desktop has its workspaces serve a desktop from boot and keep it serving while they run,
-# through a memory checkpoint: KasmVNC's X server streaming on the guest's 127.0.0.1, openbox and
-# Chromium (about 0.3 GB at rest; the release's Small holds it). It runs as a user in the agents'
-# range, so what the browser sends leaves as the agent's, under the agents' egress: name the
-# network_policies it may reach. A workspace with a viewer open on the desktop is not idle.
+# upatch_policies are the upatch policies its workspaces start with, by name, each one
+# upatch_policies below declares; only a shirudo size names one. A workspace keeps its own set,
+# which an administrator attaches a policy to or detaches one from; left out, it starts with none.
+# The file proposes them and never writes them: a start makes the size with none, and the set is a
+# change an administrator applies in the dashboard, signed in, with their passkey.
 sizes:
   - name: Small
     description: An agent doing one task at a time
-    floor: {cpu: 1, memory_mb: 2048}
-    ceiling: {cpu: 2, memory_mb: 4096}
+    floor: {cpu: 1, memory_mb: 4096}
+    ceiling: {cpu: 2, memory_mb: 8192}
     disk_gb: 20
     bandwidth_mbps: 100
     default: true
+    shirudo: true
   - name: Large
     description: Builds and test suites
     floor: {cpu: 2, memory_mb: 4096}
     ceiling: {cpu: 8, memory_mb: 16384}
     disk_gb: 100
-    includes_agent: true
+    shirudo: true
 
 # Egress policies, by name. A workspace created with --policy agent runs under this one.
 #
@@ -197,7 +210,10 @@ sizes:
 # nothing else, so every policy here is an allowlist.
 #
 # "offline" is not declared here and cannot be: every host installs it, it allows nothing, and
-# it is what default_network_policies means when it is unset.
+# it is what default_network_policies means when it is empty.
+#
+# "agent-github" need not be declared: the release ships it, and every installation is given it once
+# (default_network_policies, above). One declared here by that name is the one given instead.
 #
 # Policies compose as a union: a workspace created with two of them reaches everything either one
 # allows, and the order they are named in does not change that.
@@ -249,7 +265,34 @@ network_policies:
         broker: true
         principal: agent
         inject: [{header: authorization, prefix: "Bearer ", model_key: openai}]
-  # The web and nothing else: no address at all, so it composes with any other tag.
+      # Codex on its owner's ChatGPT plan asks here and not the API.
+      - allowNames: [chatgpt.com]
+        broker: true
+        principal: agent
+        inject: [{header: authorization, prefix: "Bearer ", subscription: openai}]
+  # The usual package registries, for agents: an agent reaches nothing a policy does not broker for
+  # it, so a workspace that runs under web still has its agent refused npm install. Off until you
+  # take the comments away: it lets an agent send what it read to a registry that takes uploads, as
+  # any site it reaches does. Named in default_network_policies, or in a size's, it spares people
+  # allowing each registry in each workspace (`spin workspace site allow`). Nothing is injected: a
+  # private registry's token is a rule of its own, with inject.
+  # - name: agent-registries
+  #   rules:
+  #     - allowNames:
+  #         - registry.npmjs.org
+  #         - registry.yarnpkg.com
+  #         - pypi.org
+  #         - files.pythonhosted.org
+  #         - crates.io
+  #         - index.crates.io
+  #         - static.crates.io
+  #         - proxy.golang.org
+  #         - sum.golang.org
+  #         - rubygems.org
+  #         - repo.maven.apache.org
+  #       broker: true
+  #       principal: agent
+  # The web and nothing else, not even a ping: no address at all, so it composes with any other tag.
   - name: web
     rules:
       - ports:
@@ -258,9 +301,24 @@ network_policies:
   # A resolver of the workspace's own on UDP, and ping anywhere: two rules, not their product.
   # Neither names a host nor reaches every address, so the host's resolver answers nothing for it:
   # under this alone, names resolve only through the workspace's own resolver.
+  # Declared here and in no default: a person's ping to anywhere is refused until their workspace runs
+  # under this one, which the refusal on its Traffic page offers. An agent's always is.
   - name: diagnostics
     rules:
       - allow: [1.1.1.1/32]
         ports: ["53/udp"]
       - ports: [icmp]
+
+# Upatch policies, by name: named sets of upatches a shirudo workspace loads, and no other. A size
+# names the ones its workspaces start with (upatch_policies above); an administrator attaches one to
+# a shirudo workspace, or detaches it, in the dashboard. upatches are objects of machine's release,
+# by name; the seal, which every shirudo workspace's handoff loads, is never one. An upatch pulled
+# from a publisher's registry joins a policy in the dashboard, since it exists only once pulled.
+# A start makes a policy the installation lacks with its name and description and no upatch: what
+# it loads is a change an administrator applies in the dashboard, signed in, with their passkey, so
+# a fresh installation's shirudo workspaces load no upatch until one does.
+upatch_policies:
+  - name: kernel-crypto
+    description: The kernel's AF_ALG sockets refused
+    upatches: [af-alg-block]
 ```

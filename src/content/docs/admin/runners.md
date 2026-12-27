@@ -23,13 +23,22 @@ host (30 minutes); a `DRAINING` one takes nothing back.
 | **Drain and leave stopped** (`--suspend --leave-stopped`) | the same | suspended, and stay stopped until their owners start them | **Activate** |
 | **Activate** | `ACTIVE`: placement may choose it again | - | - |
 | **Remove** (`spin admin runner remove`) | a machine of an autoscaling group is given back to its group, which terminates it | refused while a workspace's disk is only there | none: the group starts another |
-| **Revoke** (`spin admin runner revoke`) | credentials deleted, stream cut, `DEAD`: out of the fleet, and the console reads it as removed rather than asking an administrator for it | refused while any is on it, unless left on purpose | none: a new machine |
+| **Revoke** (`spin admin runner revoke`) | credentials deleted, stream cut, `DEAD`: out of the fleet, and the console reads it as removed rather than asking an administrator for it | refused while any is on it, unless left on purpose; those left are stopped by the runner once it has been told it is revoked for ten minutes | none: a new machine |
 
 A machine of an autoscaling group is not kept out of work, and paid for, without end. An hour after
 it was cordoned or drained (`autoscaling_cordon_minutes`, Admin → Settings) it is given back to its
 group, unless it was activated; cordoning it again starts the hour again. One that still holds a
 workspace, the only copy of a stopped workspace's disk or a root shell stays until it does not, and
 its row and `spin admin runner list` say which. Nothing is suspended or moved to make it go.
+
+The machine of a revoked runner goes back to its group too, without the hour, once every workspace on
+it is suspended, moved off or deleted. While one is not, the machine is kept, since it may hold the only copy of what that
+workspace last wrote, and a drain that ends so logs a warning naming the workspaces. Move each one
+off (`spin workspace recover`), or give the machine up (`spin admin runner remove`).
+
+After an update, a runner of the release before takes no work either. What it runs goes on until it is
+suspended, at the latest `drain_within_hours` (24) after the update, and its machine is then replaced
+([releases.md](https://github.com/spin-stack/spin/blob/91eb3582cbb1580f93d999fa63a4afaf76b172c4/docs/releases.md#a-host-of-the-release-before-drains)).
 
 The control plane also cordons a runner itself when its disk is under pressure, and clears only
 its own cordon, never one an administrator set.
@@ -40,6 +49,19 @@ may be compromised: it cannot come back as the same runner, and **Activate does 
 machine of an autoscaling group leaves through Remove instead: revoked, it would run on, paid
 for and counted by its group, so when the installation sizes a fleet, revoke refuses it and says so. For a group's machine that may
 be compromised, `spin admin runner remove --taken` cuts it off first and then gives it back.
+
+## What a workspace uses of its memory, and what its runner holds for it
+
+A workspace's memory in use, on its page, in the list and in `spin workspace status`, is what its own
+kernel says: total less available, as `free` says inside it. Its runner holds more for it: every page
+the guest touched and has not handed back, and that is what a runner runs out of. An administrator
+reads it beside the workspace's Memory, and anybody in `spin workspace status`' details.
+
+What a workspace frees goes back by itself, in seconds, in pieces of 2 MB (free page reporting, on
+every machine). What stays is its cache of files, which it lets go of slowly, free memory scattered in
+pieces under 2 MB, and what the machine itself holds. So the second figure stays high after a large
+build or clone with nothing wrong. Memory is lent, taken back and sized by the runner's figure and
+never by the workspace's: whoever is root in a workspace can have it say anything.
 
 ## Nothing starts, and a runner is up
 

@@ -242,13 +242,23 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "A size that includes the desktop: an X server, openbox and Chromium served from boot as an agent's user, kept through a memory checkpoint, and a workspace with a viewer open is not idle",
+		"name": "Every workspace has a desktop: an X server, openbox and Chromium, started as it is first opened as an agent's user, kept through a memory checkpoint, and a workspace with a viewer open is not idle",
 		"state": "built",
-		"proof": "e2e:TestAWorkspaceOfASizeThatIncludesTheDesktopServesItFromBoot",
+		"proof": "e2e:TestAWorkspaceServesItsDesktopOnceItIsOpened",
 		"note": "",
 		"endToEnd": [
-			"go:internal/e2e.TestAWorkspaceOfASizeThatIncludesTheDesktopServesItFromBoot",
+			"go:internal/e2e.TestAWorkspaceServesItsDesktopOnceItIsOpened",
 			"go:internal/e2e.TestAWorkspaceNobodyUsesIsSuspendedUnlessKeptOrHeld"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "The desktop's panel opens a terminal, whose shell is the workspace's in the project as an agent's user, the project's files and the browser",
+		"state": "built",
+		"proof": "e2e:TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL"
 		]
 	},
 	{
@@ -263,12 +273,12 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "A workspace's page draws its desktop: KasmVNC's own client in a frame that logs in through the dashboard, with the keys and the clipboard both ways",
+		"name": "A workspace's page draws its desktop: KasmVNC's own client in a frame that logs in through the dashboard, with the keys and the clipboard both ways, its screen the size of the owner's window and an agent's again once nobody views it, and a smoother stream the owner may pick",
 		"state": "built",
 		"proof": "rpc:spin.v1.AuthService/ApproveWorkspaceSignIn",
 		"note": "",
 		"endToEnd": [
-			"pw:desktop.spec.ts:draws in its tab, takes keys and the clipboard both ways, and is measured while it scrolls"
+			"pw:desktop.spec.ts:draws in its tab, takes keys and the clipboard both ways, is measured while it scrolls, and plays its recording"
 		]
 	},
 	{
@@ -293,7 +303,18 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "A desktop is ready only after a boot: nothing starts one from a snapshot with it drawn",
+		"name": "A workspace's desktop is recorded while an agent drives it, once its owner turns it on: a video on the workspace's disk, opened from the log of the desktop's calls at each one's moment, saved with spin workspace recordings",
+		"state": "built",
+		"proof": "e2e:TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL",
+			"pw:desktop.spec.ts:draws in its tab, takes keys and the clipboard both ways, is measured while it scrolls, and plays its recording"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A desktop is drawn at its first opening: nothing starts one from a snapshot with it drawn",
 		"state": "not",
 		"proof": "",
 		"note": ""
@@ -425,11 +446,12 @@
 	},
 	{
 		"area": "Network",
-		"name": "What a workspace reached, what it looked up and what it was refused",
+		"name": "Each lookup, connection and opened request of a workspace, with what became of it and why, while it runs and for as long as the logs are kept",
 		"state": "built",
 		"proof": "cli:workspace egress",
 		"note": "",
 		"endToEnd": [
+			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
 			"go:cmd/cli.TestE2E_EgressIsAnsweredByTheHostTheWorkspaceRunsOn"
 		]
 	},
@@ -462,18 +484,18 @@
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
-			"pw:egress.spec.ts:a failed run says the agent was refused and leads to the record, and still says it after the machine stops; the admin finds it there too"
+			"pw:egress.spec.ts:a failed run says the agent was refused and leads to why, and both still say it after the machine stops; the admin finds it there too"
 		]
 	},
 	{
 		"area": "Network",
-		"name": "An agent's failed run that was refused still says so after its workspace stops, from the runner's egress lines of that workspace, which only its owner reads",
+		"name": "An agent's failed run that was refused still says so after its workspace stops, from the workspace's traffic, which only its owner reads",
 		"state": "built",
-		"proof": "rpc:spin.v1.LogService/ListWorkspaceEgress",
+		"proof": "rpc:spin.v1.WorkspaceService/ListWorkspaceTraffic",
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
-			"pw:egress.spec.ts:a failed run says the agent was refused and leads to the record, and still says it after the machine stops; the admin finds it there too"
+			"pw:egress.spec.ts:a failed run says the agent was refused and leads to why, and both still say it after the machine stops; the admin finds it there too"
 		]
 	},
 	{
@@ -643,6 +665,16 @@
 	},
 	{
 		"area": "Workspaces",
+		"name": "What a workspace's tasks install - tools with mise, Go's modules, pnpm's packages - is in one place outside any home, which a task, a person's session and an agent are pointed at alike and root alone writes",
+		"state": "built",
+		"proof": "e2e:TestTheOwnersSettingsArriveInTheGuest",
+		"note": "The lane's task leaves a program of its own there: a build offline as the agent, from modules a create task downloaded, is the agent's root lane's, on a registry in a directory. No lane downloads mise, Go or Node.",
+		"endToEnd": [
+			"go:internal/e2e.TestTheOwnersSettingsArriveInTheGuest"
+		]
+	},
+	{
+		"area": "Workspaces",
 		"name": "Claude Code, Codex and T3 Code on every workspace's PATH, at the versions the release pins, with their own defaults",
 		"state": "built",
 		"proof": "e2e:TestTheAgentCLIsAreOnPathWithThePinnedVersions",
@@ -653,7 +685,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "Nothing starts or opens an agent until an administrator accepts the third-party software terms its CLIs come under: a task's start, a workspace for the agent, `spin task new`, `spin agent` and the agent's own server in the guest are each refused with one reason and one sentence, which the New task page, the workspace page and the Inbox say before the press",
+		"name": "Nothing starts or opens an agent until an administrator accepts the third-party software terms its CLIs come under: a task's start, a workspace for the agent, `spin task new`, `spin agent` and the agent's own server in the guest are each refused with one reason and one sentence, which a project's page, the workspace page and Workspaces' first steps say before the press",
 		"state": "built",
 		"proof": "rpc:spin.v1.WorkspaceService/GetAgentTerms",
 		"note": "The acceptance is the installation's, which no member grants: GetAgentTerms is the one answer a member may read without naming a workspace, and the dashboard shows an administrator the way to Admin → Extensions. Revoking it, or a change to the text an installation accepted, stops the agents already published too: agentreadiness is the one reader, and the routes and whether the supervisor serves an agent at all are made from it.",
@@ -762,17 +794,17 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "A size can include the agent: its workspaces serve T3 Code from boot and keep it serving while they run, an open finds it there, and a memory checkpoint resumes it serving",
+		"name": "A workspace started with the agents extension serves T3 Code from boot and keeps it serving while it runs, whatever its size: an open finds it there, and a memory checkpoint resumes it serving",
 		"state": "built",
-		"proof": "e2e:TestAWorkspaceOfASizeThatIncludesTheAgentServesItFromBoot",
+		"proof": "e2e:TestAWorkspaceThatRunsTheAgentsExtensionServesItFromBoot",
 		"note": "That a kept server is never stopped for being idle is the sweep's unit test on a clock the test moves: no lane waits half an hour.",
 		"endToEnd": [
-			"go:internal/e2e.TestAWorkspaceOfASizeThatIncludesTheAgentServesItFromBoot"
+			"go:internal/e2e.TestAWorkspaceThatRunsTheAgentsExtensionServesItFromBoot"
 		]
 	},
 	{
 		"area": "Workspaces",
-		"name": "A size can boot shirudo: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, and placement keeps them to runners that hold one",
+		"name": "A size can boot shirudo, as the release's sizes do: its workspaces' kernels sealed to the installation's own keys and the egress seal loaded where their root cannot take it off; a create is refused while the installation has no shirudo bootstrap, which the control plane's start says naming the sizes it refuses, and placement keeps them to runners that hold one",
 		"state": "built",
 		"proof": "rpc:spin.v1.AdminService/CreateSize",
 		"note": "The create's refusal while the installation has no bootstrap, and placement on a runner that holds one, are the workspace server's test against the database: the e2e stack's one runner holds the bootstrap from the control plane's start.",
@@ -793,20 +825,23 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "An administrator loads a kernel patch into the installation's running shirudo workspaces, with their passkey and no reboot: the installation signs an object of its own release onto its own append-only upatch tree, every shirudo workspace reads it from the installation's own registry, and the tree says per workspace what each did with each operation - applied, passed over, waiting, or stale where it stopped reporting",
+		"name": "An administrator loads a kernel patch into a running shirudo workspace, with their passkey and no reboot: they attach an upatch policy, the installation signs the policy's upatches onto that workspace's own append-only upatch tree, the workspace reads its own tree and no other from the installation's registry, and a detach unloads them again and refuses them to that workspace for good",
 		"state": "built",
-		"proof": "rpc:spin.v1.AdminService/AppendUpatchTree",
-		"note": "The per-workspace half is each supervisor's own report and is taken as no more (spin-stack/spin#2043 R17): guest root can stop its supervisor or withhold a load, so the e2e puts a supervisor away and holds the record to stale rather than to a workspace that applied nothing. Only attestation evidence stops a workspace's agents, which is the row above. That an append naming an enforcement upatch, an unlisted name or no passkey publishes nothing is in that e2e too, and the signing and publishing of one operation is internal/controlplane/upatchregistry's test against the real bpm client.",
+		"proof": "rpc:spin.v1.AdminService/AttachUpatchPolicy",
+		"note": "What a workspace says it loaded is each supervisor's own report and is taken as no more (spin-stack/spin#2043 R17): guest root can stop its supervisor or withhold a load, so the record reads stale rather than a workspace that loaded nothing. Only attestation evidence stops a workspace's agents. The reconcile of a workspace's tree is internal/controlplane/shirudo's test against the database with the tools stood in for, and the signing and publishing of one operation is internal/controlplane/upatchregistry's test against the real bpm client.",
 		"endToEnd": [
-			"go:internal/e2e.TestAnAppendedUpatchReachesARunningShirudoWorkspaceAndADeleteTakesItBack"
+			"go:internal/e2e.TestAPublishersUpatchIsPulledOnceAndLoadedWithThePublisherGone",
+			"go:internal/e2e.TestANewWorkspaceSyncsAgainstATreeThatHasNotPublished",
+			"go:internal/e2e.TestAWorkspaceLoadsOnlyWhatItsUpatchPoliciesNameAndReadsNoOtherWorkspacesTree",
+			"go:internal/e2e.TestAnAdministratorAttachesAndDetachesAnUpatchPolicyFromTheCLI"
 		]
 	},
 	{
 		"area": "Workspaces",
-		"name": "An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its import key and serves it from its own tree, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or a security decision, and a name the installation's own upatches hold are refused",
+		"name": "An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its key for that publisher and serves it from the trees of the workspaces whose policies name it, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or grant what a security decision refuses, and a name the installation's own upatches hold are refused",
 		"state": "built",
 		"proof": "rpc:spin.v1.AdminService/PullUpatch",
-		"note": "The publisher is the lane's own: hack/fakeregistry in the control plane's container, with a key the test makes, stopped before the append so the workspace loads it with the publisher gone. Every rule of the import policy is internal/controlplane/publishers' test.",
+		"note": "The publisher is the lane's own: hack/fakeregistry in the control plane's container, with a key the test makes, stopped before the attach so the workspace loads it with the publisher gone. Its lsm upatch, named by a policy of its own, is pinned at file_open in the guest, refuses the one task it names there, and stays attached while the workspace's tree loads and unloads another. Every rule of the import policy is internal/controlplane/publishers' test.",
 		"endToEnd": [
 			"go:internal/e2e.TestAPublishersUpatchIsPulledOnceAndLoadedWithThePublisherGone"
 		]
@@ -833,13 +868,23 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "A person's agent tasks: each thread that ran is a task past its workspace, listed open, done today or all, with its workspace's state and since when, and marked done, snoozed until a time or taken back - the Inbox at /, grouped by what each asks of the person, with how many need them in the sidebar; `spin task` lists them with each run's state and what it asks of the person, shows one and what happened to it, and puts it away",
+		"name": "A person's agent tasks: each thread that ran is a task past its workspace, listed open, done today or all, with its workspace's state and since when, and marked done or taken back - on Workspaces, where / opens: what asks for the person is a card in Needs you, what a run left is a row in To review, and how many workspaces need them is in the sidebar; `spin task` lists them with each run's state and what it asks of the person, shows one and what happened to it, and puts it away",
 		"state": "built",
 		"proof": "rpc:spin.v1.TaskService/ListTasks",
-		"note": "The lane's agent, on hack/fakemodel, which stands in for Anthropic's API, takes a task through working, waiting on an approval and finished, and another to failed, each with its events, and both are closed and kept once their workspace is erased. In the dashboard's lane the same agent asks for approval 20 times, and each request comes into Needs you on an open Inbox, the sidebar's count and the tab's title with it, timed against 2 s at p95; every other kind of row is inbox.spec.ts's, from answers of its own. Done, snooze and undo are the procedures' unit tests' and the cross-account test's.",
+		"note": "The lane's agent, on hack/fakemodel, which stands in for Anthropic's API, takes a task through working, waiting on an approval and finished, and another to failed, each with its events, and both are closed and kept once their workspace is erased. In the dashboard's lane the same agent asks for approval 20 times, and each request comes into Needs you on an open Workspaces, the sidebar's count and the tab's title with it, timed against 2 s at p95; every other kind is home.spec.ts's, from answers of its own. Done and undo are the procedures' unit tests' and the cross-account test's.",
 		"endToEnd": [
 			"go:internal/e2e.TestAnAgentsTasksComeToEveryStateAndOutliveTheirWorkspace",
-			"pw:guest-to-inbox.spec.ts:a request in the guest is a row in Needs you in under 2 s at p95"
+			"pw:guest-to-needs-you.spec.ts:a request in the guest is a row in Needs you in under 2 s at p95"
+		]
+	},
+	{
+		"area": "Workspaces",
+		"name": "A finished task is found once its workspace is erased: its project's page lists the person's own closed tasks under Past work, and search finds any of their tasks by a word of its title",
+		"state": "built",
+		"proof": "rpc:spin.v1.TaskService/ListTasks",
+		"note": "The lane's project, workspace and erase are real and the task's row is written as its workspace's report would. The pages of the list while tasks are made and closed between them, and what a team mate, a stranger and a key narrowed to another project are answered, are taskserver's test against the database.",
+		"endToEnd": [
+			"pw:past-work.spec.ts:is found from its project and from search, by its person alone"
 		]
 	},
 	{
@@ -852,12 +897,12 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "The agent's home is a volume of its own: the chats and sessions outlive the workspace, kept in the installation's store as every disk is, and a new workspace mounts them at its creation",
+		"name": "The agent's home is a directory of its workspace's disk, the agent's own: its chats and sessions are kept across a stop and a start as the disk is, and erased with it",
 		"state": "built",
-		"proof": "cli:workspace create --agent-home",
-		"note": "Sealed with the workspace's checkpoints, claimed with the launch beside the disk, and moved with the workspace.",
+		"proof": "e2e:TestAnAgentsHomeIsOnItsWorkspacesDisk",
+		"note": "Keeping the chats past the workspace is spin#4030.",
 		"endToEnd": [
-			"go:internal/e2e.TestAnAgentsHomeOutlivesItsWorkspace"
+			"go:internal/e2e.TestAnAgentsHomeIsOnItsWorkspacesDisk"
 		]
 	},
 	{
@@ -912,7 +957,7 @@
 	},
 	{
 		"area": "Access",
-		"name": "An agent sees and drives a workspace's desktop through `spin mcp` and the MCP URL - a screenshot, a click, text, keys and a scroll - on a key with desktop:view to see and desktop:control to act, every call recorded with the key it came on",
+		"name": "An agent sees and drives a workspace's desktop through `spin mcp` and the MCP URL - a screenshot, the elements on it to act on by their id, its windows and apps, a click, a drag, text, keys, a scroll and the clipboard - on a key with desktop:view to see and desktop:control to act and to read the clipboard, every call recorded with the key it came on",
 		"state": "built",
 		"proof": "e2e:TestAnAgentSeesAndDrivesTheDesktopThroughTheMCPURL",
 		"note": "",
@@ -983,7 +1028,7 @@
 	},
 	{
 		"area": "Teams and projects",
-		"name": "Projects of the installation: a repository and the shape of the workspace that opens it, shared with everyone or some",
+		"name": "A team's projects: a repository and the shape of the workspace that opens it",
 		"state": "built",
 		"proof": "e2e:TestAProjectsWorkspaceHasItsRepositoryCheckedOutAtTheRef",
 		"note": "",
@@ -1129,6 +1174,27 @@
 	},
 	{
 		"area": "Administration",
+		"name": "What a workspace's kernel recorded through a confidential upatch, which its own root cannot read: an installation administrator reads it with whose word each interval is, whether it still arrives, what is missing from it and for how long it was unobserved against a margin that stops nothing yet, and nobody else learns there is any",
+		"state": "built",
+		"proof": "cli:admin workspace records",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAPublishersUpatchIsPulledOnceAndLoadedWithThePublisherGone"
+		]
+	},
+	{
+		"area": "Administration",
+		"name": "What the kernel protection of the workspaces' machines refused, across the installation: added up by workspace, reason, source or owner, those still held first with what releases them, each count of a workspace's whole boot, and each reading audited",
+		"state": "built",
+		"proof": "cli:admin refusals list",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestTheMachineGuardQuarantinesAnAgentsKernelEscapeHatches",
+			"go:internal/e2e.TestAShirudoWorkspacesSealHoldsItForAnAgentsKernelEscapeHatches"
+		]
+	},
+	{
+		"area": "Administration",
 		"name": "Runners: registration tokens, drain, activate, revoke, and a policy per host",
 		"state": "built",
 		"proof": "cli:admin runner drain",
@@ -1219,7 +1285,7 @@
 		"name": "A workspace's owner is told by email when it waits for them or something happened to it, each event switchable",
 		"state": "built",
 		"proof": "rpc:spin.v1.SettingsService/UpdateNotificationPreferences",
-		"note": "Held after its host was lost, a stop that could not be taken, stopped for not responding, moved off a lost host. A disk almost full is not an event yet.",
+		"note": "Held after its host was lost, a stop that could not be taken, stopped for not responding, moved off a lost host, held because its machine's guard refused what it attempted, its agents stopped or running again as its kernel is proved. A disk almost full is not an event yet.",
 		"endToEndGap": "no lane has an SMTP server: delivery is tested against a generated mail server, with every attempt and retry recorded (internal/controlplane/notify)"
 	},
 	{
@@ -1388,7 +1454,7 @@
 		"name": "Nothing pages the operator",
 		"state": "limit",
 		"proof": "",
-		"note": "Metrics, logs and traces stay inside the installation; an alert rule fires in its Grafana, whose one contact point is the control plane, and the control plane emails the administrators when the installation has an email server set. An alert is an email, nothing louder. A workspace's owner is emailed when it waits for them."
+		"note": "Metrics, logs and traces stay inside the installation; an alert rule fires in its Grafana, whose one contact point is the control plane, and the control plane emails whoever holds the operator role when the installation has an email server set. Who may release a workspace its machine's guard had held is emailed when it is held, and operators and security administrators when workspaces stop proving their kernel. An alert is an email, nothing louder. A workspace's owner is emailed when it waits for them."
 	},
 	{
 		"area": "Administration",

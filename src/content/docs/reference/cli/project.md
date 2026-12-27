@@ -31,6 +31,7 @@ Commands:
   move       Move a project to another team, with its workspaces
   prebuild   Build one of a project's prebuild refs now
   prebuilds  List a project's prebuilds, newest first
+  site       The sites allowed and blocked for a project's workspaces
   update     Change the fields of a project its flags name, and only those
 
 Use "spin project [command] --help" for more information about a command.
@@ -41,24 +42,24 @@ Use "spin project [command] --help" for more information about a command.
 ```
 Make a project: its repository, the ref it opens at, and the shape of the workspace that opens
 it. It is --team's, or your personal team's: that team's members see it, and its admins change it.
-An installation may keep making projects to its administrators.
+--repository alone makes one. An installation may keep making projects to its administrators.
 
 Usage:
   spin project create [flags]
 
 Examples:
-  spin project create --team /eng --name qboot --repository https://github.com/spin-stack/qboot --ref master --size large
+  spin project create --team /eng --repository https://github.com/spin-stack/qboot --size large
 
 Flags:
       --description string             A description of the project, as its page shows it
       --image string                   The image a workspace of it starts from (default: the installation's)
-      --name string                    The project's name, as people read it
+      --name string                    The project's name, as people read it (default: the repository's)
       --other-repository stringArray   Another repository of the project, by https URL, which an agent in its workspaces may write to (repeatable)
       --policy strings                 A network policy a workspace of it runs under, by name (repeatable)
       --prebuild-keep int32            How many of each ref's newest prebuilds are kept when no workspace was opened from them (default: 1)
       --prebuild-rebase-every int32    Every how many builds of a ref one is built from the image again (default: 10)
-      --prebuild-ref stringArray       A ref to prebuild as it moves, which opening the project at it starts from (repeatable; built as you)
-      --ref string                     The branch or tag a workspace opens at unless the open names one
+      --prebuild-ref stringArray       A ref to prebuild as it moves, which opening the project at it starts from (repeatable; built as the project)
+      --ref string                     The branch or tag a workspace opens at (default: the repository's default branch)
       --repository string              The repository's https URL, with no credential in it
       --size string                    The size a workspace of it is made in (default: the installation's)
       --slug string                    The project's name in commands and URLs (default: made from the name)
@@ -73,11 +74,14 @@ Delete a project that no workspace has open
 Usage:
   spin project delete <project> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin project delete qboot
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin project list
@@ -89,6 +93,9 @@ teams have one of that slug: me/qboot, /eng/qboot.
 
 Usage:
   spin project list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin project list
@@ -115,7 +122,7 @@ Examples:
 
 Flags:
       --team string   The team it moves to, by id, path or me
-  -y, --yes           Go ahead without asking
+  -y, --yes           Go ahead without asking, in a command that asks first
 ```
 
 ## spin project prebuild
@@ -136,13 +143,106 @@ Examples:
 
 ```
 List a project's prebuilds: each build of one of its prebuild refs at a commit, what became of it,
-and the snapshot opening the project at that ref is cloned from once it is ready.
+and the snapshot opening the project at that ref is cloned from once it is ready. Under them, each
+ref whose next build waits and what for.
 
 Usage:
   spin project prebuilds <project> [flags]
 
 Examples:
   spin project prebuilds qboot
+```
+
+## spin project site
+
+```
+A site allowed for a project is one the agent of every workspace of it may reach on HTTPS, those
+running now and those made later, within what each workspace's own network policies reach. One it
+blocks is closed to each whole workspace, whatever the workspace allows.
+
+Usage:
+  spin project site [command]
+
+Commands:
+  allow    Let the agents of a project's workspaces reach a site
+  block    Close a site to a project's workspaces
+  list     List the sites allowed and blocked for a project's workspaces
+  remove   Take a site back from the agents of a project's workspaces
+  unblock  Take back a project's block of a site
+
+Use "spin project site [command] --help" for more information about a command.
+```
+
+### spin project site allow
+
+```
+Let the agent of every workspace of a project reach one site on HTTPS. The site is an exact
+hostname, and one the network policies the project's workspaces start under reach. The project's
+admins only.
+
+Usage:
+  spin project site allow <project> <site> [flags]
+
+Examples:
+  spin project site allow qboot registry.npmjs.org
+```
+
+### spin project site block
+
+```
+Close one site to every workspace of a project, each person and each agent, whatever a workspace
+allows, those running now too. It closes the name: where a network policy opens the site's address,
+the address is still reached. The project's admins only.
+
+Usage:
+  spin project site block <project> <site> [flags]
+
+Examples:
+  spin project site block qboot registry.npmjs.org
+```
+
+### spin project site list
+
+```
+List the sites a project allows the agents of its workspaces, and those it blocks. Prints the project with -o json, where agentSites and blockedSites hold them.
+
+Usage:
+  spin project site list <project> [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin project site list qboot
+```
+
+### spin project site remove
+
+```
+Take back a site a project allowed the agents of its workspaces. Their open connections to it are
+dropped. A workspace that allows the site itself goes on allowing it. The project's admins only.
+
+Usage:
+  spin project site remove <project> <site> [flags]
+
+Aliases:
+  remove, rm
+
+Examples:
+  spin project site remove qboot registry.npmjs.org
+```
+
+### spin project site unblock
+
+```
+Take back a block a project set. One a workspace, a team or the installation set stays. The
+project's admins only.
+
+Usage:
+  spin project site unblock <project> <site> [flags]
+
+Examples:
+  spin project site unblock qboot registry.npmjs.org
 ```
 
 ## spin project update
@@ -163,13 +263,13 @@ Examples:
 Flags:
       --description string             A description of the project, as its page shows it
       --image string                   The image a workspace of it starts from (default: the installation's)
-      --name string                    The project's name, as people read it
+      --name string                    The project's name, as people read it (default: the repository's)
       --other-repository stringArray   Another repository of the project, by https URL, which an agent in its workspaces may write to (repeatable)
       --policy strings                 A network policy a workspace of it runs under, by name (repeatable)
       --prebuild-keep int32            How many of each ref's newest prebuilds are kept when no workspace was opened from them (default: 1)
       --prebuild-rebase-every int32    Every how many builds of a ref one is built from the image again (default: 10)
-      --prebuild-ref stringArray       A ref to prebuild as it moves, which opening the project at it starts from (repeatable; built as you)
-      --ref string                     The branch or tag a workspace opens at unless the open names one
+      --prebuild-ref stringArray       A ref to prebuild as it moves, which opening the project at it starts from (repeatable; built as the project)
+      --ref string                     The branch or tag a workspace opens at (default: the repository's default branch)
       --repository string              The repository's https URL, with no credential in it
       --size string                    The size a workspace of it is made in (default: the installation's)
       --slug string                    The project's name in commands and URLs (default: made from the name)

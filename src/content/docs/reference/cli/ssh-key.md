@@ -25,6 +25,7 @@ Commands:
   add     Add an SSH key of yours, confirmed with your passkey in the browser
   delete  Delete an SSH key from your account
   list    List the SSH keys you log in with
+  rename  Rename an SSH key of yours
 
 Use "spin ssh-key [command] --help" for more information about a command.
 ```
@@ -58,12 +59,15 @@ name, name it by its id, which 'spin ssh-key list' shows.
 Usage:
   spin ssh-key delete <key> [flags]
 
+Aliases:
+  delete, rm
+
 Examples:
   spin ssh-key list
   spin ssh-key delete laptop
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin ssh-key list
@@ -74,7 +78,24 @@ List the SSH keys you log in with
 Usage:
   spin ssh-key list [flags]
 
+Aliases:
+  list, ls
+
 Examples:
   spin ssh-key list
+```
+
+## spin ssh-key rename
+
+```
+Rename an SSH key of yours, named as you added it. Where two of your keys have that name, name
+it by its id, which 'spin ssh-key list' shows. A name changes nothing the key logs in to, so no
+passkey is asked.
+
+Usage:
+  spin ssh-key rename <key> <new-name> [flags]
+
+Examples:
+  spin ssh-key rename laptop desk
 ```
 

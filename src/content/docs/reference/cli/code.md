@@ -14,34 +14,12 @@ sidebar:
 Open a workspace in your editor over SSH, at path: by default the project's checkout,
 /workspace/<repository>, or /workspace in a workspace with no project.
 
-The workspace is reached as spin.<workspace> in your SSH config ('spin ssh-config', which this
-runs). The editor connects with whichever of two extensions it has: Microsoft's Remote-SSH
-(ms-vscode-remote.remote-ssh), or the MIT-licensed Open Remote - SSH (jeanp413.open-remote-ssh,
-on Open VSX). --editor names the editor's command when it is not 'code'.
+The workspace is written into your SSH config as spin.<workspace> ('spin ssh-config'), and the
+editor connects with the SSH extension it has: Microsoft's Remote-SSH, or Open Remote - SSH.
+--editor names the editor's command when it is not 'code'.
 
-With Remote-SSH, the workspace is asked first whether it has the server for your VS Code. When
-it has not, it is given it while it runs. If the installation has not got that version, it is
-prepared first, once for the whole installation, and spin waits for it and says so.
-
-Sometimes that cannot be done: nobody accepted the server's terms in Admin → Extensions, or the
-publish failed. VS Code then downloads its own server into the workspace's temporary directory
-(about 220 MB), and spin says so. Where that directory has no room for it, spin refuses with what
-would make room, rather than leave VS Code failing the download and reconnecting without end.
-
-With Open Remote - SSH, the editor downloads and runs its own server in the workspace, as that
-extension is set up to; spin writes the SSH config and opens the folder, and nothing more.
-
-Spin installs and configures neither extension. The server an installation
-publishes is Microsoft's, licensed for an organization's own use.
-
-An editor that runs spin itself, as the Spinbox extension does, names its own commit with
---vscode-commit and --no-open. No local 'code' is looked for, the workspace is given that
-commit's server as above, the SSH config is written, and nothing is opened.
-
-With -o json the answer is JSON Lines. A {"confirmingKey": {...}} line comes while this
-computer's key waits for the person's passkey in the browser, and a {"preparing": {...}} line for
-each step of a server being prepared. Then comes the result, whose notGiven says why the
-workspace was not given a server.
+'spin help editors' says where the editor's server in the workspace comes from, and what an
+editor that runs spin itself asks for.
 
 Usage:
   spin code <workspace> [path] [flags]

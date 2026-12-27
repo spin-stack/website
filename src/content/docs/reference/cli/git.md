@@ -67,7 +67,7 @@ Examples:
   spin git disconnect github
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
 ## spin git list
@@ -77,6 +77,9 @@ List your connected accounts
 
 Usage:
   spin git list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin git list

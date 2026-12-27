@@ -16,8 +16,8 @@ connect to it. The URL names the repository (at the project's ref), a branch (/t
 commit (/commit/<sha>) or a pull request (/pull/<n>, checked out as pr-<n>).
 
 The project is found by its repository among the projects you see; with more than one, --project
-says which, as 'spin project list' names it. The workspace is made in the project's team. A
-repository no project has needs a project first ('spin project create').
+says which, as 'spin project list' names it. The workspace is made in the project's team. With no
+project of the repository, it asks to make a personal one, with every default, and opens that.
 
 The workspace is the project's shape, sized by its size unless --size names another. It ends
 in 'spin ssh', which logs in with a key you added ('spin ssh-key add'), unless --no-connect.
@@ -36,5 +36,6 @@ Flags:
       --no-wait          Return at once, without waiting until the workspace is running, with --no-connect
       --project string   The project to open, by slug or TEAM/SLUG, when more than one has the repository
       --size string      The size it is made in, by name (default: the project's)
+  -y, --yes              Go ahead without asking, in a command that asks first
 ```
 

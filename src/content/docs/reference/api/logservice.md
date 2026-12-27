@@ -1,7 +1,7 @@
 ---
 title: "LogService"
 metaTitle: "LogService: procedures and fields | Spinbox API"
-description: "spin.v1.LogService, 15 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.LogService, 14 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -145,28 +145,6 @@ No fields: `{}`.
 | Field | Type | What it is |
 |---|---|---|
 | `indexes` | list of [LogIndex](/reference/api/types/#logindex) |  |
-
-## ListWorkspaceEgress
-
-`POST /spin.v1.LogService/ListWorkspaceEgress`
-
-ListWorkspaceEgress is the runner's egress lines of one workspace over a window, newest first, for its owner: the lookups and brokered requests GetWorkspaceEgress answers while the machine runs, after it has stopped. Only the runner writes them, so nothing the machine wrote is answered.
-
-**Request**
-
-| Field | Type | What it is |
-|---|---|---|
-| `workspaceId` | string |  |
-| `from` | `Timestamp` | As SearchPlatformLogsRequest's. |
-| `to` | `Timestamp` |  |
-| `limit` | integer (int32) | How many lines, both kinds together: 1 to 1000, 100 when not set. |
-
-**Response**
-
-| Field | Type | What it is |
-|---|---|---|
-| `lookups` | list of [ResolverLookup](/reference/api/types/#resolverlookup) | As GetWorkspaceEgressResponse's. |
-| `brokered` | list of [BrokeredRequest](/reference/api/types/#brokeredrequest) | As GetWorkspaceEgressResponse's, without a method, a path or the bytes: a line carries none. |
 
 ## PlatformLogFieldValues
 

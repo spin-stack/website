@@ -53,7 +53,9 @@ Scopes:
   desktop:view     - See a workspace's desktop: its screen, what its browser downloaded,
                      and the desktop's call log
   desktop:control  - Click, type, press keys and scroll on a workspace's desktop, as the
-                     agent's user it runs as, in any site its browser is logged in to
+                     agent's user it runs as: any command in the project, from its
+                     terminal, and any site its browser is logged in to;
+                     made with your passkey, in the dashboard
 
 Usage:
   spin api-key create <name> [flags]
@@ -64,7 +66,7 @@ Examples:
 
 Flags:
       --expires string                How long the key lasts, at most a year: a whole number of d, w or y (30d, 2w, 1y), or a duration like 36h (default "90d")
-      --max-cpu int32                 How many cores those running workspaces may hold at once
+      --max-cpu int32                 How many vCPUs those running workspaces may hold at once
       --max-workspace-minutes int32   How many minutes each workspace they make lasts before it is erased, at most
       --max-workspaces int32          How many workspaces this key and the keys it creates may have running at once
       --project strings               A project whose workspaces the key reaches, by id (repeatable; default: every project)
@@ -79,6 +81,9 @@ List your API keys
 
 Usage:
   spin api-key list [flags]
+
+Aliases:
+  list, ls
 
 Examples:
   spin api-key list
@@ -98,6 +103,6 @@ Examples:
   spin api-key revoke ci
 
 Flags:
-  -y, --yes   Go ahead without asking
+  -y, --yes   Go ahead without asking, in a command that asks first
 ```
 
