@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -18,7 +20,7 @@ func TestAHelpsCommandsAreReadUnderEveryHeading(t *testing.T) {
 			want: []command{{"create", "Take a snapshot"}},
 		},
 		"groups the CLI titles": {
-			help: "Start here:\n  spin login   log in\n\nUsage:\n  spin [command]\n\nWork in a workspace:\n  ssh         SSH into a workspace\n  code        Open a workspace in your editor\n\nYou and your team:\n  login       Log in to an installation\n\nAdditional Commands:\n  completion  Generate the autocompletion script\n  version     Print the version\n\nFlags:\n  -h, --help   help for spin\n",
+			help: "Start here:\n  spin login   log in\n\nUsage:\n  spin [command]\n\nWork in a workspace:\n  ssh         SSH into a workspace\n  code        Open a workspace in your editor\n\nYou and your team:\n  login       Log in to an installation\n\nAdditional Commands:\n  completion  Generate the autocompletion script\n  version     Print the version\n\nFlags:\n  -h, --help   help for spin\n\nMore help:\n  spin help output  What -o json writes\n",
 			want: []command{{"ssh", "SSH into a workspace"}, {"code", "Open a workspace in your editor"}, {"login", "Log in to an installation"}, {"version", "Print the version"}},
 		},
 	} {
@@ -27,6 +29,18 @@ func TestAHelpsCommandsAreReadUnderEveryHeading(t *testing.T) {
 				t.Errorf("subcommands = %v, want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+// A CLI answers a command it does not have with the help of the one above it, as cobra does: a name
+// taken from a help by mistake fails there, and is not walked again under itself without end.
+func TestANameThatIsNoCommandEndsTheWalk(t *testing.T) {
+	bin := filepath.Join(t.TempDir(), "spin")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\nprintf 'Usage:\\n  spin [command]\\n\\nNew section:\\n  spin help output  What it writes\\n'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cliPages(bin, t.TempDir()); err == nil || !strings.Contains(err.Error(), "spin spin is no command") {
+		t.Errorf("cliPages = %v, want it to name spin spin", err)
 	}
 }
 
