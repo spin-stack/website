@@ -116,12 +116,17 @@ func help(bin, home string, path []string) (helpText, error) {
 	if err != nil {
 		return helpText{}, fmt.Errorf("spin %s --help: %w", strings.Join(path, " "), err)
 	}
+	// Asked of a command it does not have, cobra answers with the help of the one above it, whose
+	// list has that name again: taken as a command, the walk would never end.
+	if !strings.Contains(string(out), "Usage:\n  "+strings.Join(append([]string{"spin"}, path...), " ")) {
+		return helpText{}, fmt.Errorf("spin %s is no command: refgen took it for one from the help above it", strings.Join(path, " "))
+	}
 	return helpText{text: string(out), subs: subcommands(string(out))}, nil
 }
 
 // Cobra's sections under Usage that list no command. Every other one does: Available Commands,
 // Additional Commands, or a group the CLI titles itself ("Work in a workspace:").
-var notCommands = map[string]bool{"Aliases:": true, "Examples:": true, "Flags:": true, "Global Flags:": true, "Additional help topics:": true}
+var notCommands = map[string]bool{"Aliases:": true, "Examples:": true, "Flags:": true, "Global Flags:": true, "Additional help topics:": true, "More help:": true}
 
 // subcommands are the commands a help lists, in its order. Only below Usage: the long text
 // above it may hold an indented example ("  spin login") that is no section of cobra's.
