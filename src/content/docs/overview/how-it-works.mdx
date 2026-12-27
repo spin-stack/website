@@ -3,10 +3,10 @@ title: How it works
 metaTitle: "How Spinbox works: control plane, proxy and runners"
 description: The pieces of an installation (control plane, proxy, runners, database, bucket), how they connect, and how a workspace comes to run.
 reads:
-  - "spin:docs/reconciliation.md@v20261213.02"
-  - "spin:docs/storage/README.md@v20261213.02"
-  - "spin:internal/pgserver/server.go@v20261213.02"
-  - "spin:docs/releases.md@v20261213.02"
+  - "spin:docs/reconciliation.md@v20261227.01"
+  - "spin:docs/storage/README.md@v20261227.01"
+  - "spin:internal/pgserver/server.go@v20261227.01"
+  - "spin:docs/releases.md@v20261227.01"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -35,9 +35,10 @@ that joins you to a workspace for SSH, a terminal or a port.
 opens every connection it has: to the control plane for its instructions, and to the relay
 for sessions into its workspaces. No connection is ever opened *to* a runner.
 
-**Database.** PostgreSQL 18, on the control plane's own machine. It holds users, teams,
+**Database.** PostgreSQL 18, on the control plane's own machine unless the installation
+[names a cluster outside it](/reference/terraform/root/#database_mode). It holds users, teams,
 workspaces, snapshots, settings and the installation's secrets, sealed under a key the database
-does not hold. Every write reaches a bucket of its own within five minutes: a base backup every day
+does not hold. On the control plane's machine, every write reaches a bucket of its own within five minutes: a base backup every day
 and each WAL segment as it is written, sealed under the installation's key before it leaves the
 machine. A machine that replaces the control plane restores from there before it serves.
 Quickwit, the log store, keeps its metastore in a database of its own on the same server.
@@ -52,7 +53,7 @@ from the bucket, and what it wrote after that is lost with it.
    workspace is a **clone**: a new volume that reads through the image's layers. Nothing is
    copied.
 2. The control plane places the workspace on a runner with room for it. If there is no runner,
-   the workspace waits in *Waiting for a runner* while the control plane starts one.
+   the workspace is *Waiting to start* while the control plane starts one.
 3. The runner fetches the layers it does not already have from the bucket. It checks each
    layer against a digest only the control plane can write, decrypts it, and builds the disk
    as a chain of qcow2 files.

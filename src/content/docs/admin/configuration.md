@@ -3,9 +3,9 @@ title: Installation settings
 metaTitle: "Installation settings: the file and the dashboard"
 description: "How an installation is configured: the file that seeds it, the dashboard that edits it, and how a changed file becomes a proposal."
 reads:
-  - "spin:configs/spin-example.yaml@v20261213.02"
-  - "spin:internal/controlplane/installconfig/apply.go@v20261213.02"
-  - "spin:internal/controlplane/settings/registry.go@v20261213.02"
+  - "spin:configs/spin-example.yaml@v20261227.01"
+  - "spin:internal/controlplane/installconfig/apply.go@v20261227.01"
+  - "spin:internal/controlplane/settings/registry.go@v20261227.01"
 ---
 
 An installation's settings live in its database, and an administrator edits all of them in the
@@ -34,6 +34,19 @@ hidden until the file changes again.
 This is how a new release's defaults reach an installation that already runs: as proposals, not
 as surprises.
 
+A few settings start one way on a new installation and another on one that already has people in it,
+which keeps what it has:
+
+| Setting | A new installation | One with people that never set it |
+|---|---|---|
+| `default_network_policies` | `web`, `models` and `agent-github` ([Network](/concepts/network/)) | `offline` |
+| `agent_default_runtime_mode` | `auto` | `auto-accept-edits` |
+| `prebuild_retire_unused_days` | 30 | 0, which retires none |
+
+An **upatch policy**, the kernel patches a shirudo workspace loads, is never written by the file alone.
+A start makes a policy the installation lacks with no patch in it, and what it loads is a proposal
+an administrator applies with their passkey ([Kernel patches](/admin/operations/#kernel-patches)).
+
 Check a file before you apply it:
 
 ```bash
@@ -46,7 +59,8 @@ The whole file, with the comment on every field, is in the
 ## What it holds
 
 The installation's settings, who may register, the sizes a workspace may be created with, the
-network policies it may run under, and the runner classes, the kinds of runner. Each block, with every field and its default, is in the
+network policies it may run under, the upatch policies its kernel may load, and the runner classes,
+the kinds of runner. Each block, with every field and its default, is in the
 [config file reference](/reference/configuration/file/), written from the example file the
 control plane's own test reads.
 
@@ -76,6 +90,9 @@ network setting is a security admin's, and the rest an operator's
   default).
 - **Rate limits** on login and on the API.
 - **Audit log**: how many days it keeps an entry.
+- **How long a workspace runs**: when an unused one is suspended (60 minutes), its longest run
+  (`workspace_max_running_minutes`, 12 hours), and how much longer one in use may go on past that
+  (`workspace_running_wait_minutes`, 12 hours more). See [Workspaces](/concepts/workspaces/).
 - **Telemetry**: which traces and metrics are kept. See [Observability](/admin/observability/).
 - **A root shell on a runner**: whether another administrator approves each one, and how long it
   may stay open. See [A root shell on a runner](/admin/hosts/#a-root-shell-on-a-runner).

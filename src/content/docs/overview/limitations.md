@@ -57,8 +57,8 @@ The open items of the security model are listed in [Known gaps](/reference/secur
 
 - **Nothing pages the operator.** Metrics, logs and traces are kept inside the installation.
   Alert rules fire in its Grafana, which tells the control plane, and the control plane emails
-  the administrators: an alert is an email, nothing louder. A workspace's owner is emailed when
-  it waits for them.
+  the operators: an alert is an email, nothing louder. The administrators who can act on a workspace
+  its kernel protection holds are emailed too. A workspace's owner is emailed when it waits for them.
 - **An update is one way.** A release older than the one that last started the database
   refuses to start on it. Going back past a schema change is a
   [restore of the database by hand](/admin/recovery/#going-back-to-an-older-release).

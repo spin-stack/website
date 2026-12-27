@@ -3,10 +3,10 @@ title: Data and encryption
 metaTitle: "Data and encryption: keys, snapshots and deletes"
 description: How disks, memory snapshots and the installation's secrets are encrypted, where each key lives, and what each kind of delete destroys.
 reads:
-  - "spin:docs/security/README.md@v20261213.02"
-  - "spin:docs/storage/README.md@v20261213.02"
-  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/secrets.tf@v20261123.01"
+  - "spin:docs/security/README.md@v20261227.01"
+  - "spin:docs/storage/README.md@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/secrets.tf@v20261225.01"
 ---
 
 ## Disks
@@ -60,17 +60,18 @@ wrote. A snapshot's memory has a key of its own (above), destroyed at once.
 | The encryption key itself | Nowhere | Derived at every start from a KMS key, which answers only a control plane that proves the image it booted |
 
 The database alone opens none of them, and no apply ever makes or sees the encryption key. The
-install writes two secrets to Parameter Store, which only the control plane's role reads. The first
-administrator's one-time password goes through a write-only attribute, so it never reaches
-OpenTofu's state, and it opens nothing after the first login replaces it. The CA's key is in the
-state on purpose, which is why the state is encrypted with KMS.
+install writes one secret to Parameter Store, the CA's key, which only the control plane's role reads.
+It is in OpenTofu's state on purpose, which is why the state is encrypted with KMS. The first
+administrator's one-time password is made by the control plane at its first start, is kept nowhere but
+the database, and opens nothing after the first login replaces it.
 
 ## In transit
 
 - Browsers and the CLI reach the proxy over **TLS** with Let's Encrypt certificates.
 - The proxy and the runners reach the control plane over TLS under **the installation's own CA**.
 - The control plane reaches its database on its own machine's loopback, with a password derived
-  from the installation's key, so nothing stores it.
+  from the installation's key, so nothing stores it. It reaches a cluster outside its machine over TLS
+  under the region's RDS CA, with the password RDS keeps in Secrets Manager.
 - SSH is end to end between your client and the workspace: the relay carries bytes it cannot
   read.
 - A port published with `--https` is the one exception: the proxy speaks TLS to the workspace without

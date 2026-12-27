@@ -3,10 +3,10 @@ title: Operating runners
 metaTitle: "Operating runners: drain, remove, revoke, replace"
 description: Drain, activate, remove and revoke runners, see what runs where, replace a runner's machine, and add a runner outside the autoscaling group.
 reads:
-  - "spin:docs/runners.md@v20261213.02"
-  - "spin:cmd/cli/cmd/admin.go@v20261213.02"
-  - "spin:cmd/cli/cmd/admin_shell.go@v20261213.02"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
+  - "spin:docs/runners.md@v20261227.01"
+  - "spin:cmd/cli/cmd/admin.go@v20261227.01"
+  - "spin:cmd/cli/cmd/admin_shell.go@v20261227.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
 ---
 
 import Value from '../../../components/Value.astro';
@@ -109,8 +109,10 @@ A token is one-time unless `--reusable`, lasts 24 hours unless `--expires` says 
 most 30 days), and is shown once. `--team` makes a runner that only takes the team's workspaces.
 The same flags set what the runner advertises and whether it is preemptible.
 
-Such a machine needs KVM, and must run the control plane's release of Spinbox: a runner of any other is
-refused, and the refusal says so.
+Such a machine needs KVM, and takes work only while it runs the control plane's release of Spinbox.
+[After an update](/concepts/runners/#after-an-update), one of the release before is emptied, or
+refused when it is too old for that, and one of a later release is refused. The refusal names the
+release to run.
 
 ## A root shell on a runner
 

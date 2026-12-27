@@ -3,7 +3,7 @@ title: Security model
 metaTitle: "Spinbox security model: what it protects, and how"
 description: "What Spinbox protects, from whom, and how: isolation, network, data, identity and supply chain, and where to read about each."
 reads:
-  - "spin:docs/security/README.md@v20261213.02"
+  - "spin:docs/security/README.md@v20261227.01"
 ---
 
 Spinbox runs code its operators do not fully trust, on machines in their own account. Its security
@@ -32,6 +32,9 @@ describe how, mechanism by mechanism; none of them is a guarantee.
   service is dropped before any policy is read, and nothing dials into it: what comes in is a
   session through the proxy, opened from the runner's side.
   See [Network and egress](/concepts/network/) and [Network on AWS](/aws/network/).
+- **[Kernel protection](/security/kernel-protection/).** A workspace's own kernel refuses an agent the
+  calls that go around the workspace's other checks, and marks the traffic an agent sends, so the runner
+  can hold it to less than yours.
 - **[Data and encryption](/security/data/).** Every layer of every disk is encrypted with its
   volume's key before it leaves the runner. Keys are wrapped under a key the database does not
   hold. Memory snapshots have keys of their own, destroyed with them.

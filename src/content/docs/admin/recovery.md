@@ -3,11 +3,12 @@ title: Backups and recovery
 metaTitle: "Backups and recovery of an installation"
 description: What an installation's durable state is, how each part is backed up, and what can be recovered after losing a runner, a machine, or the database.
 reads:
-  - "spin:internal/pgserver/server.go@v20261213.02"
-  - "spin:cmd/controlplane/cmd/databasecmd.go@v20261213.02"
-  - "spin-terraform-aws:modules/controlplane/database_bucket.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261123.01"
+  - "spin:internal/pgserver/server.go@v20261227.01"
+  - "spin:cmd/controlplane/cmd/databasecmd.go@v20261227.01"
+  - "spin:internal/controlplane/runbooks/content/database-restore.md@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/database_bucket.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261225.01"
 ---
 
 An installation's durable state is in three places:
@@ -17,6 +18,12 @@ An installation's durable state is in three places:
 | Users, teams, workspaces, snapshots, settings, secrets | PostgreSQL on the control plane's machine, archived to the database's bucket | A base backup every day and each WAL segment within five minutes, sealed under the installation's key; the bucket under Object Lock for [`database_lock_days`](/reference/terraform/controlplane/#database_lock_days) |
 | Every workspace's disk and snapshots | The volumes bucket | Versioning, and Object Lock for [`object_lock_days`](/reference/terraform/controlplane/#object_lock_days) |
 | The key that opens the installation's secrets | Nowhere: derived at every start from a KMS key | KMS answers only a control plane that proves the image it booted; never in the Terraform state |
+
+That is the database the control plane runs on its own machine, the module's default. With
+[`database_mode`](/reference/terraform/root/#database_mode) `aurora` or `existing`, the database is a
+PostgreSQL cluster outside it: its backups and its failover are the cluster's, seven days of backups on
+the one the module makes, and nothing on this page about the archive applies. A change of mode is a
+new, empty database.
 
 The control plane's and the proxy's machines hold nothing that cannot be rebuilt. The proxy's
 certificates are kept in a bucket of their own, and the metric store is backed up to the logs
@@ -60,10 +67,10 @@ release first started it, done by hand on the control plane's machine, in a shel
 Manager:
 
 ```bash
-sudo /usr/local/bin/controlplane database bases
-sudo systemctl stop spin-postgres.service
-sudo /usr/local/bin/controlplane database restore --to 2026-11-12T09:30:00Z
-sudo systemctl start spin-postgres.service
+sudo spin-database bases
+sudo systemctl stop spin-controlplane.service spin-postgres.service
+sudo spin-database restore --to 2026-11-12T09:30:00Z
+sudo systemctl start spin-postgres.service spin-controlplane.service
 ```
 
 `bases` lists the archive's base backups and how far its WAL goes, which is what a restore can

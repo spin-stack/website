@@ -3,9 +3,9 @@ title: Install on AWS
 metaTitle: "Install Spinbox on AWS: what the module creates"
 description: What an installation on AWS is made of, what the OpenTofu module creates in your account, and the choices it makes for you.
 reads:
-  - "spin-terraform-aws:README.md@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261123.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
+  - "spin-terraform-aws:README.md@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261225.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -38,7 +38,8 @@ Pin `ref` to one of the module's tags, which are dated like Spinbox's releases
 - **A VPC** of its own, with public subnets and no NAT gateway. The bucket is reached through the
   free S3 gateway endpoint.
 - **The control plane**, on one machine ([`instance_type`](/reference/terraform/controlplane/#instance_type)), in an autoscaling group of one. It also
-  runs the installation's PostgreSQL 18 and its log and metric stores.
+  runs the installation's PostgreSQL 18, unless [`database_mode`](/reference/terraform/root/#database_mode)
+  names a cluster outside it, and its log and metric stores.
 - **The proxy**, on one machine ([`proxy_instance_type`](/reference/terraform/controlplane/#proxy_instance_type)) with an elastic IP, in an autoscaling group of one.
 - **The runners**, large spot machines with local NVMe ([`runner_instance_types`](/reference/terraform/root/#runner_instance_types)),
   started from the module's launch template in autoscaling groups the control plane makes, one per
@@ -48,8 +49,8 @@ Pin `ref` to one of the module's tags, which are dated like Spinbox's releases
   certificates; and what each machine starts from.
 - **Two Route 53 zones**: your domain's public zone, and a private zone (`spin.internal`) the
   machines find each other by.
-- **The installation's secrets**: its CA and the first administrator's password in SSM Parameter
-  Store, and its encryption, volume and identity keys in KMS.
+- **The installation's secrets**: its CA in SSM Parameter Store, and its encryption, volume and
+  identity keys in KMS.
 - **IAM roles** for each machine, all under one permissions boundary.
 - **A VPC flow log**, kept in CloudWatch for <Value name="logRetentionDays" />.
 

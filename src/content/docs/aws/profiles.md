@@ -3,13 +3,13 @@ title: Profiles
 metaTitle: "Profiles: the module set for one person to a hundred"
 description: "How to set the module for one person, one person with agents, a small team, a team of twenty and a hundred people, and what each choice trades."
 reads:
-  - "spin-terraform-aws:variables.tf@v20261123.01"
-  - "spin-terraform-aws:modules/runners/variables.tf@v20261123.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261123.01"
-  - "spin-terraform-aws:modules/controlplane/variables.tf@v20261123.01"
-  - "spin-terraform-aws:examples/complete/main.tf@v20261123.01"
-  - "spin:internal/controlplane/settings/registry.go@v20261213.02"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261213.02"
+  - "spin-terraform-aws:variables.tf@v20261225.01"
+  - "spin-terraform-aws:modules/runners/variables.tf@v20261225.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/variables.tf@v20261225.01"
+  - "spin-terraform-aws:examples/complete/main.tf@v20261225.01"
+  - "spin:internal/controlplane/settings/registry.go@v20261227.01"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261227.01"
 ---
 
 The module's defaults are a small installation: at most two runners
@@ -83,7 +83,7 @@ module "spin" {
 **Trades.** The runner goes once it has run nothing for `runner_idle_minutes`, at night as by day:
 no setting gives it back sooner at certain hours, so each evening it stays up that long after the
 last workspace stops. The first workspace after the runner has gone waits while a new one starts
-(*Waiting for a runner*). A lower `runner_idle_minutes` saves runner hours and makes that wait more
+(*Waiting to start*). A lower `runner_idle_minutes` saves runner hours and makes that wait more
 frequent. A buffer on the runner class (Admin → Runners) would take the wait away and keep a runner
 up all night; the default class keeps none.
 
@@ -126,15 +126,16 @@ module "spin" {
 
 Not Terraform, and the setting a workspace that runs for days meets first: the installation
 [suspends a workspace that has run as long as it allows](<feature:A workspace that ran as long as the installation allows is suspended>),
-used or not, 12 hours by default. An administrator sets it, from no cap to a week:
+12 hours by default, once nobody has used it for 20 minutes. One in use, an agent at work included,
+goes on for `workspace_running_wait_minutes` past that, 12 hours more by default, and is then suspended
+whatever it is doing. An administrator sets both, from none to a week:
 
 ```bash
 spin admin settings get workspace_max_running_minutes
 spin admin settings set workspace_max_running_minutes 0
 ```
 
-Zero caps none. The owner of one workspace can instead keep it awake for a while
-([Workspaces](/concepts/workspaces/)).
+Zero for the first caps no run ([Workspaces](/concepts/workspaces/)).
 
 **Trades.** Without the cap, a forgotten workspace keeps its runner up until somebody stops it. On
 spot, AWS can take a runner back at any time: [each workspace's disk is published and the

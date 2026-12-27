@@ -3,10 +3,10 @@ title: Identity and access
 metaTitle: "Identity and access: how every request is authorized"
 description: How users, API keys, runners and machines prove who they are, how every request is authorized, and what limits each machine's cloud role.
 reads:
-  - "spin:docs/security/README.md@v20261213.02"
-  - "spin:internal/controlplane/server/middleware/scopes.go@v20261213.02"
-  - "spin:docs/security/traffic.md@v20261213.02"
-  - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261123.01"
+  - "spin:docs/security/README.md@v20261227.01"
+  - "spin:internal/controlplane/server/middleware/scopes.go@v20261227.01"
+  - "spin:docs/security/traffic.md@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261225.01"
 ---
 
 ## Users
@@ -40,7 +40,9 @@ access is `shared`, each still a member of the workspace's team, unless the port
 An administrator acts on a workspace that is not theirs only through the procedures that say so,
 each from a session and audited with whose workspace it was: holding it in quarantine, bounding its
 bandwidth, stopping it, moving it off a runner that is gone (with a reason its
-owner reads on the workspace's history), and reading where it sends. Listing a person's or a
+owner reads on the workspace's history), attaching an [upatch policy](/admin/operations/#kernel-patches)
+to its kernel, and reading where it sends, what its kernel refused and what its upatches recorded.
+Listing a person's or a
 runner's workspaces, to find the one to act on, shows each one's name, state and place, and
 nothing in it. Being an administrator opens
 no session or command in it, no snapshot of its disk and no say over who logs in.
@@ -50,8 +52,9 @@ no session or command in it, no snapshot of its disk and no say over who logs in
 A key carries scopes, lasts at most a year, and can never approve a login or administer the
 installation. Administrators can list and revoke every user's keys.
 
-- **A key that runs commands** in its person's workspaces holds `workspace:exec`, and is made
-  only with that person's passkey, in the dashboard. Every call it makes is in the audit log.
+- **A key that runs commands** in its person's workspaces holds `workspace:exec`, and one that drives
+  a workspace's desktop holds `desktop:control`. Each is made only with that person's passkey, in the
+  dashboard, and every call it makes is recorded.
 - **A key that makes keys** holds `keys:delegate`. Each key it makes holds no more than it does -
   its scopes, team, projects, end, how many workspaces and cores all of them hold, and how long
   each workspace it makes lasts - and goes when it is revoked.
@@ -98,9 +101,9 @@ attached later, by mistake or from a machine that was taken, no role can:
 - delete logs or flow logs, change CloudTrail, or touch the alarms that report a role doing what
   it should not.
 
-**Only the control plane's role reads the installation's secrets**: the CA's key, the first
-password and the installation's configuration. The encryption key is not among them: nothing
-stores it ([Data and encryption](/security/data/#the-installations-secrets)). Session Manager is granted by a
+**Only the control plane's role reads the installation's secrets**: the CA's key, the
+installation's configuration and, where the database is a cluster outside the control plane's
+machine, its password. The encryption key is not among them: nothing stores it ([Data and encryption](/security/data/#the-installations-secrets)). Session Manager is granted by a
 policy of the module's own, not by AWS's managed policy, which would let any machine read every
 parameter in the account.
 
