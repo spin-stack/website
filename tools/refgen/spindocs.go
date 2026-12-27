@@ -20,6 +20,7 @@ import (
 var spinDocs = []struct{ doc, page, metaTitle, description string }{
 	{"docs/access.md", "use/access.md", "Who gets into your workspaces: passkeys, keys, guests", "Who logs in to a workspace, the passkey that adds a key or a guest, and what a workspace applies of your settings."},
 	{"docs/runners.md", "admin/runners.md", "Taking a runner out: cordon, drain, remove, revoke", "What cordoning, draining, removing and revoking a runner do, what each leaves behind, and how to undo it."},
+	{"docs/kernel-protection.md", "security/kernel-protection.md", "Kernel protection: the guard, the seal and quarantine", "What a workspace's kernel refuses the programs inside it, what happens then, where to read it, and who releases a workspace it held."},
 }
 
 // spinDocPages writes each of spinDocs under docs from the checkout spin, at commit, and says

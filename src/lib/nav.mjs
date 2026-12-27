@@ -85,6 +85,7 @@ export const nav = [
 		items: [
 			['Security model', 'security'],
 			['Isolation', 'security/isolation'],
+			['Kernel protection', 'security/kernel-protection'],
 			['Identity and access', 'security/identity'],
 			['Data and encryption', 'security/data'],
 			['NitroTPM: how a machine proves its build', 'security/nitrotpm'],
