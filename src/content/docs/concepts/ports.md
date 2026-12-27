@@ -3,8 +3,8 @@ title: Ports and sharing
 metaTitle: "Ports and sharing: reach a workspace's services"
 description: How to reach a service running in a workspace over HTTPS, who can reach it, and how to share it with other people or make it public.
 reads:
-  - "spin:cmd/cli/cmd/port.go@v20261213.02"
-  - "spin:cmd/cli/cmd/portaccess.go@v20261213.02"
+  - "spin:cmd/cli/cmd/port.go@v20261227.01"
+  - "spin:cmd/cli/cmd/portaccess.go@v20261227.01"
 ---
 
 A service listening on a TCP port in a workspace [can be reached through the installation's
@@ -28,7 +28,8 @@ spin port unpublish api 3000
 ```
 
 `spin port listening` lists the TCP ports something in a running workspace listens on, as its
-guest last said: what `spin port publish` can open at an address.
+guest last said: what `spin port publish` can open at an address, and what `spin port forward`
+reaches from your computer.
 
 A published port is **private** unless `--access` says otherwise: only you can reach it,
 after logging in to the dashboard in the same browser.
@@ -68,8 +69,13 @@ Removing someone from the team closes the connections they already have.
 
 ## From your own machine
 
-To reach a port on `localhost` instead, forward it over SSH:
+To reach a port on your own computer instead, forward it. The port needs no publishing, because
+the connection goes over your own SSH session:
 
 ```bash
-spin ssh api -- -L 3000:localhost:3000
+spin port forward api 3000          # port 3000 of the workspace, at 127.0.0.1:3000 here
+spin port forward api 80:8080       # its port 80, at 127.0.0.1:8080 here
 ```
+
+The command prints the address once it takes connections, so a script can wait for that line. The
+port stays open until you end the command with Ctrl-C.

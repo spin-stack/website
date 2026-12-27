@@ -3,10 +3,10 @@ title: Quickstart
 metaTitle: "Spinbox quickstart: workspace, snapshot, diff, rollback"
 description: Log in to an installation, create a workspace, take a snapshot, change something, see the diff, and go back.
 reads:
-  - "spin:cmd/cli/cmd/auth.go@v20261213.02"
-  - "spin:cmd/cli/cmd/sshkey.go@v20261213.02"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261213.02"
-  - "spin:cmd/cli/cmd/port.go@v20261213.02"
+  - "spin:cmd/cli/cmd/auth.go@v20261227.01"
+  - "spin:cmd/cli/cmd/sshkey.go@v20261227.01"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261227.01"
+  - "spin:cmd/cli/cmd/port.go@v20261227.01"
 ---
 
 This page uses an installation that already exists. To make one, see
@@ -49,7 +49,7 @@ spin workspace create demo
 
 The workspace starts from the installation's default image, with its default CPU, memory and
 disk, and the command returns once it is running. If no runner is up, it is `WAITING`
-(*Waiting for a runner* in the dashboard) for the few minutes one takes to start, and the command
+(*Waiting to start* in the dashboard) for the few minutes one takes to start, and the command
 waits that out too; `--no-wait` returns at once.
 
 A workspace lets you in with an SSH key you added with your passkey: the one this machine offered
@@ -66,9 +66,9 @@ spin ssh demo
 
 You are `root` inside a virtual machine of your own, running Ubuntu.
 
-A workspace reaches only what its network policies allow, and by default that can be
-nothing at all. To see which policies the installation has, and to create a workspace that can
-reach what one of them allows:
+A workspace reaches only what its network policies allow. A new installation's workspaces start
+under a policy that opens the web, and an administrator may say another, or none at all. To see
+which policies the installation has, and to create a workspace that runs under one of them:
 
 ```bash
 spin workspace policies
@@ -94,13 +94,14 @@ A snapshot is a point to come back to, and the command returns once it is publis
 ```bash
 spin exec demo -- sh -c 'echo hello > /etc/greeting; rm /etc/issue; echo "# edited" >> /etc/hosts'
 spin snapshot create demo --note "after"
-spin snapshot diff demo <after-id> --from <clean-id> --under /etc
+spin snapshot diff <after-id> --from <clean-id> --under /etc
 ```
 
-The diff lists every file added (`A`), removed (`D`), modified (`M`) or changed type (`T`)
-between the two snapshots: here, `/etc/greeting` added, `/etc/issue` removed and `/etc/hosts`
-modified. It runs in a separate machine, so the workspace does not need to be running.
-`--under` narrows it to one directory; installing a package alone changes tens of thousands of files.
+A snapshot goes by its id alone, which `spin snapshot list demo` shows. The diff lists every file
+added (`A`), removed (`D`), modified (`M`) or changed type (`T`) between the two snapshots: here,
+`/etc/greeting` added, `/etc/issue` removed and `/etc/hosts` modified. It runs in a separate machine,
+so the workspace does not need to be running. `--under` narrows it to one directory; installing a
+package alone changes tens of thousands of files.
 
 ## 6. Go back
 
@@ -132,19 +133,18 @@ spin exec demo -- sh -c 'nohup sh -c "while true; do printf \"HTTP/1.0 200 OK\r\
 spin port publish demo 8000
 ```
 
-It is at `https://8000-demo.ws.<domain>`, and only you can open it. See
-[Ports and sharing](/concepts/ports/) to let others in.
+It is at `https://8000-demo.ws.<domain>`, and only you can open it.
+[`spin port forward demo 8000`](/concepts/ports/#from-your-own-machine) reaches it from this computer
+instead, published or not. See [Ports and sharing](/concepts/ports/) to let others in.
 
 ## 8. Clean up
 
-A workspace is stopped before it is deleted:
-
 ```bash
-spin workspace stop demo
 spin workspace delete demo
 ```
 
-Do the same for `online` if you created it. Where the installation keeps a trash, the workspace goes there with its disk, and
+It asks first, and stops a workspace that runs before it deletes it. Do the same for `online` if you
+created it. Where the installation keeps a trash, the workspace goes there with its disk, and
 `spin workspace undelete demo` brings it back; `--permanently` erases it now.
 
 ## Next

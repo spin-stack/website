@@ -3,8 +3,8 @@ title: Images
 metaTitle: "Images: the default, publishing and your own"
 description: "What an image is, the default image, how an administrator publishes and retires images, and how to build your own starting point from a snapshot."
 reads:
-  - "spin:docs/storage/README.md@v20261213.02"
-  - "spin:cmd/cli/cmd/admin_storage.go@v20261213.02"
+  - "spin:docs/storage/README.md@v20261227.01"
+  - "spin:cmd/cli/cmd/admin_storage.go@v20261227.01"
 ---
 
 An image is a disk a workspace can start from. In Spinbox an image **is** a published snapshot
@@ -18,7 +18,9 @@ spin workspace create web --image <ref>
 ## The default image
 
 Each release of Spinbox runs one machine, and that machine comes with a base image: Ubuntu, with
-systemd, SSH, `git`, `curl`, `make`, `jq` and the usual tools to find out what is wrong. The
+systemd, SSH, Docker, `git`, `gh`, a C toolchain, and Go, Node and pnpm managed by
+[mise](https://mise.jdx.dev). Where a repository declares the version of a tool it wants, that
+version wins inside it. The
 control plane publishes it by itself the first time it starts, as
 `ghcr.io/spin-stack/spinbox/sandbox:<machine version>`. A workspace created without `--image`
 starts from it.
@@ -52,6 +54,11 @@ Administrators can also:
 - **Limit which images may be used**, with the `allowed_images` setting.
 - **Retire an image**, so that no new workspace is given it. Workspaces already created from it
   keep reading it. Once nothing reads it, it can be removed.
+
+A release may refuse an image that an earlier release signed. No workspace is then made from it
+until it is published again. Spinbox publishes its own again as the control plane starts. The
+others are yours to publish again from their file, with the same command, and
+`spin admin storage list` marks them.
 
 The images a workspace can be created from are listed by the API (`ListImages`) and shown in the
 dashboard's create dialog.

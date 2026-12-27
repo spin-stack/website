@@ -3,9 +3,9 @@ title: Snapshots and rollback
 metaTitle: "Snapshots and rollback: memory, diff and clone"
 description: Disk and memory snapshots, restoring a workspace, diffing two snapshots, cloning, and sharing a snapshot with others.
 reads:
-  - "spin:cmd/cli/cmd/snapshot.go@v20261213.02"
-  - "spin:cmd/cli/cmd/snapshot_share.go@v20261213.02"
-  - "spin:docs/storage/README.md@v20261213.02"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261227.01"
+  - "spin:cmd/cli/cmd/snapshot_share.go@v20261227.01"
+  - "spin:docs/storage/README.md@v20261227.01"
 ---
 
 A snapshot is a point in a workspace's life that you can come back to. It is read-only and
@@ -56,10 +56,12 @@ spin workspace restore api                      # back to what it was created fr
 ## Seeing what changed
 
 ```bash
-spin snapshot diff api <later-id> --from <earlier-id>
-spin snapshot diff api <snapshot-id>                   # since the workspace was created
-spin snapshot diff api <later-id> --from <earlier-id> --under /srv/app
+spin snapshot diff <later-id> --from <earlier-id>
+spin snapshot diff <snapshot-id>                       # since the workspace was created
+spin snapshot diff <later-id> --from <earlier-id> --under /srv/app
 ```
+
+A snapshot goes by its id alone, which `spin snapshot list api` shows.
 
 The diff lists every file added (`A`), removed (`D`), modified (`M`) or that changed type (`T`).
 It runs in a machine of its own with no network, so the workspace can be stopped, and nothing
@@ -116,8 +118,10 @@ An administrator decides whether sharing is allowed at all.
 ## Deleting
 
 ```bash
-spin snapshot delete api <snapshot-id>
+spin snapshot delete <snapshot-id>
 ```
+
+It asks first, and says which workspace the snapshot is of.
 
 A snapshot's layers are kept while a workspace created from it still reads them. Deleting a
 snapshot's memory destroys its key at once. See [Data and encryption](/security/data/) for what

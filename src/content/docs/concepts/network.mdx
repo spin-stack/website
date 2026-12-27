@@ -3,8 +3,8 @@ title: Network and egress
 metaTitle: "Workspace network and egress policies"
 description: How network policies control where a workspace connects, what is always blocked, how DNS works, and how to see what it reached.
 reads:
-  - "spin:docs/network/README.md@v20261213.02"
-  - "spin:configs/spin-example.yaml@v20261213.02"
+  - "spin:docs/network/README.md@v20261227.01"
+  - "spin:configs/spin-example.yaml@v20261227.01"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -16,15 +16,45 @@ inside the workspace — even as root — can change them.
 
 ## The default is closed
 
-[Egress is closed by default](<feature:Egress is closed by default; policies, by tag, name what a workspace may reach>). A workspace created without `--policy` runs under the installation's
-`default_network_policies`. If the installation has not set any, it runs under **`offline`**, which
-every runner has and which allows nothing, a DNS question included. [A size can name policies of
-its own](<feature:A size names policies its workspaces start under, beside what their create names or the installation's default>),
-which its workspaces start under besides those or the ones their create names.
+[Egress is closed by default](<feature:Egress is closed by default; policies, by tag, name what a workspace may reach>). A workspace that no policy is named for runs under **`offline`**, which every runner has
+and which allows nothing, a DNS question included.
 
 No setting means "open". An installation that wants workspaces to reach the internet by
 default declares a policy that says so, for example `allow: ["0.0.0.0/0"]`, and names it in
 `default_network_policies`. What a workspace can reach always has a name somebody chose.
+
+### What a new installation starts with
+
+A new installation whose configuration file names no `default_network_policies` is made with three
+policies, and its workspaces start under them:
+
+| Policy | What it allows |
+|---|---|
+| `web` | TCP 80 and 443 at any address, and any DNS lookup. It opens no SSH, no UDP and no ping, and gives an [agent](/use/agent/) no site until one is allowed. |
+| `models` | The model providers' names, for the agent alone, with the team's key or its owner's subscription. |
+| `agent-github` | `github.com` and `api.github.com`, for the agent alone, with its owner's connected account. |
+
+They are ordinary policies, which an administrator edits, removes or stops naming in **Admin →
+Network**. An installation that people already use keeps the default it has when it is updated, and
+is given `agent-github` alone, once, to name or not.
+
+### Which policies a workspace runs under
+
+A workspace created with `--policy` runs under the policies it names, and keeps them. One created
+without it **follows** the nearest level that says any: its project, its team, each team above it,
+then the installation's `default_network_policies`. A change at a level reaches the workspaces that
+follow it at once, running ones too.
+
+A team's admins say what its workspaces start under:
+
+```bash
+spin team policy start /platform                  # what they start under now, and who says so
+spin team policy start /platform web registries
+spin team policy start /platform --follow         # what the teams above and the installation say
+```
+
+[A size can name policies of its own](<feature:A size names policies its workspaces start under, beside what their create names or the installation's default>),
+which its workspaces start under besides those.
 
 <Figure name="datapath" alt="Diagram of the path a packet takes out of a workspace" caption="How a packet leaves a workspace: the guest, its machine's network namespace, the runner's egress namespace, and the node." />
 
@@ -62,10 +92,13 @@ A policy is a list of rules, and a rule reaches each of its destinations on each
   as long as the answer lives (between two minutes and an hour). A connection that started in
   that time keeps going after it.
 - **`ports`**: destination ports, at any address when the rule names none. A number is TCP. UDP
-  is asked for by name (`"53/udp"`), and `icmp` allows ping.
+  is asked for by name (`"53/udp"`), and `icmp` allows ping. No policy a release declares names
+  `icmp`, so a workspace whose web works may still be refused a ping.
 
 A name is exactly as precise as DNS: if one address serves many names, allowing one of them
-allows them all.
+allows them all. A rule of names with `verifySNI: true` closes that for honest software: the
+runner's proxy reads the name a TLS client says it wants, and sends the connection to that name's
+own addresses. A client that lies about the name still reaches whatever that server answers it.
 
 **Policies add up.** A workspace under two policies reaches everything either one allows.
 
@@ -97,11 +130,23 @@ spin workspace policies                  # the policies you can choose from
 spin workspace policies set api web agent
 ```
 
-The policies given are the whole set, not an addition.
+The policies given are the whole set, not an addition. `set` with no policy goes back to following
+the project, the team and the installation. To have a workspace reach nothing, name `offline`.
 
 The owner can choose among the policies the installation declares. A team declares
 [policies of its own](<feature:A team's own network policies, where the installation allows them>) where the installation allows it (`team_network_policies`). Removing a policy from a
 running workspace closes the connections it had open, not only new ones.
+
+A person or an administrator also closes one site by its exact name, at the workspace, the project,
+the team or the installation, and no level below undoes it:
+
+```bash
+spin workspace site block api ads.example.com
+```
+
+A block closes the name, not the address: a site that shares its address with an allowed name is
+still within reach. What `site allow` opens is for the agent
+([An agent in the workspace](/use/agent/)).
 
 Administrators declare policies in the [installation settings](/admin/configuration/) or in the
 dashboard (Admin → Network), [which shows for each one whether every runner enforces the
@@ -111,13 +156,20 @@ current version](<feature:A policy changed reaches the host that runs the worksp
 
 ```bash
 spin workspace egress api
+spin workspace egress api --refused --since 1h
 ```
 
-shows [what the workspace reached in the last six hours](<feature:What a workspace reached, what it looked up and what it was refused>), with the most traffic first, the names
-it looked up that failed, and what was refused in the last hour, with the name it was looked up
-by. The workspace's **Network** tab in the dashboard shows the same. [What an agent was refused is
-kept after its workspace stops](<feature:An agent's failed run that was refused still says so after its workspace stops, from the runner's egress lines of that workspace, which only its owner reads>), for its owner to read. When something does not
-work, the refused list tells you which policy is too narrow.
+shows [each connection, request and refused lookup of the workspace, with what became of it and
+why](<feature:Each lookup, connection and opened request of a workspace, with what became of it and why, while it runs and for as long as the logs are kept>), the last first and its open connections before them. When something does not
+work, a refused row says what would let it through. The workspace's **Traffic** tab in the dashboard
+shows the same.
+
+The record is kept with the installation's logs, for as long as those are, so it answers for a
+workspace that has stopped too. [An agent's failed run that was refused says so from it](<feature:An agent's failed run that was refused still says so after its workspace stops, from the workspace's traffic, which only its owner reads>),
+which only the workspace's owner reads.
+
+What the [kernel protection](/security/kernel-protection/) of a workspace's machine refused is
+another list: `spin workspace refusals api`.
 
 ## Inbound
 
