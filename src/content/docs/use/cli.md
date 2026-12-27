@@ -3,11 +3,11 @@ title: The CLI
 metaTitle: "Install and use the spin CLI"
 description: Install the spin CLI, log in, use profiles for several installations, and get JSON output for scripts.
 reads:
-  - "spin:cmd/cli/cmd/root.go@v20261213.02"
-  - "spin:cmd/cli/cmd/auth.go@v20261213.02"
-  - "spin:cmd/cli/cmd/errcode.go@v20261213.02"
-  - "spin:cmd/cli/cmd/exitcodes.go@v20261213.02"
-  - "spin:taskfiles/release.yml@v20261213.02"
+  - "spin:cmd/cli/cmd/root.go@v20261227.01"
+  - "spin:cmd/cli/cmd/auth.go@v20261227.01"
+  - "spin:cmd/cli/cmd/errcode.go@v20261227.01"
+  - "spin:cmd/cli/cmd/exitcodes.go@v20261227.01"
+  - "spin:taskfiles/release.yml@v20261227.01"
 ---
 
 `spin` is one binary. It does everything the dashboard does for a user, and the
@@ -16,9 +16,19 @@ own help, in the [CLI reference](/reference/cli/).
 
 ## Install
 
-Each release publishes `spin-linux-amd64`, `spin-linux-arm64`, `spin-darwin-arm64` and
-`spin-darwin-amd64`. Download the one for your machine, make it executable and put it on your
-`PATH` as `spin`. Each is also in the release's public package, under a tag of its own:
+Your installation serves the CLI of its own release, as `spin-linux-amd64`, `spin-linux-arm64`,
+`spin-darwin-arm64` and `spin-darwin-amd64`. Download the one for your machine and put it on your
+`PATH`:
+
+```bash
+curl -fLo spin https://app.<domain>/cli/spin-linux-amd64
+chmod +x spin
+sudo mv spin /usr/local/bin/spin
+```
+
+The bundles that say who signed the file and how it was built are beside it, under the same name with
+`.sigstore.json` and `.provenance.sigstore.json` after it. The same files are in the release's public
+package, each under a tag of its own:
 
 ```bash
 oras pull ghcr.io/spin-stack/spin-release:v20261227.01-spin-linux-amd64
@@ -26,7 +36,10 @@ oras pull ghcr.io/spin-stack/spin-release:v20261227.01-spin-linux-amd64
 
 `spin version` prints the release it was built from, and the CLI says it on every request. An
 installation refuses a CLI of any other release, and says which it runs. A CLI behind it replaces
-itself with that release and runs the command again; `spin update` does the same when asked.
+itself with that release and runs the command again, except a command that had already read its
+input, which says so. `spin update` does the same when asked. Where the `spin` on your `PATH` is
+not yours to replace, the new one is kept in your cache directory, and the CLI prints the
+`sudo install` that puts it in place.
 
 ## Log in
 
@@ -42,7 +55,7 @@ Nothing listens on your machine while it waits, and
 `--no-browser` leaves opening the URL to you. `spin whoami` shows who you are, and
 `spin logout` forgets the token.
 
-For a machine with no browser, create an API key in the dashboard (Settings → API Keys) and use
+For a machine with no browser, create an API key in the dashboard (Settings → API keys) and use
 it instead, read from standard input and never an argument:
 
 ```bash
@@ -78,6 +91,9 @@ would resolve it, each with the command that does it. The exit status says what 
 was: `spin help exit-codes` lists each, with the codes under it, and `spin help output` says what
 every command writes.
 
+A command that asks before it acts, such as `spin workspace delete`, refuses to run where there is
+no terminal to ask on. `--yes` answers it.
+
 ```bash
 spin -o json workspace get api | jq .
 ```
@@ -91,5 +107,5 @@ Every command that takes a workspace takes its name or its id.
 `spin workspace create`, `start` and `stop`, and `spin snapshot create`, wait until what you
 asked for is done: the workspace running or stopped, the snapshot published. `--no-wait` returns
 at once instead. `--timeout`, which every command takes, or `SPIN_TIMEOUT`, is the longest any
-wait lasts. `spin ssh`, `spin exec` and `spin code` take `--start` to start a stopped workspace
-first.
+wait lasts. `spin ssh`, `spin exec`, `spin cp`, `spin code` and `spin port forward` take `--start`
+to start a stopped workspace first.

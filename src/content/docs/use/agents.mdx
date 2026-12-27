@@ -3,11 +3,11 @@ title: Automation and API keys
 metaTitle: "Automation and API keys for agents and CI"
 description: Give an agent or a CI job a key of its own and a whole machine to work in, and review and undo its work with snapshots, diffs and clones.
 reads:
-  - "spin:cmd/cli/cmd/apikey.go@v20261213.02"
-  - "spin:cmd/cli/cmd/exec.go@v20261213.02"
-  - "spin:cmd/cli/cmd/mcp.go@v20261213.02"
-  - "spin:docs/access.md@v20261213.02"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261213.02"
+  - "spin:cmd/cli/cmd/apikey.go@v20261227.01"
+  - "spin:cmd/cli/cmd/exec.go@v20261227.01"
+  - "spin:cmd/cli/cmd/mcp.go@v20261227.01"
+  - "spin:docs/access.md@v20261227.01"
+  - "spin:cmd/cli/cmd/snapshot.go@v20261227.01"
 ---
 
 import Output from '../../../components/Output.astro';
@@ -23,14 +23,15 @@ so far.
 ```bash
 spin -o json workspace create task-1
 spin exec task-1 -- make test
-spin -o json snapshot diff task-1 <after-id> --from <before-id>
-spin workspace delete task-1
+spin -o json snapshot diff <after-id> --from <before-id>
+spin workspace delete task-1 --yes
 ```
 
-<Output name="diff.json" caption="spin -o json snapshot diff task-1 <after-id> --from <before-id>" lang="json" ins="FILE_CHANGE_KIND_ADDED" mark="FILE_CHANGE_KIND_MODIFIED" del="FILE_CHANGE_KIND_REMOVED" />
+<Output name="diff.json" caption="spin -o json snapshot diff <after-id> --from <before-id>" lang="json" ins="FILE_CHANGE_KIND_ADDED" mark="FILE_CHANGE_KIND_MODIFIED" del="FILE_CHANGE_KIND_REMOVED" />
 
 `workspace create` waits until the workspace runs. With `-o json` the diff is the whole answer:
-each file's type, mode, size and hash on both sides. A model reading this site starts at
+each file's type, mode, size and hash on both sides. A command that asks first, such as `delete`,
+refuses to run where there is no terminal to ask on: `--yes` answers it. A model reading this site starts at
 [`/llms.txt`](/llms.txt), and every page has a Markdown twin. The control plane's API is in
 [the API reference](/reference/api/).
 
@@ -59,12 +60,27 @@ see [its reference](/reference/cli/mcp/). [A chat app or a hosted agent reaches 
 the installation's `/mcp`](<feature:A chat app or a hosted agent works in workspaces through the installation's MCP server, by its URL (`/mcp`), on a key delegated to it: the tools `spin mcp` has, each reaching what the key does>),
 `https://app.<domain>/mcp`, on a key delegated to it.
 
-On a workspace whose size includes the desktop, [an agent sees and drives that desktop through
-either](<feature:An agent sees and drives a workspace's desktop through `spin mcp` and the MCP URL - a screenshot, a click, text, keys and a scroll - on a key with desktop:view to see and desktop:control to act, every call recorded with the key it came on>):
-`desktop:view` sees the screen and what its browser downloaded, and `desktop:control` clicks,
-types, presses keys and scrolls, two scopes so a key can watch without acting. `desktop:control`
-acts as the agent's user, not as root, but in any site the desktop's browser is logged in to: give
-it only to what you would let use that browser.
+[Every workspace has a desktop](<feature:Every workspace has a desktop: an X server, openbox and Chromium, started as it is first opened as an agent's user, kept through a memory checkpoint, and a workspace with a viewer open is not idle>),
+which starts when it is first opened, and [an agent sees and drives it through
+either](<feature:An agent sees and drives a workspace's desktop through `spin mcp` and the MCP URL - a screenshot, the elements on it to act on by their id, its windows and apps, a click, a drag, text, keys, a scroll and the clipboard - on a key with desktop:view to see and desktop:control to act and to read the clipboard, every call recorded with the key it came on>).
+Two scopes let a key watch without acting:
+
+- `desktop:view` sees the screen, the elements and windows on it, and what its browser downloaded.
+- `desktop:control` clicks, drags, types, presses keys, scrolls, opens and closes apps, and reads
+  and writes the clipboard. It acts as the agent's user, not as root, but [the desktop's panel opens a
+  terminal, the project's files and the browser](<feature:The desktop's panel opens a terminal, whose shell is the workspace's in the project as an agent's user, the project's files and the browser>), so it can
+  run any command in the project and act in any site that browser is logged in to.
+  A key that holds it is made with your passkey, in the dashboard.
+
+You can keep a record of what it did there. [Once you turn it on, the desktop is recorded while an
+agent drives it](<feature:A workspace's desktop is recorded while an agent drives it, once its owner turns it on: a video on the workspace's disk, opened from the log of the desktop's calls at each one's moment, saved with spin workspace recordings>),
+as videos on the workspace's own disk that are kept for 30 days:
+
+```bash
+spin workspace record task-1
+spin workspace recordings task-1
+spin workspace record task-1 --off
+```
 
 Give it to the agent through the environment:
 
@@ -79,16 +95,18 @@ The CLI needs no config file with these set. `-o json` makes an answer one JSON 
 
 ## What the agent can reach
 
-An agent that creates its own workspace usually names no network policy, so the workspace runs
-under the installation's `default_network_policies`, with any its size adds, and under `offline`
+An agent that creates its own workspace usually names no network policy, so the workspace follows
+its project's, its team's or the installation's, with any its size adds, and runs under `offline`
 if all of that is none. This is
-where an administrator decides what an agent may reach: for example a policy that allows your
+where an administrator decides what a workspace may reach: for example a policy that allows your
 Git forge and your package registry, and nothing else. See [Network and
-egress](/concepts/network/).
+egress](/concepts/network/). An agent that the workspace's own supervisor runs reaches less than
+the workspace does ([What it reaches](/use/agent/#what-it-reaches)).
 
-Afterwards, `spin workspace egress <workspace>` shows what it reached. What its machine's kernel
-refused it is not a network policy's refusal, and is a list of its own among the
-[`spin workspace` commands](/reference/cli/workspace/).
+Afterwards, `spin workspace egress <workspace>` shows what the workspace connected to, asked for and
+was refused. What its machine's
+[kernel protection](/security/kernel-protection/) refused is a list of its own:
+`spin workspace refusals <workspace>`.
 
 The key the agent talks to its provider with need not be on the disk at all: see [An agent
 without keys](/use/agent-keys/).
@@ -104,8 +122,10 @@ spin snapshot create task-142 --note before
 # ... the agent works in task-142, with spin exec or over SSH ...
 
 spin snapshot create task-142 --note after
-spin snapshot diff task-142 <after> --from <before> --under /srv/app
+spin snapshot diff <after> --from <before> --under /srv/app
 ```
+
+`<before>` and `<after>` are the ids the two `snapshot create` print.
 
 - Like the diff: keep the workspace, or take what it produced.
 - Do not like it: stop the workspace and `spin workspace restore task-142 <before>`.
@@ -127,6 +147,15 @@ echo $?
 
 It exits with the command's exit status, or 255 for a failure of spin's own, as `ssh` does, and needs no network path to the workspace, so it
 composes with the agent's own tools ([Running one command](/use/editors/#running-one-command)).
+
+A command that takes longer than the agent wants to wait is started with `--detach`, which prints a
+run id. `--status` answers at once whether it still runs or how it ended, with its last lines:
+
+```bash
+spin exec task-142 --detach -- make release
+spin exec task-142 --status <run-id>
+spin exec task-142 --kill <run-id>
+```
 
 ## The API
 

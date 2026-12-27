@@ -3,11 +3,11 @@ title: An agent without keys
 metaTitle: "Run a coding agent without its provider key on disk"
 description: "Run a coding agent in a workspace with its provider key on no disk: a brokered rule and a team's model key or your own subscription."
 reads:
-  - "spin:internal/runner/egressproxy/inject.go@v20261213.02"
-  - "spin:cmd/cli/cmd/team_secret.go@v20261213.02"
-  - "spin:cmd/cli/cmd/team_model_key.go@v20261213.02"
-  - "spin:cmd/cli/cmd/settings_subscription.go@v20261213.02"
-  - "spin:configs/spin-example.yaml@v20261213.02"
+  - "spin:internal/runner/egressproxy/inject.go@v20261227.01"
+  - "spin:cmd/cli/cmd/team_secret.go@v20261227.01"
+  - "spin:cmd/cli/cmd/team_model_key.go@v20261227.01"
+  - "spin:cmd/cli/cmd/settings_subscription.go@v20261227.01"
+  - "spin:configs/spin-example.yaml@v20261227.01"
 ---
 
 A coding agent needs a key to talk to its provider, and a key on a workspace's disk is in every
@@ -40,7 +40,14 @@ network_policies:
         broker: true
         principal: agent
         inject: [{header: authorization, prefix: "Bearer ", model_key: openai}]
+      - allowNames: [chatgpt.com]    # Codex on a person's own ChatGPT plan asks here
+        broker: true
+        principal: agent
+        inject: [{header: authorization, prefix: "Bearer ", subscription: openai}]
 ```
+
+[A new installation starts with this policy](/concepts/network/#what-a-new-installation-starts-with)
+under the same name, and its workspaces run under it.
 
 `principal: agent` has the rule stand in for the agent's requests alone, not for what you run in
 your own shell. A team cannot declare a brokered rule; the installation decides which names its
@@ -89,7 +96,8 @@ Codex wrote on your computer. The control plane refreshes the plan, and OpenAI t
 refresh token Codex on your computer holds: Codex there is logged out at the first refresh. The
 installation's policy sets the token only under a rule for the agent that names `subscription`:
 the Anthropic rule above names it beside `model_key`, and the egress proxy sets whichever the
-workspace has. A shared workspace, another person's, and a prebuild's build never get it.
+workspace has. A shared workspace, another person's, and a prebuild's build never get it. A
+workspace you have shared does not get it back when you stop sharing it.
 What this leaves open is in [Known gaps](/reference/security/known-gaps/).
 
 ## 3. The workspace runs under the policy
@@ -157,8 +165,9 @@ spin workspace status agent-1
 ```
 
 `egress` [lists each request the egress proxy read to a brokered name](<feature:Each request to a brokered name as the proxy read it, served or refused and why; and whether each injection's secret is the team's to give>), newest first, with the real
-upstream server's status, 502 for one it could not carry through, or, for one the egress proxy refused, why: `credentials` is a secret the team does not
-hold, `scope` a method or path the rule does not allow. `status` says, per injection, whether
+upstream server's status, 502 for one it could not carry through, or, for one the egress proxy refused,
+why and what would let it through: a secret the team does not hold, a method or path the rule does
+not allow, a GitHub account that may only read. `status` says, per injection, whether
 the team holds what it is set from.
 
 ## What the egress proxy cannot do
