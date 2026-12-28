@@ -52,11 +52,11 @@ jobs:
           cache-dependency-path: |
             go.sum
             versions.yaml
-      - uses: spin-stack/go-tools@f34d3ebccad9ad8578e9c9485a09bd9d292b8446 # v20261211.02
+      - uses: spin-stack/go-tools@de82e2c8b44ac66e38f1df6440aa54011a50523a # v20261218.01
       # Read-only: spin's code and releases, and the release chain's repositories, with issues
       # on spin for the one issue this writes there.
       - id: sources-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: Iv23li1IcazrCq1yAVQt # spin-stack-website-sources' client ID, public: app-id is deprecated
           private-key: ${{ secrets.SOURCES_APP_KEY }}
@@ -107,9 +107,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@f34d3ebccad9ad8578e9c9485a09bd9d292b8446 # v20261211.02
+      - uses: spin-stack/go-tools@de82e2c8b44ac66e38f1df6440aa54011a50523a # v20261218.01
       - id: sources-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: Iv23li1IcazrCq1yAVQt # spin-stack-website-sources' client ID, public: app-id is deprecated
           private-key: ${{ secrets.SOURCES_APP_KEY }}
