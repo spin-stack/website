@@ -15,8 +15,8 @@
     "@astrojs/starlight": "^0.43.3",
     "@fontsource/geist": "5.3.1",
     "@fontsource/geist-mono": "5.3.1",
-    "astro": "^7.5.1",
-    "satori": "0.65.0",
+    "astro": "^7.5.2",
+    "satori": "0.67.1",
     "sharp": "^0.35.6",
     "starlight-image-zoom": "0.16.3",
     "starlight-sidebar-topics": "0.9.0",
@@ -26,6 +26,6 @@
     "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.11",
     "typescript": "6.0.3",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   }
 }
