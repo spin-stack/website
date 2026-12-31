@@ -135,6 +135,11 @@ says so (`bump:`), and `bump` refuses it.
   Taskfile has (after a `cd` into another checkout, that one's). So is every `spin` command a
   string of `src/lib/*.ts` or `src/components/*.astro` holds - the landing page's hero.
   `task reference:check` fails on one that is not.
+- **A command the prose quotes**, `` `spin ssh` `` in a sentence, is held by `task commands`
+  (`tools/commands`) to the CLI of the release the site documents: each must be one it has, with
+  flags its help lists. It takes the CLI from that release, as `SOURCES_TOKEN`, checks it against
+  the release's checksums, and keeps it in the user's cache, so it needs no checkout of spin. It is
+  no part of the gate: whoever brings the site up to a release runs it.
 - **The landing page claims only what a test checks end to end**: every `feature="…"` of a
   component and every claim of the hero (`src/lib/undo.ts`) must name a built row of the board that names an
   end-to-end test.
