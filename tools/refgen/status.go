@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/spin-stack/website/tools/internal/command"
 )
 
 // feature is one row of spin's feature board, as `spin features` prints it
@@ -30,10 +31,8 @@ type feature struct {
 
 // board is spin's feature board, read from the built CLI so the page cannot say a feature
 // the binary does not.
-func board(bin, home string) ([]feature, error) {
-	cmd := exec.Command(bin, "features")
-	cmd.Env = []string{"HOME=" + home, "PATH=" + os.Getenv("PATH"), "NO_COLOR=1"}
-	out, err := cmd.Output()
+func board(run command.Runner) ([]feature, error) {
+	out, err := run("features")
 	if err != nil {
 		return nil, fmt.Errorf("spin features: %w", err)
 	}

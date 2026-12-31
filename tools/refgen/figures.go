@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // figuresList is every duration, size and count a hand-written page says in its prose, each with
@@ -73,7 +75,7 @@ func checkFigures(docs, list string, from map[string]checkout) ([]string, error)
 		listed[fl.page+"|"+fl.words] = true
 	}
 	said := map[string]bool{}
-	err = handPages(docs, func(path string, raw []byte) error {
+	err = pages.Hand(docs, func(path string, raw []byte) error {
 		if sourceOf.Match(raw) {
 			return nil
 		}

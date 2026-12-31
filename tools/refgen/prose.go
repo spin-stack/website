@@ -4,32 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
-)
 
-// handPages calls fn with every hand-written page under docs: the reference is refgen's own.
-func handPages(docs string, fn func(path string, raw []byte) error) error {
-	return filepath.WalkDir(docs, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() && d.Name() == "reference" {
-			return fs.SkipDir
-		}
-		if d.IsDir() || !page(path) {
-			return nil
-		}
-		raw, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		return fn(path, raw)
-	})
-}
+	"github.com/spin-stack/website/tools/internal/pages"
+)
 
 // maxDescription is the longest a page's description may be: it is the page's one line in
 // llms.txt, and the line a search result shows before cutting it. The content schema
@@ -42,7 +23,7 @@ var description = regexp.MustCompile(`(?m)^description: (.*)$`)
 // than maxDescription, and one sentence's worth, with no semicolon or dash joining two.
 func checkDescriptions(docs string) ([]string, error) {
 	var bad []string
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		m := description.FindSubmatch(raw)
 		if m == nil {
 			bad = append(bad, path+": no description, which is its line in llms.txt")
@@ -75,7 +56,7 @@ func checkEnv(docs, spin string) ([]string, error) {
 		known[string(m)] = true
 	}
 	var bad []string
-	err = handPages(docs, func(path string, raw []byte) error {
+	err = pages.Hand(docs, func(path string, raw []byte) error {
 		for i, line := range bytes.Split(raw, []byte("\n")) {
 			for _, m := range envName.FindAll(line, -1) {
 				if !known[string(m)] {
@@ -175,7 +156,7 @@ var repoLink = regexp.MustCompile(`github\.com/spin-stack/([A-Za-z0-9_.-]+)`)
 // checkRepos fails a link to a spin-stack repository a reader cannot open.
 func checkRepos(docs string) ([]string, error) {
 	var bad []string
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		for i, line := range bytes.Split(raw, []byte("\n")) {
 			for _, m := range repoLink.FindAllSubmatch(line, -1) {
 				if !publicRepos[string(m[1])] {

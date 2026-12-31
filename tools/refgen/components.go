@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // componentFiles are the site's code outside its pages that shows a reader commands and claims:
@@ -83,7 +85,7 @@ func checkCardFeatures(docs, src string, rows []feature) ([]string, error) {
 			bad = append(bad, fmt.Sprintf("%s:%d: %q names no end-to-end test (%s)", path, line, name, r.EndToEndGap))
 		}
 	}
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		for i, line := range bytes.Split(raw, []byte("\n")) {
 			for _, m := range featureProp.FindAllSubmatch(line, -1) {
 				claim(path, i+1, string(m[1]))

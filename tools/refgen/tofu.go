@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-config-inspect/tfconfig"
+
+	"github.com/spin-stack/website/tools/internal/command"
 )
 
 // moduleCall is what the pages call the installation's module: `module "spin"`, as aws/overview
@@ -94,7 +96,7 @@ func checkTofu(docs, tf string) ([]string, error) {
 			if l.block != block {
 				block, mod = l.block, names.root
 			}
-			for _, words := range shellCommands(l.text) {
+			for _, words := range command.Split(l.text) {
 				if len(words) > 1 && words[0] == "cd" {
 					mod = names.root
 					if filepath.Base(words[1]) == "bootstrap" {

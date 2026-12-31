@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // wordsPath is spin's list of the words its CLI, its server and its dashboard never say, each with
@@ -59,7 +61,7 @@ func checkWords(docs, spin string) ([]string, error) {
 			}
 		}
 	}
-	err = handPages(docs, func(path string, raw []byte) error {
+	err = pages.Hand(docs, func(path string, raw []byte) error {
 		if sourceOf.Match(raw) {
 			return nil
 		}

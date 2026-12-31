@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // featureLink is a page's claim that Spinbox does something, written as a link to the row of the
@@ -24,7 +26,7 @@ func checkFeatureLinks(docs string, rows []feature) ([]string, error) {
 		state[r.Name] = r.State
 	}
 	var bad []string
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		for i, line := range bytes.Split(raw, []byte("\n")) {
 			for _, m := range featureLink.FindAllSubmatch(line, -1) {
 				name := rowNamed(m[1])
@@ -53,7 +55,7 @@ const unsaidList = "tools/refgen/unsaid.txt"
 // built was in the generated reference and on no page a reader starts from.
 func checkSaid(docs, src, list string, rows []feature) ([]string, error) {
 	said := map[string]bool{}
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		for _, re := range []*regexp.Regexp{featureLink, featureProp} {
 			for _, m := range re.FindAllSubmatch(raw, -1) {
 				said[rowNamed(m[1])] = true
