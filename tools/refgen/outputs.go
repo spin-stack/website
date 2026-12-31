@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // outputs are what spin's CLI prints that the site shows as its output: goldens a test in spin
@@ -50,7 +52,7 @@ var (
 // mark away and leave the page pointing at nothing.
 func checkOutputMarks(docs, dir string) ([]string, error) {
 	var bad []string
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		for i, line := range bytes.Split(raw, []byte("\n")) {
 			for _, tag := range outputTag.FindAllSubmatch(line, -1) {
 				attrs := map[string]string{}

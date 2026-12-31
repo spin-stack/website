@@ -19,6 +19,8 @@ import (
 	"strings"
 
 	"github.com/spin-stack/go-tools/catalog"
+
+	"github.com/spin-stack/website/tools/internal/command"
 )
 
 func main() {
@@ -243,7 +245,9 @@ func spinHalf(spin, docs, src string, pages map[string][]byte, outputsDir, featu
 	if err != nil {
 		return w, err
 	}
-	rows, err := board(bin, home)
+	run := command.Binary(bin, home)
+	cli := command.New(run)
+	rows, err := board(run)
 	if err != nil {
 		return w, err
 	}
@@ -257,7 +261,7 @@ func spinHalf(spin, docs, src string, pages map[string][]byte, outputsDir, featu
 	}
 	for _, gen := range []func() (map[string][]byte, error){
 		func() (map[string][]byte, error) { return statusPage(rows, tests, commit) },
-		func() (map[string][]byte, error) { return cliPages(bin, home) },
+		func() (map[string][]byte, error) { return cliPages(cli) },
 		func() (map[string][]byte, error) { return configPages(spin) },
 		func() (map[string][]byte, error) { return apiPages(spin) },
 		func() (map[string][]byte, error) { return securityPages(spin, commit) },
@@ -301,7 +305,7 @@ func spinHalf(spin, docs, src string, pages map[string][]byte, outputsDir, featu
 		return w, err
 	}
 	w.stale = append(w.stale, said...)
-	bad, err := checkCommands(docs, src, spin, bin, home)
+	bad, err := checkCommands(docs, src, spin, cli)
 	if err != nil {
 		return w, err
 	}

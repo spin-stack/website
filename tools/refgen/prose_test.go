@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -72,20 +71,6 @@ func TestAStateWithoutItsMeaningIsAnError(t *testing.T) {
 	}
 }
 
-// A placeholder is a word: what follows it is still read, where a redirection's target is not.
-func TestShellCommandsKeepWhatFollowsAPlaceholder(t *testing.T) {
-	for line, want := range map[string][]string{
-		"spin login --endpoint https://app.<domain> --token <api-key>": {"spin", "login", "--endpoint", "https://app.<domain>", "--token", "<api-key>"},
-		"spin exec api -- cat build.log > local.log":                   {"spin", "exec", "api", "--", "cat", "build.log"},
-		"spin login --token-stdin < key.txt":                           {"spin", "login", "--token-stdin"},
-	} {
-		got := shellCommands(line)
-		if len(got) != 1 || !slices.Equal(got[0], want) {
-			t.Errorf("%s: %q, want %q", line, got, want)
-		}
-	}
-}
-
 // A document of spin's becomes a page: its heading the title, its bare blocks of spin commands
 // named as shell so the CLI check reads them, a log's block left alone.
 func TestSpinDocBecomesAPage(t *testing.T) {
@@ -100,23 +85,6 @@ func TestSpinDocBecomesAPage(t *testing.T) {
 	want := "```bash\nspin admin runner list\nspin admin runner activate <runner-id>\n```\n\n```\nWRN no suitable host\n```\n\n```yaml\nspin: true\n```\n"
 	if got != want {
 		t.Errorf("shellFences:\n%s\nwant:\n%s", got, want)
-	}
-}
-
-// A flag is read from the help whether it takes a value, takes none, or is printed with the
-// values a flag that takes none may be given.
-func TestFlagsOfReadsEveryFormAFlagIsPrintedIn(t *testing.T) {
-	flags := flagsOf("Usage:\n  spin x [flags]\n\nFlags:\n" +
-		"  -h, --help[=true|false]      help for x\n" +
-		"      --name string            Workspace name\n" +
-		"      --wait[=true|false]      Return once it runs\n" +
-		"      --force                  Do not wait\n\nGlobal Flags:\n" +
-		"  -o, --output string        text or json\n")
-	for name, value := range map[string]bool{"help": false, "h": false, "name": true, "wait": false, "force": false, "output": true, "o": true} {
-		f, ok := flags[name]
-		if !ok || f.value != value {
-			t.Errorf("--%s: read %v, takes a value %v; want read, takes a value %v", name, ok, f.value, value)
-		}
 	}
 }
 

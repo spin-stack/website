@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // A hand-written page says, in its frontmatter, what it was written from and when it was last
@@ -75,7 +77,7 @@ func pageReads(raw []byte) (reads []pageRead, generated bool, err error) {
 // has it.
 func checkReads(docs string, from map[string]checkout) ([]string, error) {
 	var bad []string
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		reads, generated, err := pageReads(raw)
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)

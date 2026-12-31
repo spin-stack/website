@@ -13,6 +13,8 @@ import (
 	"strings"
 
 	"github.com/spin-stack/go-tools/versions"
+
+	"github.com/spin-stack/website/tools/internal/pages"
 )
 
 // reference is what the site says it documents, written to src/data/reference.json for the pages
@@ -216,7 +218,7 @@ var pinned = regexp.MustCompile("\\?ref=([A-Za-z0-9._/-]*)(<[^>\\s`\"]*>?)?|\\bv
 // a line to fix with `task reference`.
 func pinReleases(docs, release, module string, check bool) ([]string, error) {
 	var bad []string
-	err := handPages(docs, func(path string, raw []byte) error {
+	err := pages.Hand(docs, func(path string, raw []byte) error {
 		// The dashboard's page names the release its screenshots are of: the one the reference
 		// documents, which installations may not run yet.
 		if rel, _ := filepath.Rel(docs, path); rel == shotsPageDoc {
