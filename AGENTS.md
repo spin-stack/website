@@ -38,6 +38,10 @@ exist.** Everything below follows from that.
 - **Branch `sync/sources` is written over every day** by `.github/workflows/sync.yml`. A fix to
   a hand-written page that the sync's pull request needs rides that pull request and merges
   before the next run, or goes to `main` first.
+- **Bringing the site up to a spin release is a skill**, `.agents/skills/website-docs-sync`, which
+  `.claude/skills` links to: the state to look at first, the pins, the pages against the source
+  and that release's CLI, and the one pull request. The commands it runs are the Taskfile's: what
+  decides anything is Go under `tools/`, whose tests `task gate` runs with `go test ./...`.
 - **This repository is public, and a pull request is public the moment it is opened.** spin is
   not: nothing of spin's goes in a commit, a pull request or an issue here but what the pages
   themselves publish. `task exposure` is the check.
