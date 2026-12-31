@@ -156,6 +156,15 @@ tasks:
     cmds:
       - go run ./tools/refgen -spin {{.SPIN}} -terraform {{.TERRAFORM}} -reviewed {{.PAGE}}
 
+  # reference:check holds the commands of a page's shell blocks to the CLI it builds from spin's
+  # checkout. This holds the ones its prose quotes, to the CLI the release carries, and needs no
+  # checkout. Whoever brings the site up to a release runs it (.agents/skills/website-docs-sync), and
+  # asks the same binary for its help.
+  commands:
+    desc: Fail on a spin command quoted in a page's prose that the release versions.yaml pins does not have. Takes that release's CLI, as SOURCES_TOKEN, into a cache of its own, and prints its path first. Through Task a failure is exit 201, and go run's line says which - exit status 1, the release lacks a command; exit status 2, not everything could be checked.
+    cmds:
+      - go run ./tools/commands
+
   reference:public:
     desc: Fail if what the site has of spin-terraform-aws and brand is not what they say at the commits versions.yaml pins. Needs no spin checkout, nor any credential.
     # A fork's pull request has no token to read spin with, and this half needs nothing of it:
