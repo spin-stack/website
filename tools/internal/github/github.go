@@ -19,6 +19,11 @@ import (
 // API is the address every request is made to when a Client names none.
 const API = "https://api.github.com"
 
+// maxBody is the most an answer may hold, so that none fills the memory: the largest the site
+// takes is spin's CLI, some 40 MB. A longer one is an error, never its first part. A var for its
+// test.
+var maxBody int64 = 128 << 20
+
 // Client asks GitHub's REST API as Token, which may be empty for what is public.
 type Client struct {
 	Base  string
@@ -108,9 +113,12 @@ func (c *Client) send(ctx context.Context, method, path string, body any, accept
 		return nil, err
 	}
 	defer func() { _ = resp.Body.Close() }() // read-only
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
 	if err != nil {
 		return nil, fmt.Errorf("%s %s: %w", method, path, err)
+	}
+	if int64(len(raw)) > maxBody {
+		return nil, fmt.Errorf("%s %s: the answer is over %d bytes", method, path, maxBody)
 	}
 	if resp.StatusCode/100 != 2 {
 		return nil, fmt.Errorf("%s %s: %s: %s", method, path, resp.Status, strings.TrimSpace(string(raw)))
