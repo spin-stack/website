@@ -3,9 +3,9 @@ title: Before you start
 metaTitle: "Before installing on AWS: tools, account and quota"
 description: The tools, AWS account, region, domain and spot quota you need before installing Spinbox on AWS.
 reads:
-  - "spin-terraform-aws:modules/controlplane/dns.tf@v20261225.01"
-  - "spin-terraform-aws:modules/runners/variables.tf@v20261225.01"
-  - "spin-terraform-aws:modules/runners/quota.tf@v20261225.01"
+  - "spin-terraform-aws:modules/controlplane/dns.tf@v20261227.01"
+  - "spin-terraform-aws:modules/runners/variables.tf@v20261227.01"
+  - "spin-terraform-aws:modules/runners/quota.tf@v20261227.01"
 ---
 
 ## Tools

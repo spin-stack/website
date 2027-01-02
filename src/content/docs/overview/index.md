@@ -3,8 +3,8 @@ title: What is Spinbox
 metaTitle: "What is Spinbox: VM workspaces in your AWS account"
 description: What Spinbox is, who it is for, what it lets you do, how to evaluate it, and the projects an installation is made of.
 reads:
-  - "spin:internal/features/features.go@v20261227.01"
-  - "spin-terraform-aws:README.md@v20261225.01"
+  - "spin:internal/features/features.go@v20270102.01"
+  - "spin-terraform-aws:README.md@v20261227.01"
 ---
 
 Spinbox runs **workspaces**: virtual machines that a person or a program uses to run code. You

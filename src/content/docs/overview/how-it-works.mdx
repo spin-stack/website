@@ -3,10 +3,10 @@ title: How it works
 metaTitle: "How Spinbox works: control plane, proxy and runners"
 description: The pieces of an installation (control plane, proxy, runners, database, bucket), how they connect, and how a workspace comes to run.
 reads:
-  - "spin:docs/reconciliation.md@v20261227.01"
-  - "spin:docs/storage/README.md@v20261227.01"
-  - "spin:internal/pgserver/server.go@v20261227.01"
-  - "spin:docs/releases.md@v20261227.01"
+  - "spin:docs/reconciliation.md@v20270102.01"
+  - "spin:docs/storage/README.md@v20270102.01"
+  - "spin:internal/pgserver/server.go@v20270102.01"
+  - "spin:docs/releases.md@v20270102.01"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -102,5 +102,6 @@ resumes on another runner where it left off.
 Every machine boots Spin OS, an image with a read-only root that the kernel verifies block by
 block, and with a release of spin already inside. A machine never downloads or installs
 software. To update, you change `spin_version` and the module boots that release's images. Each
-machine is then replaced by a new one, which starts before the old one stops. See
+machine is then replaced by a new one, which starts before the old one stops. A runner that runs
+workspaces keeps them for a while first ([After an update](/concepts/runners/#after-an-update)). See
 [Update](/aws/update/).

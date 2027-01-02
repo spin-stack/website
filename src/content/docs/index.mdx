@@ -5,7 +5,7 @@ description: "Workspaces in your AWS account, each a virtual machine built from 
 template: splash
 hero:
   title: Give the agent its own machine. Not yours.
-  tagline: 'Every workspace is a virtual machine of its own, in your AWS account, and reaches only what a network policy names. A person or an agent is root in it, and a snapshot taken before brings it back, running processes and all.'
+  tagline: 'Every workspace is a virtual machine of its own, in your AWS account, and reaches only what a network policy names. A person or an agent can be root in it, and a snapshot taken before brings it back, running processes and all.'
   actions:
     - text: Evaluate Spinbox
       link: overview/#evaluate-it
@@ -31,7 +31,7 @@ Every workspace is a KVM virtual machine with its own kernel, root and a persist
 A snapshot before and one after, and the files added, modified or removed between them, read by a separate machine. What the agent did is on the record before you decide to keep it.
 </BentoCard>
 <BentoCard size="wide" icon="shield" title="Control: only what a policy names" feature="Egress is closed by default; policies, by tag, name what a workspace may reach">
-A workspace reaches only what a policy names. A new installation's policies name the web for you, and for an agent the model providers, GitHub and the sites you allow. A team's secret stays on the runner's egress proxy and never enters the workspace. All of it in your AWS account, where the logs stay too.
+A workspace reaches only what a policy names. A new installation's policies name the sites development tools use, GitHub and the model providers, and you allow any other one by one. A team's secret stays on the runner's egress proxy and never enters the workspace. All of it in your AWS account, where the logs stay too.
 </BentoCard>
 </Bento>
 
@@ -42,7 +42,7 @@ What that boundary covers, and what it doesn't yet, is in the [security model](/
 ## And
 
 - **Ready for agents.** [Claude Code and Codex on every workspace's PATH](<feature:Claude Code, Codex and T3 Code on every workspace's PATH, at the versions the release pins, with their own defaults>), API keys with scopes, JSON output.
-- **Secrets the workspace never holds.** [A brokered rule](<feature:A brokered rule names whose it is, the agent's or the person's: one policy says what each may reach and with what>) adds the team's secret on the way out, one for the person and one for the agent.
+- **Secrets the workspace never holds.** [A network rule can set a credential](<feature:Credentials on a request: where a network rule sets one, the runner's egress proxy opens the connection and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role>) on the way out: a team's secret, a model's key or your own GitHub account.
 - **Moves while it runs.** [A running workspace goes to another runner](<feature:Move a running workspace to another host, its processes as they are>) with its processes as they are.
 - **Asleep when idle, awake as it was.** [A workspace nobody uses is suspended](<feature:Suspend with the processes where they are; a start resumes them>), after asking first, and a start resumes it.
 - **Back to the start in one command.** [A disk goes back to what it was created from](<feature:Restore a disk to what it was created from>), its snapshots kept.

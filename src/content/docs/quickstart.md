@@ -3,10 +3,10 @@ title: Quickstart
 metaTitle: "Spinbox quickstart: workspace, snapshot, diff, rollback"
 description: Log in to an installation, create a workspace, take a snapshot, change something, see the diff, and go back.
 reads:
-  - "spin:cmd/cli/cmd/auth.go@v20261227.01"
-  - "spin:cmd/cli/cmd/sshkey.go@v20261227.01"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261227.01"
-  - "spin:cmd/cli/cmd/port.go@v20261227.01"
+  - "spin:cmd/cli/cmd/auth.go@v20270102.01"
+  - "spin:cmd/cli/cmd/sshkey.go@v20270102.01"
+  - "spin:cmd/cli/cmd/snapshot.go@v20270102.01"
+  - "spin:cmd/cli/cmd/port.go@v20270102.01"
 ---
 
 This page uses an installation that already exists. To make one, see
@@ -57,17 +57,18 @@ as you logged in. A key it connects with that you have not added is added the fi
 connects, with your passkey in the browser, and `spin ssh-key add` adds any other of a type that
 logs in. See
 [Who gets into your workspaces](/use/access/). `spin ssh` runs your own `ssh`, which has to be
-[OpenSSH 10.6 or newer](/use/editors/#spin-ssh).
+[OpenSSH 10.6 or newer](/use/editors/#spin-ssh): `spin setup` says whether it is, and how to get one.
 
 ```bash
 spin workspace list
 spin ssh demo
 ```
 
-You are `root` inside a virtual machine of your own, running Ubuntu.
+You are `spin`, with `sudo` and no password, inside a virtual machine of your own, running Ubuntu.
 
-A workspace reaches only what its network policies allow. A new installation's workspaces start
-under a policy that opens the web, and an administrator may say another, or none at all. To see
+A workspace reaches only what its network policies allow. A new installation's workspaces reach
+[the sites development tools use](/concepts/network/#what-a-new-installation-starts-with), and an
+administrator may say others, or none at all. To see
 which policies the installation has, and to create a workspace that runs under one of them:
 
 ```bash
@@ -92,7 +93,7 @@ A snapshot is a point to come back to, and the command returns once it is publis
 ## 5. Change something, and see what changed
 
 ```bash
-spin exec demo -- sh -c 'echo hello > /etc/greeting; rm /etc/issue; echo "# edited" >> /etc/hosts'
+spin exec demo -- sudo sh -c 'echo hello > /etc/greeting; rm /etc/issue; echo "# edited" >> /etc/hosts'
 spin snapshot create demo --note "after"
 spin snapshot diff <after-id> --from <clean-id> --under /etc
 ```

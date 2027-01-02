@@ -3,13 +3,13 @@ title: Profiles
 metaTitle: "Profiles: the module set for one person to a hundred"
 description: "How to set the module for one person, one person with agents, a small team, a team of twenty and a hundred people, and what each choice trades."
 reads:
-  - "spin-terraform-aws:variables.tf@v20261225.01"
-  - "spin-terraform-aws:modules/runners/variables.tf@v20261225.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
-  - "spin-terraform-aws:modules/controlplane/variables.tf@v20261225.01"
-  - "spin-terraform-aws:examples/complete/main.tf@v20261225.01"
-  - "spin:internal/controlplane/settings/registry.go@v20261227.01"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261227.01"
+  - "spin-terraform-aws:variables.tf@v20261227.01"
+  - "spin-terraform-aws:modules/runners/variables.tf@v20261227.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/variables.tf@v20261227.01"
+  - "spin-terraform-aws:examples/complete/main.tf@v20261227.01"
+  - "spin:internal/controlplane/settings/registry.go@v20270102.01"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20270102.01"
 ---
 
 The module's defaults are a small installation: at most two runners
@@ -20,8 +20,7 @@ asks at once for every runner the waiting workspaces need, up to `max_runners`
 ([Scaling from zero](/concepts/runners/#scaling-from-zero)), so the number is a ceiling. It trades
 the wait once every runner is full against the spot vCPUs `request_quota` asks AWS for, two of
 `runner_vcpus`' maximum, 96 with the defaults. While nobody works there are no runners, whatever
-it is. Two also leaves room for a spot rebalance to start a runner's replacement while one runner
-is up. Each profile below
+it is. Two also leaves room for a new runner while one that AWS may take back empties. Each profile below
 says who it is for, what to change from those defaults and why, what that trades, and what has not
 been tried. [Cost](/aws/cost/) says what each part is billed at; this page does not repeat it.
 
@@ -118,10 +117,10 @@ module "spin" {
 - `max_runners = 2`, the default, written out: if the agents' workspaces do not fit on one
   runner, the control plane asks for another as soon as one waits, instead of it waiting for room
   on the first ([Scaling from zero](/concepts/runners/#scaling-from-zero)).
-- `runner_rollout = "rolling"`: with the default, `idle`, a new release reaches the runners only
-  once the fleet empties, which a fleet with a workspace that never stops does not. Rolling
-  replaces them at an update, each workspace suspended and resumed on the new runner
-  ([Update](/aws/update/)).
+- `runner_rollout = "rolling"`: with the default, `idle`, a runner of the release before keeps what it
+  runs after an update, and what still runs there after the installation setting `drain_within_hours`
+  (24) is suspended and started again on a new runner. Rolling replaces the runners at the update, one at
+  a time, each workspace suspended and resumed on the new runner ([Update](/aws/update/)).
 - A budget: a workspace that runs for days keeps a runner up for days, and the bill shows it.
 
 Not Terraform, and the setting a workspace that runs for days meets first: the installation
