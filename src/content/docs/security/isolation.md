@@ -3,8 +3,8 @@ title: Isolation
 metaTitle: "Workspace isolation: the VM, confined QEMU and disks"
 description: "What keeps a workspace from the runner, other workspaces and the cloud: the virtual machine, its confined QEMU, and how disk bytes are parsed."
 reads:
-  - "spin:docs/security/README.md@v20261227.01"
-  - "spin:docs/network/README.md@v20261227.01"
+  - "spin:docs/security/README.md@v20270102.01"
+  - "spin:docs/network/README.md@v20270102.01"
 ---
 
 ## A virtual machine per workspace
@@ -40,12 +40,13 @@ If a workspace escapes into its QEMU process, that process reaches almost nothin
 
 ## The kernel inside is not the boundary
 
-Root in a workspace owns its kernel, so nothing above rests on it. What that kernel adds is for an
-agent, which is not root: it refuses an agent the calls that go around the workspace's other checks, and
-marks an agent's traffic apart from yours.
+Root in a workspace owns its kernel, so nothing above rests on it. A person, their agent and the desktop
+are one user there, with `sudo`, so no check inside tells one from another. What that kernel adds is
+[kernel protection](/security/kernel-protection/): it refuses everyone control of Spinbox's own
+supervisor and, in a workspace that is **Sealed**, changes to how its traffic leaves the machine.
 
-In a workspace whose size boots shirudo, both are signed with the installation's keys and root cannot
-take them off. [The workspace's own TPM also signs what its kernel has loaded, after the boot as well as
+In a [Sealed](/admin/operations/#kernel-protection) workspace both are signed with the installation's keys and
+root cannot unload them. [The workspace's own TPM also signs what its kernel has loaded, after the boot as well as
 at it](<feature:A shirudo workspace's kernel is checked after its boot, not only at it: its own TPM signs what it has loaded, for a nonce the control plane chose, and a workspace whose evidence is not of the seal payload and the config image root its installation expects has its agents stopped and is given no model credential>), and one whose answer is not what
 the installation expects has its agents stopped. [Kernel protection](/security/kernel-protection/) lists
 what each kind of workspace refuses.
