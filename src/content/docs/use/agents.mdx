@@ -3,11 +3,11 @@ title: Automation and API keys
 metaTitle: "Automation and API keys for agents and CI"
 description: Give an agent or a CI job a key of its own and a whole machine to work in, and review and undo its work with snapshots, diffs and clones.
 reads:
-  - "spin:cmd/cli/cmd/apikey.go@v20261227.01"
-  - "spin:cmd/cli/cmd/exec.go@v20261227.01"
-  - "spin:cmd/cli/cmd/mcp.go@v20261227.01"
-  - "spin:docs/access.md@v20261227.01"
-  - "spin:cmd/cli/cmd/snapshot.go@v20261227.01"
+  - "spin:cmd/cli/cmd/apikey.go@v20270102.01"
+  - "spin:cmd/cli/cmd/exec.go@v20270102.01"
+  - "spin:cmd/cli/cmd/mcp.go@v20270102.01"
+  - "spin:docs/access.md@v20270102.01"
+  - "spin:cmd/cli/cmd/snapshot.go@v20270102.01"
 ---
 
 import Output from '../../../components/Output.astro';
@@ -49,7 +49,7 @@ A key can never approve a login or administer the installation. It lasts at most
 secret is shown once.
 
 Two scopes are apart from the rest. `workspace:exec` [runs commands and reads and writes files in
-your workspaces through the API](<feature:A program runs a command and reads and writes files in a workspace through the API, with a key that holds workspace:exec, every call recorded with the key it came on>), as root: a key that holds it is made with your passkey, in the
+your workspaces through the API](<feature:A program runs a command and reads and writes files in a workspace through the API, with a key that holds workspace:exec, every call recorded with the key it came on>), as the workspace's user, who has `sudo`: a key that holds it is made with your passkey, in the
 dashboard, and every call it makes is in the audit log. `keys:delegate` lets a key make keys of
 its own, for the agents it starts: each holds no more than it does - its scopes, team, projects,
 end, how many workspaces all of them have running at once and how many cores those hold
@@ -58,7 +58,8 @@ end, how many workspaces all of them have running at once and how many cores tho
 such a key](<feature:An agent works in workspaces through `spin mcp` on a key delegated to it: never more than the key it came from - scopes, team, projects, end, how many workspaces and cores its tree holds, how long each workspace it makes lasts - and revoked with it>):
 see [its reference](/reference/cli/mcp/). [A chat app or a hosted agent reaches the same tools at
 the installation's `/mcp`](<feature:A chat app or a hosted agent works in workspaces through the installation's MCP server, by its URL (`/mcp`), on a key delegated to it: the tools `spin mcp` has, each reaching what the key does>),
-`https://app.<domain>/mcp`, on a key delegated to it.
+`https://app.<domain>/mcp`, on a key delegated to it. Both also [give an agent a task, follow it and read how it
+ended](<feature:An app or an agent gives an agent a task through `spin mcp` and the MCP URL, follows it and reads how it ended: the projects its key reaches, a task on one or in a workspace, where it is and what it waits for, what happened to it, and its done - a call sent again under the request id of the first makes no second task>).
 
 [Every workspace has a desktop](<feature:Every workspace has a desktop: an X server, openbox and Chromium, started as it is first opened as an agent's user, kept through a memory checkpoint, and a workspace with a viewer open is not idle>),
 which starts when it is first opened, and [an agent sees and drives it through
@@ -67,9 +68,10 @@ Two scopes let a key watch without acting:
 
 - `desktop:view` sees the screen, the elements and windows on it, and what its browser downloaded.
 - `desktop:control` clicks, drags, types, presses keys, scrolls, opens and closes apps, and reads
-  and writes the clipboard. It acts as the agent's user, not as root, but [the desktop's panel opens a
+  and writes the clipboard. It acts as the workspace's user, which is yours and has `sudo`, and [the desktop's panel opens a
   terminal, the project's files and the browser](<feature:The desktop's panel opens a terminal, whose shell is the workspace's in the project as an agent's user, the project's files and the browser>), so it can
-  run any command in the project and act in any site that browser is logged in to.
+  run any command in the workspace, as `workspace:exec` does, and act in any site that browser is logged
+  in to.
   A key that holds it is made with your passkey, in the dashboard.
 
 You can keep a record of what it did there. [Once you turn it on, the desktop is recorded while an
@@ -100,8 +102,8 @@ its project's, its team's or the installation's, with any its size adds, and run
 if all of that is none. This is
 where an administrator decides what a workspace may reach: for example a policy that allows your
 Git forge and your package registry, and nothing else. See [Network and
-egress](/concepts/network/). An agent that the workspace's own supervisor runs reaches less than
-the workspace does ([What it reaches](/use/agent/#what-it-reaches)).
+egress](/concepts/network/). An agent in the workspace, T3 Code's included, reaches what the workspace
+does ([What it reaches](/use/agent/#what-it-reaches)).
 
 Afterwards, `spin workspace egress <workspace>` shows what the workspace connected to, asked for and
 was refused. What its machine's
