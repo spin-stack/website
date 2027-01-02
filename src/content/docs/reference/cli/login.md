@@ -19,10 +19,14 @@ There are two ways to log in:
 1. A code. spin prints a URL and a code, and opens the URL in your browser when it can.
    Log in there, from this computer or any other, and enter the code. spin waits until
    you have. Nothing on this computer listens for the answer.
+   An installation administrator's login administers only where they tick, on the page
+   that approves it, that it does: their passkey is asked for then, once for that login.
+   One made in a workspace does not, since what runs there can copy it.
 
 2. An API key. Create one in the dashboard (Settings > API Keys) and pass it on standard
    input with --token-stdin. This is the way for CI and other programs: a key on the
-   command line is readable by every user of the computer.
+   command line is readable by every user of the computer. No key administers the
+   installation.
 
 The installation is the first of these that is given: --endpoint, SPIN_ENDPOINT, the one the
 profile is logged in to, the workspace's own installation (inside a workspace), and

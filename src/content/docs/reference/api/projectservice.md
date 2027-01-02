@@ -1,7 +1,7 @@
 ---
 title: "ProjectService"
 metaTitle: "ProjectService: procedures and fields | Spinbox API"
-description: "spin.v1.ProjectService, 16 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.ProjectService, 17 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -16,7 +16,7 @@ ProjectService is the teams' projects (spin#720, spin#2673): a repository and th
 
 `POST /spin.v1.ProjectService/AllowProjectAgentSite`
 
-Allow the agents of every workspace of the project one site over HTTPS, the running ones included, or take it back: by its team's admins and owners. Each workspace's agent reaches it only within that workspace's own policies. Their runners are sent it at once; when each lets its agent through is that workspace's to say (WorkspaceService.ListAgentSites).
+Allow every workspace of the project one site, the running ones included, or take it back: by its team's admins and owners. Each reaches it as AllowAgentSiteRequest says of one. Their runners are sent it at once; when each lets it through is that workspace's to say (WorkspaceService.ListAgentSites).
 
 **Request**
 
@@ -210,6 +210,26 @@ The model keys an agent of the project's workspaces opens on: its team's own, or
 | Field | Type | What it is |
 |---|---|---|
 | `keys` | list of [TeamModelKey](/reference/api/types/#teammodelkey) | As ListTeamModelKeysResponse.keys of the project's team: inherited_from is the path of a team above it where the key is that team's. |
+
+## ListProjectSites
+
+`POST /spin.v1.ProjectService/ListProjectSites`
+
+How much the project's workspaces sent and received, by site and by day, to its team's admins and owners and nobody else: which workspace it was, whose, and what was asked of a site are its owner's to read (WorkspaceService.ListWorkspaceTraffic).
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `projectId` | string |  |
+| `from` | `Timestamp` | The window, up to now where it names no end and seven days long where it names no start. At most 31 days. |
+| `to` | `Timestamp` |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `sums` | [TrafficSums](/reference/api/types/#trafficsums) | Of the workspaces the project has and of those deleted since the window began, its prebuilds' builds included. One deleted before the project moved to another team is of no project any more, and is not in it. |
 
 ## ListProjectWorkspaces
 

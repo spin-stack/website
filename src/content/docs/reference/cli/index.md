@@ -17,6 +17,7 @@ Spinbox runs your development workspaces: machines with your code, tools and set
 that you create, open and share from here.
 
 Start here:
+  spin setup                   check this computer's OpenSSH, and what is left to set up
   spin login                   log in to your installation
   spin workspace create demo   make a workspace, and wait until it runs
   spin ssh demo                open a shell in it
@@ -46,12 +47,12 @@ You and your team:
   login       Log in to an installation
   logout      End the profile's session and forget its login
   whoami      Show who this profile is logged in as
-  setup       Show what you have left to set up, and the command for each
+  setup       Check this computer's OpenSSH, and show what you have left to set up
   team        Teams, who is in them, and what their workspaces share
   settings    Your shell, environment, dotfiles and editor in every workspace
   ssh-key     The SSH keys you log in to workspaces with
   api-key     Keys for scripts and agents to act as you
-  git         Your accounts on forges: GitHub, connected through this installation's app
+  git         Your GitHub account, connected through this installation's app
 
 This computer:
   ssh-config  Make every workspace reachable with plain ssh, as spin.<workspace>
@@ -59,7 +60,7 @@ This computer:
   update      Install the CLI of the release your installation runs
   version     Print this CLI's release, commit and build date
   completion  Print the script that makes your shell complete spin's commands
-  help        Show the help of a command or a topic
+  help        Show the help of a command, a topic or a word
 
 Automation and operators:
   mcp         Let an agent work in workspaces, over MCP on stdin and stdout
@@ -77,6 +78,7 @@ Flags:
 More help:
   spin help output      What -o json writes
   spin help exit-codes  What each exit status means
+  spin help glossary    What the words Spinbox uses mean
   spin help editors     How an editor opens a workspace, and where its server comes from
 
 Use "spin [command] --help" for more information about a command.
@@ -98,12 +100,12 @@ Use "spin [command] --help" for more information about a command.
 - [`spin login`](/reference/cli/login/): Log in to an installation
 - [`spin logout`](/reference/cli/logout/): End the profile's session and forget its login
 - [`spin whoami`](/reference/cli/whoami/): Show who this profile is logged in as
-- [`spin setup`](/reference/cli/setup/): Show what you have left to set up, and the command for each
+- [`spin setup`](/reference/cli/setup/): Check this computer's OpenSSH, and show what you have left to set up
 - [`spin team`](/reference/cli/team/): Teams, who is in them, and what their workspaces share
 - [`spin settings`](/reference/cli/settings/): Your shell, environment, dotfiles and editor in every workspace
 - [`spin ssh-key`](/reference/cli/ssh-key/): The SSH keys you log in to workspaces with
 - [`spin api-key`](/reference/cli/api-key/): Keys for scripts and agents to act as you
-- [`spin git`](/reference/cli/git/): Your accounts on forges: GitHub, connected through this installation's app
+- [`spin git`](/reference/cli/git/): Your GitHub account, connected through this installation's app
 - [`spin ssh-config`](/reference/cli/ssh-config/): Make every workspace reachable with plain ssh, as spin.<workspace>
 - [`spin vscode`](/reference/cli/vscode/): The Spinbox extension for VS Code
 - [`spin update`](/reference/cli/update/): Install the CLI of the release your installation runs

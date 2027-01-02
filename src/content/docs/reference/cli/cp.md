@@ -26,7 +26,7 @@ Examples:
 
 Flags:
   -i, --identity string     The SSH private key to log in with
-  -u, --login-user string   The user in the workspace to copy as (default "root")
+  -u, --login-user string   The user in the workspace to copy as (default: the workspace's own, root or spin)
       --start               Start the workspace first if it is stopped
 ```
 

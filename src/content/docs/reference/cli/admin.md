@@ -12,8 +12,8 @@ sidebar:
 
 ```
 Run the installation: its runners and their tokens, storage, costs, jobs, settings, sizes and
-health, other people's workspaces and what their kernels refused, the audit log of who did what, and
-who holds the installation's roles.
+health, and other people's workspaces with what their kernels refused. Its people too: who has an
+account or may make one, who holds the installation's roles, and the audit log of who did what.
 Only an administrator of the installation can, each as their roles allow ('spin admin roles list').
 
 Usage:
@@ -24,7 +24,10 @@ Whether it is well:
   logs       Search what the installation's processes logged
   audit      Read the audit log: who did what, on what, and when
   jobs       The control plane's periodic work, and running a job now
-  versions   What is running where: this control plane, each runner and its machine
+  versions   What is running where, whether it fits together, and the newest release
+
+Kernel protection:
+  kernel     Kernel protection: what needs a security admin, who is held, and what is proved
 
 Runners:
   runner     List, drain, limit and remove the installation's runners
@@ -33,9 +36,8 @@ Runners:
 What the installation allows:
   settings   The installation's settings: read them, and change one
   size       The sizes a workspace is made in: list, create, change and delete them
-  policy     The installation's network policies, brokered rules and all
+  policy     The installation's network policies, and the credentials they set
   site       The sites allowed and blocked for every workspace under the installation
-  upatch     The publishers' registries the installation pulls upatches from
   forge      The GitHub apps people connect through and builds read through
 
 Storage and money:
@@ -45,10 +47,11 @@ Storage and money:
 
 Other people's workspaces:
   workspace  List, stop or recover somebody else's workspace, or read its egress or records
-  refusals   What kernel protection refused, in every workspace
   shell      Root shells on runners: asked for, recorded, and the runner retired after
 
-Who administers it:
+Who gets in, and who administers it:
+  user       Everybody with an account here, and who of them can log in
+  allowlist  The emails and domains that may make an account, where registration asks for one
   roles      The installation's roles: what each may do, who holds them, and granting them
 
 Use "spin admin [command] --help" for more information about a command.
@@ -63,7 +66,7 @@ degraded or failed, why, and as of when. The verdict and the names are the dashb
 The parts are the database and its archive, the log store, the collector, the jobs, the runners,
 the workspaces waiting to start, those that failed, the mail server, and what the config file
 proposes that nobody has answered. Two more are the workspaces held because their machine's guard
-refused what they attempted ('spin admin refusals list --held --by workspace' says what), and those
+refused what they attempted ('spin admin kernel held' says what), and those
 that do not prove their kernel. A part the installation does not have is not listed. Exits non-zero
 when any part has failed.
 
@@ -169,13 +172,303 @@ Examples:
 ## spin admin versions
 
 ```
-What is running where: this control plane, each runner and its machine
+What is running where, whether it fits together, and the newest release
 
 Usage:
   spin admin versions [flags]
 
 Examples:
   spin admin versions
+```
+
+## spin admin kernel
+
+```
+Kernel protection: what the kernel of every workspace refuses to the programs inside. Start with
+'spin admin kernel status', which says what needs a security admin.
+
+A Sealed workspace proves every few minutes which kernel it runs, and a Plain one cannot. Every
+administrator reads all of it; a security admin alone holds a workspace, releases it and says which
+kernel policies there are.
+
+Usage:
+  spin admin kernel [command]
+
+What needs you, and deciding it:
+  status     What needs a security admin: who is held, and who is not proved
+  held       Who is held and why, or all that one's release is decided on
+
+Every workspace:
+  coverage   Whether the kernel of each workspace is proved, and its kernel policies
+  refusals   What kernel protection refused, in every workspace
+
+More rules for Sealed workspaces:
+  policy     More rules for Sealed workspaces, beyond what each refuses already
+  publisher  Where the rules that Spinbox does not carry come from
+
+Use "spin admin kernel [command] --help" for more information about a command.
+```
+
+### spin admin kernel status
+
+```
+What needs a security admin, and whether every workspace is covered. A workspace needs one
+where it is held until they decide, and where its proof failed, which stops its agents.
+
+It counts what was refused in the last 24 hours, and the audit log records that you read it. It
+reads every workspace, which takes seconds where there are many.
+
+Usage:
+  spin admin kernel status [flags]
+
+Examples:
+  spin admin kernel status
+```
+
+### spin admin kernel held
+
+```
+Every held workspace, the longest held first. With the name or the id of one, all that its
+release is decided on: what it was refused, how often and by whom, and what its owner says of it. The
+audit log records that you read whom it refused.
+
+--details adds each refusal's source, its reason and the boot of the machine it is of.
+
+Usage:
+  spin admin kernel held [workspace] [flags]
+
+Examples:
+  spin admin kernel held
+  spin admin kernel held fraud-rules --details
+
+Flags:
+      --details   Add each refusal's source, reason and boot
+```
+
+### spin admin kernel coverage
+
+```
+Every workspace by what is known of its kernel, what is not covered first. A Sealed one is asked
+for a proof every few minutes while it runs: one that is not asked yet started moments ago, and is
+no failure. A Plain one cannot be proved, and takes no kernel policy.
+
+With --not-proved and --plain together, either is listed. A policy waits to load in a workspace
+that runs and has not loaded every rule of it.
+
+It reads every workspace for each 100 it lists, which takes seconds where there are many.
+
+Usage:
+  spin admin kernel coverage [flags]
+
+Examples:
+  spin admin kernel coverage
+  spin admin kernel coverage --not-proved
+  spin admin kernel coverage --policy kernel-crypto -o json
+
+Flags:
+      --limit int       How many rows (default 100)
+      --not-proved      Only those whose proof failed, or is too old
+      --plain           Only the Plain ones, which cannot be proved
+      --policy string   Only those that this kernel policy is attached to
+      --waiting         Only those with a kernel policy that waits to load
+```
+
+### spin admin kernel refusals
+
+```
+What kernel protection refused, in every workspace
+
+Usage:
+  spin admin kernel refusals [command]
+
+Commands:
+  list  What the kernel protection of any workspace's machine refused
+
+Use "spin admin kernel refusals [command] --help" for more information about a command.
+```
+
+#### spin admin kernel refusals list
+
+```
+What the kernel protection of the workspaces' machines refused, across the installation,
+added up by workspace: those still held first, then the most refused. ATTEMPTED is what was refused
+most. --by adds them up by reason, source or owner instead.
+
+TIMES IN THOSE BOOTS is how often in the whole boots of the workspace's machine. It is never how
+often in the time you ask about: --since keeps what was reported from then on, and still shows the
+count of each whole boot.
+
+--by boot adds nothing up: each boot of a machine is a row, with who was refused. SOURCE is which
+part refused and REASON is what for.
+
+HELD says whether the guard's refusal had the workspace held in quarantine, and whether it still
+is. No setting lets a refused attempt through. What you can do is release a workspace that is
+held, once you know what it attempted: the list ends with the command for each one.
+
+'spin workspace refusals <id>' reads one workspace's. The reading is audited: it names workspaces
+that are not yours.
+
+Usage:
+  spin admin kernel refusals list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin kernel refusals list
+  spin admin kernel refusals list --held --since 24h
+  spin admin kernel refusals list --by reason --since 24h
+  spin admin kernel refusals list --owner ana@example.com --source guard -o json
+
+Flags:
+      --by string          Add them up by this: workspace, source, reason or owner; boot adds nothing up (default "workspace")
+      --held               Only what had its workspace held; --held=false is only what did not
+      --limit int32        How many rows: at most 500 (default 100)
+      --owner string       Only those of this person's workspaces: their id, or the email they log in with
+      --reason string      Only what was refused for this (socket_create, daemon_connect, ...)
+      --since string       Only what was reported since: how long ago (2h), or an RFC 3339 time; a count is still of a whole boot
+      --source string      Only what this refused: guard or seal
+      --workspace string   Only this workspace's: its id, or the name of one of yours
+```
+
+### spin admin kernel policy
+
+```
+More rules for Sealed workspaces, beyond what each refuses already
+
+Usage:
+  spin admin kernel policy [command]
+
+Commands:
+  delete  Delete a kernel policy that no size and no workspace has, with your passkey
+  list    List the kernel policies, where each is and what it names
+  set     Make a kernel policy, or replace its rules whole, with your passkey
+
+Use "spin admin kernel policy [command] --help" for more information about a command.
+```
+
+#### spin admin kernel policy delete
+
+```
+Delete a kernel policy that no size and no workspace has. It is for a security admin, whose
+passkey confirms it on Kernel protection in the browser.
+
+Usage:
+  spin admin kernel policy delete <name> [flags]
+
+Aliases:
+  delete, rm
+
+Examples:
+  spin admin kernel policy list
+  spin admin kernel policy delete tracing
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+#### spin admin kernel policy list
+
+```
+The kernel policies of the installation: the rules each names, how many workspaces have it, in
+how many of them it waits to load, and the sizes whose new workspaces start with it. A rule of a
+publisher's is said with the package it was pulled in. To count where one waits it reads every
+workspace, which takes seconds where there are many; -o json leaves that count out.
+
+A security admin makes or changes one with 'spin admin kernel policy set', and deletes it with 'delete'.
+'spin workspace upatches attach' gives one to a workspace.
+
+Usage:
+  spin admin kernel policy list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin kernel policy list
+  spin admin kernel policy list -o json
+```
+
+#### spin admin kernel policy set
+
+```
+Make a kernel policy, or replace its rules whole. It is for a security admin. The command opens
+Kernel protection in the browser with the change filled in, which says what the policy has now and
+what it will have. Nothing is written until your passkey confirms it there.
+
+A rule goes by its name. One that two packages carry goes by its name and the import it is from,
+<name>@<import>: your shell completes both, and a rule that there is not lists those there are. The
+description stays as it is where --description is left out.
+
+Usage:
+  spin admin kernel policy set <name> [flags]
+
+Examples:
+  spin admin kernel policy set no-raw-crypto --rule af-alg-block --description "No AF_ALG sockets"
+  spin admin kernel policy set tracing --rule acme-trace --rule af-alg-block
+
+Flags:
+      --description string   A description of what the policy stops, as everybody who works in a workspace it applies to reads it
+      --no-browser           Print the page where your passkey confirms, instead of opening it
+      --rule stringArray     A rule the policy has; repeat it for more
+```
+
+### spin admin kernel publisher
+
+```
+The publishers whose rules the installation may pull for its kernel policies, and what each
+offers.
+
+A publisher is held to the certificates it signs with. A security admin adds one, and pulls a
+version from it, in the dashboard, with their passkey: what is pulled is kernel code the
+installation signs as its own.
+
+Usage:
+  spin admin kernel publisher [command]
+
+Commands:
+  list      List the publishers, and what was pulled from each
+  packages  List what a publisher offers, and what of it was pulled
+
+Use "spin admin kernel publisher [command] --help" for more information about a command.
+```
+
+#### spin admin kernel publisher list
+
+```
+List the publishers, and what was pulled from each
+
+Usage:
+  spin admin kernel publisher list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin kernel publisher list
+  spin admin kernel publisher list -o json
+```
+
+#### spin admin kernel publisher packages
+
+```
+List the newest version of each package a publisher offers, and whether it was pulled. The control
+plane reads the publisher's index now and checks its signature against the certificate kept for it.
+-o json has the digests too, which a pull approves.
+
+An older version can still be pulled, as a way back: --all-versions lists them. The newest is the
+newest whose signer the installation trusts. A newer one by another signer is listed and cannot be
+pulled, and neither can one whose version is not three numbers and an optional prerelease.
+
+Usage:
+  spin admin kernel publisher packages <publisher> [flags]
+
+Examples:
+  spin admin kernel publisher packages acme
+  spin admin kernel publisher packages acme --all-versions
+
+Flags:
+      --all-versions   Every version, the older ones too
 ```
 
 ## spin admin runner
@@ -187,12 +480,14 @@ Usage:
   spin admin runner [command]
 
 Commands:
-  activate  Let a drained or cordoned runner take new workspaces again
-  drain     Stop a runner taking new workspaces, until it is activated
-  limits    Show or set a runner's limits: its capacity, growth and what a reclaim does
-  list      List the installation's runners and their states
-  remove    Remove an autoscaling group's runner, giving its machine back to the group
-  revoke    Revoke a runner's access, for a machine that should never connect again
+  activate   Let a cordoned or drained runner take new workspaces again
+  cordon     Stop a runner taking new workspaces, and leave the ones it runs
+  drain      Cordon a runner, and move the workspaces it runs to other runners
+  limits     Show or set a runner's limits: its capacity, growth and what a reclaim does
+  list       List the installation's runners and their states
+  make-room  Choose how an update gets room in a class whose runners are all in use
+  remove     Remove an autoscaling group's runner, giving its machine back to the group
+  revoke     Revoke a runner's access, for a machine that should never connect again
 
 Use "spin admin runner [command] --help" for more information about a command.
 ```
@@ -200,7 +495,7 @@ Use "spin admin runner [command] --help" for more information about a command.
 ### spin admin runner activate
 
 ```
-Let a drained or cordoned runner take new workspaces again.
+Let a cordoned or drained runner take new workspaces again.
 
 A revoked runner is not brought back by this: its machine cannot connect again.
 
@@ -212,21 +507,34 @@ Examples:
   spin admin runner activate r-7f3c
 ```
 
+### spin admin runner cordon
+
+```
+Stop a runner taking new workspaces, until it is activated (spin admin runner activate). What
+runs on it stays there until it is stopped; 'spin admin runner drain' also moves that off.
+
+An autoscaling group's machine is given back to its group once it has been cordoned for the
+installation's limit (autoscaling_cordon_minutes) and nothing is left on it; cordoning it again
+starts that time again.
+
+Usage:
+  spin admin runner cordon <runner-id> [flags]
+
+Examples:
+  spin admin runner list
+  spin admin runner cordon r-7f3c
+```
+
 ### spin admin runner drain
 
 ```
-Stop a runner taking new workspaces, until it is activated (spin admin runner activate).
+Stop a runner taking new workspaces, as 'spin admin runner cordon' does, and move off the ones it
+runs. Each is suspended, its memory and disk go to the object store, and it resumes on another
+runner on its own. The command returns once each is suspended or has failed to be, and one that
+failed runs on.
 
-Existing workspaces continue to run until stopped. An autoscaling group's
-machine is given back to its group once it has been drained for the
-installation's limit (autoscaling_cordon_minutes) and nothing is left on it;
-draining it again starts that time again.
-
-With --suspend, every running workspace is suspended off the runner: its memory
-and disk go to the object store, and it is resumed on another runner on its own.
-The command returns once each is suspended or has failed to be. With
---leave-stopped as well - a drain that shrinks the fleet - they stay stopped,
-and each resumes on another runner when its owner starts it.
+With --leave-stopped - a drain that shrinks the fleet - they stay stopped, and each resumes on
+another runner when its owner starts it.
 
 Usage:
   spin admin runner drain <runner-id> [flags]
@@ -234,11 +542,11 @@ Usage:
 Examples:
   spin admin runner list
   spin admin runner drain r-7f3c
-  spin admin runner drain r-7f3c --suspend
+  spin admin runner drain r-7f3c --leave-stopped
 
 Flags:
-      --leave-stopped   With --suspend: leave them stopped until their owners start them (a drain that shrinks the fleet)
-      --suspend         Suspend the runner's running workspaces so they resume elsewhere
+      --leave-stopped   Leave them stopped until their owners start them (a drain that shrinks the fleet)
+  -y, --yes             Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin runner limits
@@ -267,7 +575,7 @@ Examples:
 Flags:
       --cpu int32                               vCPUs this runner advertises; unset advertises what it has
       --disk size                               disk this runner advertises, with its unit (500GB); unset advertises what it has
-      --machine-overhead size                   memory each running workspace's machine costs this runner beyond its size, with its unit; unset is 170MB, 0 charges nothing
+      --machine-overhead size                   memory each running workspace's machine costs this runner beyond its size, with its unit; unset is the control plane's own number, which its dashboard shows, and 0 charges nothing
       --max-workspace-cpu int32                 the vCPUs one workspace may grow to there
       --max-workspace-io-ops-per-second int32   I/O operations one workspace may read, and write, a second there; unset is no bound
       --max-workspace-io-per-second size        what one workspace may read, and write, a second there, with its unit (200MB); unset is no bound
@@ -279,10 +587,8 @@ Flags:
       --preemption-metadata-url string          where that cloud's metadata service answers; empty is its own link-local address
       --preemption-source string                the cloud that announces a reclaim: aws, gcp or azure (implies --preemptible)
       --reserved-cpu int32                      vCPUs this runner keeps for itself, never sold to a workspace; unset keeps 1, 0 keeps none
-      --reserved-memory size                    memory this runner keeps for itself, never sold to a workspace, with its unit; unset keeps 1GB and 4% of its memory, 0 keeps none
+      --reserved-memory size                    memory this runner keeps for itself, never sold to a workspace, with its unit; unset keeps 1GB and 4% of its memory, or 10% where that is more, and at least what its machines may not hold together, about 10%, is kept whatever is said
       --shutdown-grace duration                 how long this runner stays up after a stop signal so its workspaces can be moved off it
-      --writeback-background size               dirty page cache at which this runner starts writing back (vm.dirty_background_bytes), below the limit, with its unit (256MB)
-      --writeback-limit size                    dirty page cache this runner holds before a writer waits (vm.dirty_bytes), with its unit (1GB); unset is what it booted with
 ```
 
 ### spin admin runner list
@@ -300,6 +606,35 @@ Examples:
   spin admin runner list
 ```
 
+### spin admin runner make-room
+
+```
+Choose how an update gets room in a runner class that has every runner it may have, each in use.
+
+After an update the runners of the release before take no new workspace. Where a class may have no
+more runners, the first one of the new release has no place until one of them is empty. Nothing is
+started above the maximum for that, and nobody's work is ended before drain_within_hours is over,
+unless an administrator chooses it here, for that class and that update alone.
+
+Without a flag the command says what is asked and what each choice comes to. A runner that was
+started above the maximum is asked about again when it is still there after a day.
+
+Usage:
+  spin admin runner make-room <class> [flags]
+
+Examples:
+  spin admin runner make-room default
+  spin admin runner make-room default --above
+  spin admin runner make-room default --empty ip-10-0-1-17
+
+Flags:
+      --above           Start one runner above the class's maximum, paid for until an older one is empty
+      --empty strings   Empty these runners now, those that the question names, and suspend what runs there
+      --leave           Leave the runner that is above the maximum, and be asked no more
+      --wait            Do nothing before drain_within_hours is over
+  -y, --yes             Go ahead without asking, in a command that asks first
+```
+
 ### spin admin runner remove
 
 ```
@@ -311,15 +646,26 @@ connected is given back if its group still has its machine, and removed at once,
 out host_forget_after_hours.
 
 A runner that is the only home of a workspace's disk is refused, naming those workspaces: stop
-them, which publishes each disk, or move them first. A runner registered with a token is revoked
+them, which publishes each disk, or move them first. So is one that may have the only copy of a
+disk that no workspace uses, naming the disk: copy off it what is needed first, as the runbook
+disk-only-on-its-runner says (Admin → Runbooks). A runner registered with a token is revoked
 instead ('spin admin runner revoke').
 
 --taken is for a machine that may be compromised. Its credentials are deleted and it is cut off
-before its group is asked anything, as a revoke does. Its machine is given back all the same. With --leave-workspaces it is removed although some disks are only on it: each of those
-workspaces runs again only once recovered onto another runner ('spin workspace recover').
+before its group is asked anything, as a revoke does. Its machine is given back all the same.
+With --leave-workspaces it is removed although some disks are only on it: each of those
+workspaces runs again only once recovered onto another runner ('spin workspace recover'). The
+disks that it may have the only copy of are listed first, and are lost with its machine.
+
+After the database was put back from a backup, a machine launched before is kept until its runner
+is heard. 'spin admin health' names each. It is removed with whatever is on its disks: by its
+runner's id, or by the machine's where no runner is registered from it.
+
+Where the installation sizes no fleet, a revoked runner is taken off the list, and its machine is
+yours to end.
 
 Usage:
-  spin admin runner remove <runner-id> [flags]
+  spin admin runner remove <runner-id | machine-id> [flags]
 
 Aliases:
   remove, rm
@@ -328,6 +674,7 @@ Examples:
   spin admin runner list
   spin admin runner remove r-7f3c
   spin admin runner remove r-7f3c --taken
+  spin admin runner remove i-0a1b2c3d4e5f60718
 
 Flags:
       --leave-workspaces   With --taken, remove it although some disks are only on it: each runs again once recovered
@@ -343,11 +690,13 @@ be compromised.
 
 The runner is disconnected and its credentials deleted: that machine cannot come back, and
 the capacity returns only with a new machine. To stop a runner taking new workspaces for a
-while, drain it instead (spin admin runner drain).
+while, cordon it instead (spin admin runner cordon).
 
 A runner that holds workspaces' disks is refused, naming them: each could then run only once
 recovered onto another runner (spin workspace recover), losing what this one had not published.
---leave-workspaces revokes it anyway.
+So is one that may have the only copy of a disk. --leave-workspaces revokes it anyway. It lists
+those disks first, and gives them up: nothing waits for the runner to publish them any more. It
+does so for a runner revoked before too, as for one whose machine is gone.
 
 Usage:
   spin admin runner revoke <runner-id> [flags]
@@ -405,7 +754,7 @@ Flags:
       --description string                      A description of the token, as the token list shows it
       --disk size                               disk each runner it registers advertises, with its unit (500GB); unset advertises what it has
       --expires duration                        How long the token registers runners, at most 30 days (default: 24 hours)
-      --machine-overhead size                   memory each running workspace's machine costs each runner it registers beyond its size, with its unit; unset is 170MB, 0 charges nothing
+      --machine-overhead size                   memory each running workspace's machine costs each runner it registers beyond its size, with its unit; unset is the control plane's own number, which its dashboard shows, and 0 charges nothing
       --max-workspace-cpu int32                 the vCPUs one workspace may grow to there
       --max-workspace-io-ops-per-second int32   I/O operations one workspace may read, and write, a second there; unset is no bound
       --max-workspace-io-per-second size        what one workspace may read, and write, a second there, with its unit (200MB); unset is no bound
@@ -417,12 +766,10 @@ Flags:
       --preemption-metadata-url string          where that cloud's metadata service answers; empty is its own link-local address
       --preemption-source string                the cloud that announces a reclaim: aws, gcp or azure (implies --preemptible)
       --reserved-cpu int32                      vCPUs each runner it registers keeps for itself, never sold to a workspace; unset keeps 1, 0 keeps none
-      --reserved-memory size                    memory each runner it registers keeps for itself, never sold to a workspace, with its unit; unset keeps 1GB and 4% of its memory, 0 keeps none
+      --reserved-memory size                    memory each runner it registers keeps for itself, never sold to a workspace, with its unit; unset keeps 1GB and 4% of its memory, or 10% where that is more, and at least what its machines may not hold together, about 10%, is kept whatever is said
       --reusable                                Make a pool's token, which registers every runner that presents it until it expires
       --shutdown-grace duration                 how long each runner it registers stays up after a stop signal so its workspaces can be moved off it
       --team string                             The one team whose workspaces the runner takes, by id, path or me
-      --writeback-background size               dirty page cache at which each runner it registers starts writing back (vm.dirty_background_bytes), below the limit, with its unit (256MB)
-      --writeback-limit size                    dirty page cache each runner it registers holds before a writer waits (vm.dirty_bytes), with its unit (1GB); unset is what it booted with
 ```
 
 ### spin admin token list
@@ -624,9 +971,9 @@ Flags:
 ## spin admin policy
 
 ```
-The installation's network policies: what a workspace under each may reach, and the names its
-runner's egress proxy stands in for, with the header it sets from a credential the workspace never
-holds. Runners take a change on their next heartbeat. The installation's file only seeds them: a
+The installation's network policies: which sites a workspace under each may reach, who in it
+reaches them, and the credential its runner's egress proxy sets on their requests, which the
+workspace never holds. Runners take a change on their next heartbeat. The installation's file only seeds them: a
 policy changed here is not written over by it, and a file that later says otherwise is a change
 to apply or dismiss.
 
@@ -635,7 +982,7 @@ Usage:
 
 Commands:
   delete  Delete a policy no workspace runs under and no create defaults to
-  list    List the installation's policies, what each brokers and who runs under it
+  list    List the installation's policies, what each sets and who runs under it
   set     Make a policy, or replace its rules whole
 
 Use "spin admin policy [command] --help" for more information about a command.
@@ -663,7 +1010,7 @@ Flags:
 ### spin admin policy list
 
 ```
-List the installation's policies, what each brokers and who runs under it
+List the installation's policies, what each sets and who runs under it
 
 Usage:
   spin admin policy list [flags]
@@ -688,15 +1035,13 @@ number (TCP), "53/udp", a range "8000-8100" or "icmp". No port is every port, no
 any destination on those ports.
 
 Otherwise the argument is a file holding one policy in the words the installation's file writes
-it under networkPolicies: its name and its rules, each rule's allowNames, allow, ports, broker,
-principal and inject. "-" reads it from standard input. A policy whose agent reaches Anthropic
-with its team's key:
+it under networkPolicies: its name and its rules, each rule's allowNames, allow, ports,
+inject and cloud. "-" reads it from standard input. A policy under which Claude Code
+reaches Anthropic with its team's key:
 
   name: models
   rules:
     - allowNames: [api.anthropic.com]
-      broker: true
-      principal: agent
       inject: [{header: x-api-key, model_key: anthropic}]
 
 Usage:
@@ -716,16 +1061,16 @@ Flags:
 ## spin admin site
 
 ```
-A site allowed is one the agent of every workspace under the installation may reach on HTTPS, within what
-each workspace's own network policies reach. One blocked is closed to each whole workspace, its
-person and its agent, whatever a project or a workspace allows. Running workspaces take a change
-at once.
+A site allowed is one that the workspaces under the installation reach, where their network policies come
+from there or from above.
+
+One blocked is closed to each whole workspace, whatever a project or a workspace allows. Running workspaces take a change at once.
 
 Usage:
   spin admin site [command]
 
 Commands:
-  allow  Let the agents of the workspaces under it reach a site
+  allow  Let the workspaces under it reach a site
   block  Close a site to the workspaces under it
   clear  Take back what was said of a site
   list   List the sites the installation allows and blocks
@@ -736,9 +1081,9 @@ Use "spin admin site [command] --help" for more information about a command.
 ### spin admin site allow
 
 ```
-Let the agent of every workspace under the installation reach one site on HTTPS, within what each
-workspace's own network policies reach. The site is an exact hostname, and one a network policy
-those workspaces may run under reaches.
+Let every workspace under the installation reach one site, where its network policies come from there or
+from above. The site is an exact hostname, and one that a network policy those workspaces may run
+under opens.
 
 Usage:
   spin admin site allow <site> [flags]
@@ -750,8 +1095,7 @@ Examples:
 ### spin admin site block
 
 ```
-Close one site, an exact hostname, to every workspace under the installation, each person and each
-agent, whatever a project or a workspace allows. What a running one has open to it is closed.
+Close one site, an exact hostname, to every workspace under the installation, whatever a project or a workspace allows. What a running one has open to it is closed.
 
 It closes the name. Where a network policy opens the site's address, as one that names no site
 does, the address is still reached.
@@ -790,77 +1134,6 @@ Examples:
   spin admin site list
 ```
 
-## spin admin upatch
-
-```
-The publishers' registries the installation pulls upatches from
-
-Usage:
-  spin admin upatch [command]
-
-Commands:
-  registry  The publishers' registries upatches are pulled from
-
-Use "spin admin upatch [command] --help" for more information about a command.
-```
-
-### spin admin upatch registry
-
-```
-The publishers' registries the installation may pull upatches from, and what each offers.
-
-A registry is pinned by the certificates its publisher signs with. One is pinned, and a version is
-pulled from it, in the dashboard, with a passkey: what is pulled is kernel code the installation
-signs as its own.
-
-Usage:
-  spin admin upatch registry [command]
-
-Commands:
-  list      List the publishers' registries the installation pins
-  packages  List what a publisher's registry offers
-
-Use "spin admin upatch registry [command] --help" for more information about a command.
-```
-
-#### spin admin upatch registry list
-
-```
-List the publishers' registries the installation pins
-
-Usage:
-  spin admin upatch registry list [flags]
-
-Aliases:
-  list, ls
-
-Examples:
-  spin admin upatch registry list
-  spin admin upatch registry list -o json
-```
-
-#### spin admin upatch registry packages
-
-```
-List the newest version of each package a publisher's registry offers, by the digest a pull of it
-approves. The control plane reads the publisher's index now and checks its signature against the
-certificate pinned for it.
-
-An older version can still be pulled, as a way back: --all-versions lists them. The newest is the
-newest whose signer the registry pins. A newer one by another signer is listed and cannot be
-pulled, and neither can one whose version is not three numbers and an optional prerelease.
-
-Usage:
-  spin admin upatch registry packages <registry> [flags]
-
-Examples:
-  spin admin upatch registry packages acme
-  spin admin upatch registry packages acme --all-versions
-
-Flags:
-      --all-versions   Every version, the older ones too
-```
-
 ## spin admin forge
 
 ```
@@ -868,17 +1141,19 @@ The installation's apps on each forge. People connect their accounts through one
 connect'), so their workspaces clone and push private repositories with a token no workspace
 holds; the control plane keeps no key of it. A project's builds read their repository through the
 other, the read app, which may read contents and nothing else: its key is the one kept.
-'spin admin forge create' makes either through the forge's own form, with a code you paste back;
-'spin admin forge set' keeps the first made on the forge by hand, its secrets read from a file.
+'spin admin forge create' makes either through the forge's own form, with a code you paste back.
+'spin admin forge set' keeps the first when it was made on the forge by hand, its secrets read from
+a file. 'spin admin forge replace-secrets' rotates them.
 
 Usage:
   spin admin forge [command]
 
 Commands:
-  create  Make an app on the forge, with a code you paste back here
-  delete  Take one of the forge's apps out of use
-  list    The apps on each forge, and where each is installed from
-  set     Keep an app made on the forge, with its secrets from a file
+  create           Make an app on the forge, with a code you paste back here
+  delete           Take one of the forge's apps out of use
+  list             The apps on each forge, and where each is installed from
+  replace-secrets  Replace the app's client or webhook secret, everybody staying connected
+  set              Keep an app made on the forge, with its secrets from a file
 
 Use "spin admin forge [command] --help" for more information about a command.
 ```
@@ -961,6 +1236,31 @@ Examples:
   spin admin forge list
 ```
 
+### spin admin forge replace-secrets
+
+```
+Replace the secrets of the app people connect through, from a file ("-" reads standard input):
+clientSecret, webhookSecret or both, a line each as "clientSecret: <the client secret>". One
+left out stays as it is, and nobody is disconnected.
+
+The client secret: make a new one on the app's page on GitHub, run this, then delete the old
+one there. GitHub takes both until then, and tries the new one before it is kept here.
+
+The webhook secret: GitHub holds one, so change it there and run this at once. Until you do,
+and for up to a minute after, what GitHub sends may be refused, as a pull request merged or
+somebody withdrawing the app, and it is not sent again by itself. After that minute, send it
+again from the app's page, Advanced > Recent deliveries.
+
+Usage:
+  spin admin forge replace-secrets <forge> [flags]
+
+Examples:
+  spin admin forge replace-secrets github --secrets app-secrets.yaml
+
+Flags:
+      --secrets string   The file with the new clientSecret, webhookSecret or both; "-" reads standard input
+```
+
 ### spin admin forge set
 
 ```
@@ -1024,7 +1324,8 @@ Examples:
 
 ```
 Every volume in the store, whose it is and whether it may be removed, as storage-gc last
-read the store (it reads it daily; the dashboard reads it now).
+read the store (it reads it daily; the dashboard reads it now). After them, the disks that the
+store has nothing of and only a runner may have, which stay there until somebody removes them.
 
 Usage:
   spin admin storage list [flags]
@@ -1045,6 +1346,11 @@ its row, then its volume, whose key is destroyed. Its layers go at storage-gc's 
 An image its ref still names is untagged first (spin admin storage untag-image); the newest
 release of an extension, one a workspace runs, and a workspace's disk are refused.
 
+One that a runner has, and may have the only copy of what was written to it, is refused, naming
+the runner: copy off it what is needed first, as the runbook disk-only-on-its-runner says (Admin
+→ Runbooks). With --accept-data-loss it is removed all the same, and the runner erases it too. The
+question says first what is lost.
+
 Usage:
   spin admin storage remove <volume-id> [flags]
 
@@ -1056,7 +1362,8 @@ Examples:
   spin admin storage remove vol-2c9d
 
 Flags:
-  -y, --yes   Go ahead without asking, in a command that asks first
+      --accept-data-loss   Remove it although a runner may have the only copy of what was written to it: it is lost
+  -y, --yes                Go ahead without asking, in a command that asks first
 ```
 
 ### spin admin storage untag-image
@@ -1154,8 +1461,8 @@ Usage:
   spin admin workspace [command]
 
 Commands:
-  egress   What somebody else's workspace did on the network
-  list     A person's workspaces, or a runner's
+  egress   What somebody else's workspace did on the network, or how much all of them did
+  list     A person's workspaces, a runner's, or every one in a state
   records  What a workspace's confidential upatches recorded, and what is missing from it
   recover  Move somebody else's workspace off a runner that is gone
   stop     Stop somebody else's workspace
@@ -1170,14 +1477,19 @@ Each site a workspace that is not yours connected to or was refused. The rows ar
 'spin workspace egress' with the ones of a site added up. They leave out what was asked of a site:
 its method, its path and its status. The reading is audited, with the reason.
 
+--by adds up what all the workspaces of the installation sent and received, by site or by day of UTC. It
+takes no workspace, names none, and is not audited.
+
 Usage:
-  spin admin workspace egress <workspace-id> [flags]
+  spin admin workspace egress [workspace-id] [flags]
 
 Examples:
   spin admin workspace list --owner ana@example.com
   spin admin workspace egress ws-5e1d --refused --reason "the owner reports blocked calls"
+  spin admin workspace egress --by site --since 24h
 
 Flags:
+      --by string       Add up what was sent and received by this: site or day
       --limit int       How many rows, the last first, past the connections open now (default 100)
       --name string     Only the sites with this in their name or address
       --reason string   Why: kept on the audit entry for the reading
@@ -1188,9 +1500,9 @@ Flags:
 ### spin admin workspace list
 
 ```
-List the workspaces of one person, of one runner, or of that person on that runner: the
-trash's among them, with each one's state, whose it is and where it runs. Nothing of what is in
-them. At most 500, the newest first. The listing is audited: it names workspaces that are not
+List the workspaces of one person, of one runner or in one state, or of any of these together:
+the trash's among them, with each one's state, whose it is and where it runs. Nothing of what is
+in them. At most 500, the newest first. The listing is audited: it names workspaces that are not
 yours.
 
 Usage:
@@ -1200,6 +1512,7 @@ Aliases:
   list, ls
 
 Examples:
+  spin admin workspace list --state failed
   spin admin workspace list --owner ana@example.com
   spin admin workspace list --runner r-7f3c --state running
 
@@ -1247,8 +1560,12 @@ owner's 'spin workspace recover' does.
 
 The cost is the work the dead runner had written and not yet published, and it is the owner's
 work. Run without --accept-data-loss to see that cost; nothing is changed until you pass it.
---reason is required, and the server refuses a recover without one: it is kept on the audit
-entry, and the owner reads it, with who asked, on the workspace's history.
+--reason is required: it is kept on the audit entry, and the owner reads it, with who asked.
+
+Where the database was restored from a backup and this lists the workspace's disks, --from says which
+one it goes on from. One that another team had is listed here alone: move its project to that team
+again (spin project move). Where that team is gone, a recover that accepts the loss takes the disk
+from it for good, and the people of the workspace's team read what was written to it.
 
 Usage:
   spin admin workspace recover <workspace-id> [flags]
@@ -1258,8 +1575,10 @@ Examples:
   spin admin workspace recover ws-5e1d --reason "its runner died" --accept-data-loss
 
 Flags:
-      --accept-data-loss   Give up, for its owner, the work the old runner had not published
-      --reason string      Why (required): kept on the audit entry, and on the workspace's history for its owner
+      --accept-data-loss    Give up, for its owner, the work the old runner had not published
+      --from string         The disk it goes on from, one of those that this lists after the database was restored from a backup
+      --lost-grant string   The name this command printed, of what runners that were given the disk after a backup have: given up too
+      --reason string       Why (required): kept on the audit entry, and on the workspace's history for its owner
 ```
 
 ### spin admin workspace stop
@@ -1282,64 +1601,6 @@ Flags:
       --force           Give up what only its runner has, rather than publish it first
       --reason string   Why: kept on the audit entry for the stop
   -y, --yes             Go ahead without asking, in a command that asks first
-```
-
-## spin admin refusals
-
-```
-What kernel protection refused, in every workspace
-
-Usage:
-  spin admin refusals [command]
-
-Commands:
-  list  What the kernel protection of any workspace's machine refused
-
-Use "spin admin refusals [command] --help" for more information about a command.
-```
-
-### spin admin refusals list
-
-```
-What the kernel protection of the workspaces' machines refused, across the installation, the last
-reported first. SOURCE is which part refused, REASON is what for, and ATTEMPTED says it in words.
-
-TIMES IN THIS BOOT is how often in one boot of the workspace's machine, from its start, as that
-machine counted it; its next boot is another row. It is never how often in the time you ask about:
---since keeps what was reported from then on, and still shows the count of the whole boot.
-
---by adds them up by workspace, source, reason or owner. Workspaces still held come first, then
-the most refused. TIMES IN THOSE BOOTS is the sum of those whole boots, and ATTEMPTED is what was
-refused most.
-
-HELD says whether the guard's refusal had the workspace held in quarantine, and whether it still
-is. No setting lets a refused attempt through. What you can do is release a workspace that is
-held, once you know what it attempted: the list ends with the command for each one.
-
-'spin workspace refusals <id>' reads one workspace's. The reading is audited: it names workspaces
-that are not yours.
-
-Usage:
-  spin admin refusals list [flags]
-
-Aliases:
-  list, ls
-
-Examples:
-  spin admin refusals list
-  spin admin refusals list --held --by workspace
-  spin admin refusals list --by reason --since 24h
-  spin admin refusals list --owner ana@example.com --source guard -o json
-
-Flags:
-      --by string          Add them up by this: workspace, source, reason or owner
-      --held               Only what had its workspace held; --held=false is only what did not
-      --limit int32        How many rows: at most 500 (default 100)
-      --owner string       Only those of this person's workspaces: their id, or the email they log in with
-      --reason string      Only what was refused for this (socket_create, daemon_connect, ...)
-      --since string       Only what was reported since: how long ago (2h), or an RFC 3339 time; a count is still of a whole boot
-      --source string      Only what this refused: guard, seal or upatch:<name>@<build>
-      --workspace string   Only this workspace's: its id, or the name of one of yours
 ```
 
 ## spin admin shell
@@ -1417,7 +1678,7 @@ Examples:
 Ask for a root shell on a runner - or take the one asked for already - wait until it is open,
 and open a session on it in this terminal. The session ends when the shell exits, this terminal
 closes, or the shell's minutes are up. Opening another session on the same shell, while it is
-open, is running this again.
+open, is running this again, and so is going on with a wait that --timeout or its 30 minutes ended.
 
 Usage:
   spin admin shell open <runner-id> [flags]
@@ -1448,14 +1709,152 @@ Examples:
   spin admin shell recording sh-4d2e > shell.cast
 ```
 
+## spin admin user
+
+```
+Everybody with an account here, and who of them can log in
+
+Usage:
+  spin admin user [command]
+
+Commands:
+  disable  Stop a person logging in
+  enable   Let a person log in again
+  list     List the people with an account here
+
+Use "spin admin user [command] --help" for more information about a command.
+```
+
+### spin admin user disable
+
+```
+Stop a person logging in: their sessions end and their API keys stop working. Their workspaces are
+kept. Refused for the last person who could administer who gets in.
+
+The person is the email they log in with or their user id.
+
+Usage:
+  spin admin user disable <person> [flags]
+
+Examples:
+  spin admin user disable ana@example.com --reason "she left"
+
+Flags:
+      --reason string   Why, which the person is told when they try to log in
+  -y, --yes             Go ahead without asking, in a command that asks first
+```
+
+### spin admin user enable
+
+```
+Let a person whose login was disabled log in again. Their API keys work again too.
+
+The person is the email they log in with or their user id.
+
+Usage:
+  spin admin user enable <person> [flags]
+
+Examples:
+  spin admin user enable ana@example.com
+```
+
+### spin admin user list
+
+```
+List the people with an account here: a person has one from their first login. What lets somebody in
+is the registration mode and, where it is allowlist, 'spin admin allowlist'.
+
+Usage:
+  spin admin user list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin user list
+  spin admin user list --query example.com
+
+Flags:
+      --query string   Only those whose name or email has this in it
+```
+
+## spin admin allowlist
+
+```
+The emails and domains that may make an account here at a first login, where the installation's
+registration mode is allowlist. Somebody with an account already is not asked for one:
+'spin admin user disable' stops them.
+
+Usage:
+  spin admin allowlist [command]
+
+Commands:
+  add     Let an email, or everybody of a domain, make an account
+  list    List the emails and domains that may make an account
+  remove  Take an email or a domain off the list
+
+Use "spin admin allowlist [command] --help" for more information about a command.
+```
+
+### spin admin allowlist add
+
+```
+Let an email, or everybody of a domain, make an account
+
+Usage:
+  spin admin allowlist add <email or domain> [flags]
+
+Examples:
+  spin admin allowlist add ana@example.com
+  spin admin allowlist add example.com --description "The whole company"
+
+Flags:
+      --description string   Who this is, as the list shows it
+```
+
+### spin admin allowlist list
+
+```
+List the emails and domains that may make an account
+
+Usage:
+  spin admin allowlist list [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin admin allowlist list
+```
+
+### spin admin allowlist remove
+
+```
+Take an email or a domain off the list, so nobody makes an account by it from then on. An account
+already made stays: 'spin admin user disable' stops a person logging in.
+
+Usage:
+  spin admin allowlist remove <email or domain> [flags]
+
+Aliases:
+  remove, rm
+
+Examples:
+  spin admin allowlist remove example.com
+
+Flags:
+  -y, --yes   Go ahead without asking, in a command that asks first
+```
+
 ## spin admin roles
 
 ```
 The installation's own roles, beside any team's. An operator runs the fleet: runners, classes,
-sizes, releases and upatches, storage, jobs and other people's workspaces. A security admin decides who
-gets in and what they reach: identity providers, registration, network policies, people's keys and
-passkeys, audit settings and these roles. An auditor reads all of it and changes nothing. A person may
-hold any of them together.
+sizes, releases, storage, jobs and other people's workspaces. A security admin decides who gets in,
+what they reach and what a workspace's kernel refuses: identity providers, registration, network
+policies, people's keys and passkeys, upatches and their policies, audit settings and these roles.
+They alone hold a workspace in quarantine and release it. An auditor reads all of it and changes nothing. A person may hold any of
+them together.
 
 Usage:
   spin admin roles [command]
@@ -1473,6 +1872,8 @@ Use "spin admin roles [command] --help" for more information about a command.
 
 ```
 Give a person one or more of the installation's roles. A role they hold already is no change.
+They need a passkey, and it is what administers from then on: ask a person who holds no role yet
+whether the one on their account is theirs, since a copy of their login could have added it.
 
 The person is the email they log in with or their user id. The roles are operator, security_admin and auditor.
 
@@ -1515,8 +1916,9 @@ Examples:
 
 ```
 Take one or more of the installation's roles from a person. A role they do not hold is no change.
-The installation keeps a security admin who can log in, so taking that role from the last one is
-refused.
+It ends every session of theirs and what those hold open, so they log in again; taking a role of your
+own ends yours. The installation keeps a security admin who can log in, so taking that role from the
+last one is refused.
 
 The person is the email they log in with or their user id. The roles are operator, security_admin and auditor.
 

@@ -41,7 +41,7 @@ Scopes:
   workspace:configure - Change a workspace's env and network, publish its ports,
                      share it, its ports and its snapshots
   workspace:delete - Delete workspaces
-  workspace:exec   - Run commands and read and write files in workspaces, as root;
+  workspace:exec   - Run commands and read and write files in workspaces, with root;
                      made with your passkey, in the dashboard
   keys:delegate    - Make keys of its own, holding no more than it does
   team:read        - Read teams and their members
@@ -52,9 +52,9 @@ Scopes:
   settings:write   - Update user settings and SSH keys
   desktop:view     - See a workspace's desktop: its screen, what its browser downloaded,
                      and the desktop's call log
-  desktop:control  - Click, type, press keys and scroll on a workspace's desktop, as the
-                     agent's user it runs as: any command in the project, from its
-                     terminal, and any site its browser is logged in to;
+  desktop:control  - Click, type, press keys and scroll on a workspace's desktop, as you:
+                     any command, from its terminal, and any site its browser is
+                     logged in to;
                      made with your passkey, in the dashboard
 
 Usage:

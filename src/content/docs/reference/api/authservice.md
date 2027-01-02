@@ -1,7 +1,7 @@
 ---
 title: "AuthService"
 metaTitle: "AuthService: procedures and fields | Spinbox API"
-description: "spin.v1.AuthService, 20 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.AuthService, 22 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -121,6 +121,7 @@ Complete device login (dashboard calls this after user enters code) Requires aut
 | Field | Type | What it is |
 |---|---|---|
 | `userCode` | string | The user code entered by the user (e.g., "ABCD-1234") |
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | Set to give the login the caller's instance roles for as long as it lasts: an assertion of a passkey of theirs over a PASSKEY_PURPOSE_PROVE_DEVICE_LOGIN challenge naming the code. Without it the login is approved and administers nothing, whoever approves it. |
 
 **Response**
 
@@ -205,6 +206,7 @@ No fields: `{}`.
 | `user` | [User](/reference/api/types/#user) |  |
 | `controlPlaneVersion` | string | The release of the control plane that answered, which is the release of the dashboard asking: the bundle is served from inside that binary. It rides here rather than on an endpoint of its own because every session asks this once, and because a version an installation will be matched against known flaws by is not something to hand out unauthenticated. |
 | `operatorContact` | string | Whom a person of this installation asks when a page can only say to ask its operator: an email address or an https link (the operator_contact setting); empty where none is set. Here for the same reason as the version: every session asks this once. |
+| `unprovenInstanceRoles` | list of [InstanceRole](/reference/api/types/#instancerole) | The instance roles the person holds and this login does not carry, because no passkey has proven it (ProveSession); user.instance_roles is what it carries. Empty for a proven login, for an API key and for a person who holds none. |
 
 ## GetDeviceLogin
 
@@ -229,6 +231,9 @@ What a pending device login offers - the SSH key the device connects with - for 
 | `computerName` | string | The name the device gave itself, whether or not it offers a key; empty when it gave none. |
 | `createdAt` | `Timestamp` | When the device asked, and when the code it asked with runs out: the page says both, so a request that is not the one the person started is one they can tell by its age, and the minutes left are the ones they have to answer in. |
 | `expiresAt` | `Timestamp` |  |
+| `askedFrom` | string | Where the device asked from, as the control plane saw it: its address, empty where none was seen. Unlike the name, the device does not choose it. |
+| `askedInWorkspace` | boolean | Whether it was asked inside a workspace: over the way to the control plane its runner gives it, or with the key spin in a workspace asks with, a login's or one exchanged there. Such a login is never given an instance role. False says nothing: what runs in a workspace may ask as any other computer does, with no key. |
+| `yourAddress` | string | The address the caller asks this from, for the page to say whether the device is where they are. |
 
 ## GetSetup
 
@@ -292,6 +297,39 @@ Logout (invalidate session)
 | Field | Type | What it is |
 |---|---|---|
 | `sessionToken` | string | The session the installation's proxy ends for a workspace's visitor, whose cookie holds it, so the proxy's own token can be the credential and the visitor pays for the logout (#3426). Only a call carrying the proxy's token may set it; anyone else ends the session its credential names. |
+| `browserKeyFingerprint` | string | The key that the browser logging out made and has dropped (SSHKey.fingerprint): it goes from among the person's keys with the session, where it would be listed until it ran out and nobody has it. Only one enrolled for a while goes (AddSSHKeyRequest.for_session), never a key of the person's own. |
+
+**Response**
+
+No fields: `{}`.
+
+## ProveSession
+
+`POST /spin.v1.AuthService/ProveSession`
+
+Proves the login that asks with a passkey of its person's: it carries their instance roles from then until it ends. A login carries none before, from wherever it began, because a login begun inside a workspace is one its root can copy (spin-stack/spin#4446). Refused for a person who holds no role, and for an API key, which never carries one.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `stepUp` | [PasskeyAssertion](/reference/api/types/#passkeyassertion) | An assertion of a passkey of the caller's over a PASSKEY_PURPOSE_PROVE_SESSION challenge. |
+
+**Response**
+
+No fields: `{}`.
+
+## RenameCurrentUser
+
+`POST /spin.v1.AuthService/RenameCurrentUser`
+
+Renames the caller: what the installation calls them, and who the commits of a checkout made from then on are by. Their identity provider gave the first name, and no later login changes it.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `name` | string |  |
 
 **Response**
 

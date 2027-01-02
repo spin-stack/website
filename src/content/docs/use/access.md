@@ -33,6 +33,29 @@ asserts as you. A security key stays on the device.
 If you lose every passkey, ask another administrator to clear them, and register a new one from your
 sign-in. Nothing you made is lost: your keys and workspaces are your account's.
 
+**If you administer the installation**, each login of yours is asked for your passkey once, the first
+time you open Administration. Until then that login does what anybody's does and administers nothing:
+whatever runs in a workspace can copy a login you use there, and it cannot copy your passkey. A
+`spin login` administers only if you tick, on the page that approves it, that it does. Tick it for a
+command you ran yourself, on your own computer. `spin login` run in a workspace is not offered it. But
+the page knows a workspace only by the way it asks: what runs in one can ask over the internet as any
+computer does, and then the page shows only the address it asked from. No API key administers.
+
+You need a passkey before you are made an administrator. An administrator who has lost every one makes
+a link on the control plane's machine, opens it within ten minutes in any browser, and adds a new
+passkey:
+
+```
+sudo spin-controlplane bootstrap-password --for you@example.com --clear-passkeys
+```
+
+The installation's first administrator logs in with a password. It stops working as the link is made,
+their logins end, and they choose another password as they open it. A release before the links made a
+one-time password here: where theirs was never used, it stops working at the upgrade and their logins end
+then, and a link lets them in.
+
+When a role is taken from you, every login of yours ends and you log in again.
+
 ## Your keys
 
 - **A key of your own** - an SSH key on a laptop, a FIDO2 key - is added once with your passkey and
@@ -44,7 +67,8 @@ sign-in. Nothing you made is lost: your keys and workspaces are your account's.
 - **This browser's key.** The browser's terminal and editor make a key of their own, one no script
   can read out, and your passkey adds it for twelve hours. Until then they ask you nothing. It is
   ML-DSA-44 with Ed25519 too, which only a Chromium-based browser (Chrome, Edge) can make; from
-  another, `spin ssh` reaches the same shell.
+  another, `spin ssh` reaches the same shell. It is yours alone: logging out drops it, here and from
+  your keys, and whoever logs in next on the same browser makes their own.
 
 Inside a workspace you logged in to, `spin` acts as you for twelve hours at most and only while a
 session of yours is open on your computer. It runs and trashes your workspaces and reads the rest,

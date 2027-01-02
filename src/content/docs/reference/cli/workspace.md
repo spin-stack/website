@@ -29,7 +29,7 @@ Every day:
   suspend       Suspend a running workspace, keeping its processes
   keep          Keep a running workspace awake for a while
   delete        Delete a workspace
-  clone         Clone a running workspace
+  clone         Clone a workspace
   update        Rename a workspace, or change its environment or how it wakes
 
 What a create can ask for:
@@ -37,7 +37,7 @@ What a create can ask for:
   images        List the images a workspace can start from
 
 Disk and trash:
-  restore       Restore a stopped workspace's disk to a snapshot, or to how it was created
+  restore       Restore a stopped or failed workspace's disk to a snapshot, or to how it began
   trash         List your workspaces in the trash
   undelete      Take a workspace out of the trash, stopped
 
@@ -67,14 +67,15 @@ When something is wrong:
   console       What the workspace's machine printed to its serial console
   logs          Search what the workspace's machine printed to its console
   refusals      What a workspace attempted that its machine's kernel protection refused
+  upatches      The kernel policies that apply to a workspace, and what each stops
+  ask-release   Say why you need your held workspace back, to whoever releases it
   threads       The agent's chats, as the workspace last reported them
   recover       Re-home a workspace whose runner is gone
 
 For administrators:
   bandwidth     Limit what a workspace's network may send (admin)
-  quarantine    Hold a workspace in quarantine (admin)
-  unquarantine  Release a quarantined workspace (admin)
-  upatches      The upatch policies of a shirudo workspace, and what it loads of each (admin)
+  quarantine    Hold a workspace in quarantine (security admin)
+  unquarantine  Release a quarantined workspace (security admin)
 
 Use "spin workspace [command] --help" for more information about a command.
 ```
@@ -105,8 +106,10 @@ in the project's team, which is the one --team may name beside --project. A proj
 repository is on GitHub opens once you have connected your GitHub account (Settings → Git in the
 dashboard). --from starts the workspace from a snapshot instead of an image.
 
---github is how much of your GitHub account the workspace's agent has, of what its network policies
-give it: 'spin workspace github' says what each is, and changes it later.
+--github is how much of your GitHub account a project's workspace has, of what its network policies
+give it: 'spin workspace github' says what each is, and changes it later. One of no project has none
+of it without --github full. Nothing holds it to a project's repositories then, so its git and gh read
+and write every repository you reach where the installation's GitHub app is installed.
 
 --lasts gives the workspace an end: then it is erased with its disk and snapshots, past the trash,
 and a delete before it erases it too. 'spin workspace get' and 'list' say how long it has left.
@@ -192,9 +195,11 @@ Flags:
 ## spin workspace stop
 
 ```
-Stop a running workspace. Its disk is kept for the next start.
+Stop a running workspace. Its disk is kept for the next start. Its guest is given up to
+45 seconds to shut down, and one that has not by then is cut off, which the command and the
+workspace's events say.
 
-Use --force to stop its machine without waiting for the guest to shut down: it is also what
+Use --force to stop its machine without waiting for it to shut down: it is also what
 ends a stop that did not finish. 'spin workspace get' lists what a workspace can be asked.
 
 Usage:
@@ -205,7 +210,7 @@ Examples:
   spin workspace stop demo --force
 
 Flags:
-      --force     Stop the machine without waiting for the guest; also ends a stop that did not finish
+      --force     Stop the machine without waiting for it to shut down; also ends a stop that did not finish
       --no-wait   Return at once, without waiting until the workspace is stopped
 ```
 
@@ -241,6 +246,9 @@ This is what a runner being drained does to what it runs. It answers once the me
 and the disk is published. The machine is paused from the checkpoint on, so it does nothing past
 that instant, and nothing it did is lost.
 
+After an update that protects a workspace from its agents another way, one started before it is refused,
+and runs on: its processes would not be kept. The refusal says until when it runs, and how to stop it.
+
 The checkpoint is a snapshot like any other: 'spin snapshot list' shows it, and deleting it is
 what makes the workspace start from its disk instead.
 
@@ -272,8 +280,8 @@ Examples:
 ```
 Delete a workspace; one that runs is stopped first. Where the installation keeps a trash, the
 workspace goes there with its disk, and 'spin workspace undelete' brings it back until its days
-are up. --permanently erases it now, and is the one way to erase a workspace already in the
-trash.
+are up. --permanently erases it now, with its machine where it runs, and is the one way to erase
+a workspace already in the trash.
 
 Usage:
   spin workspace delete <workspace> [flags]
@@ -286,7 +294,7 @@ Examples:
   spin workspace delete demo --permanently
 
 Flags:
-      --force         Delete it in any state: one that runs is not stopped first, and ends without its guest shutting down
+      --force         Delete it in any state: one that runs is not stopped first, and ends without shutting down
       --permanently   Erase it now instead of keeping it in the trash
   -y, --yes           Go ahead without asking, in a command that asks first
 ```
@@ -294,14 +302,14 @@ Flags:
 ## spin workspace clone
 
 ```
-Clone a running workspace. A snapshot of its disk is taken and published, and a workspace
-owned by you is created from it, with the source's team, project and ref, network policies and
-environment. It has the source's size, or the one --size names: this is how a workspace that
-holds more than it uses moves to a smaller size with its disk.
+Clone a workspace: a workspace owned by you, on a snapshot of its disk, with its team, project
+and ref, network policies and environment. The source stays as it is, and the snapshot stays as the
+clone's floor. This answers once the source's disk is published. --size moves a workspace that holds
+more than it uses to a smaller size with its disk; --from clones a snapshot already taken.
 
-The source runs on, and the snapshot stays as the clone's floor. This answers once the clone
-exists, which takes as long as publishing the source's disk. --from makes it of a snapshot
-already taken instead, which takes no other.
+A stopped or failed workspace is cloned too, which is how you get the files of one that does not
+start, and this says what the clone holds of its disk. It is refused while what was written last may
+be only on a runner that cannot upload it now.
 
 Usage:
   spin workspace clone <workspace> [flags]
@@ -313,10 +321,11 @@ Examples:
   spin workspace clone demo --from 0194f0c2-7a10-7000-8000-00095d39b14a
 
 Flags:
-      --from string   A snapshot of the workspace to clone, by id (default: its disk as it is now)
-      --name string   The clone's name (default: one made up for you)
-      --no-wait       Return at once, without waiting until the clone is running
-      --size string   The clone's size, by name ('spin workspace sizes' lists them; default: the source's)
+      --from string      A snapshot of the workspace to clone, by id (default: its disk as it is now)
+      --from-published   Take the disk of a stopped or failed workspace as it is published, without what only its runner may have
+      --name string      The clone's name (default: one made up for you)
+      --no-wait          Return at once, without waiting until the clone is running
+      --size string      The clone's size, by name ('spin workspace sizes' lists them; default: the source's)
 ```
 
 ## spin workspace update
@@ -369,12 +378,12 @@ Examples:
 ## spin workspace restore
 
 ```
-Put a stopped workspace's disk back to one of its snapshots. Without a snapshot, the
-disk goes back to what the workspace was created from: the image, or the snapshot it was made
+Put a stopped or failed workspace's disk back to one of its snapshots. Without a snapshot,
+the disk goes back to what the workspace was created from: the image, or the snapshot it was made
 from. That one is already on its runner, so nothing is uploaded or downloaded and it is the
 cheapest way back there is.
 
-What the workspace wrote that no snapshot holds is given up, which is why the workspace has to
+What the workspace wrote that no snapshot holds is given up, which is why one that runs has to
 be stopped first and why it asks, saying since when. Its snapshots are kept, so restoring to one
 taken after the one restored undoes the restore.
 
@@ -509,7 +518,7 @@ Flags:
 
 ```
 The people a workspace is shared with: each logs in to it as its guest, with any key of their
-own, as root, as its owner does.
+own, as the user its owner does.
 
 Usage:
   spin workspace guests <workspace> [flags]
@@ -582,10 +591,13 @@ Change how much of your GitHub account a workspace's agent has:
   read   It reads what you can. A push or a pull request is refused.
   none   It reaches GitHub as nobody, and reads public repositories only.
 
+A workspace you make of no project has 'none' until you say otherwise. Its git and gh read and write
+every repository you reach at 'full', where the installation's GitHub app is installed.
+
 It narrows what the workspace's network policies give the agent, and gives nothing they do not: an
 agent whose policies give it none of your account has none at 'full' either ('spin workspace
 policies'). In a workspace you let somebody into, the agent has none of it whatever you choose, and
-taking them out does not give it back. You go on with your own account there whatever its agent has.
+taking them out does not give it back. You and the agent are one user there, so it holds for you too.
 
 A workspace that runs follows within a minute, and holds it across stops and starts.
 
@@ -600,24 +612,27 @@ Examples:
 ## spin workspace site
 
 ```
-An agent in a workspace reaches nothing its network policies do not broker for it, and the sites
-allowed here: one exact hostname each, on HTTPS. A site is allowed only where the workspace's own
-network policies already let you reach it, so allowing one opens nothing new for the workspace.
-Nothing is added to the agent's requests to it: no secret, no token, no key.
+A site allowed here is one exact hostname. Nothing is added to the requests to it: no secret, no
+token, no key.
 
-A blocked site is closed to you and to the agent, whatever is allowed. It closes the name: where a
+Everything in the workspace reaches the site, whatever its own network policies say. No site is
+allowed that none of the policies it could run under opens.
+
+A blocked site is closed to the whole workspace, whatever is allowed. It closes the name: where a
 network policy opens the site's address, the address is still reached.
 
-A workspace's project, its teams and the installation allow and block sites for it too.
+A workspace's project, its teams and the installation allow and block sites for it too. What a level
+allows is for the workspaces whose network policies come from that level or from one above it, and one
+with its own is allowed the site here.
 
 Usage:
   spin workspace site [command]
 
 Commands:
-  allow    Let a workspace's agent reach a site
-  block    Close a site to a workspace, its person and its agent
+  allow    Let a workspace reach a site
+  block    Close a site to a workspace
   list     List the sites allowed and blocked for a workspace
-  remove   Take a site back from a workspace's agent
+  remove   Take back a site a workspace was allowed
   unblock  Take back a workspace's own block of a site
 
 Use "spin workspace site [command] --help" for more information about a command.
@@ -626,10 +641,10 @@ Use "spin workspace site [command] --help" for more information about a command.
 ### spin workspace site allow
 
 ```
-Let a workspace's agent reach one site on HTTPS, while it runs. The site is an exact hostname,
-such as registry.npmjs.org, and one the workspace's network policies let you reach: past them it
-is refused, naming a policy that would reach it. Its own workspace's owner and whoever may change
-its network policies may do it; the agent may not.
+Let a workspace reach one site, while it runs: an exact hostname, such as registry.npmjs.org.
+Everything in the workspace reaches it.
+
+The workspace's owner and whoever may change its network policies may do it. The agent may not.
 
 'spin project site allow' allows a site for every workspace of a project.
 
@@ -643,8 +658,7 @@ Examples:
 ### spin workspace site block
 
 ```
-Close one site to a workspace, for you and for its agent, whatever its policies and its levels
-allow. The site is an exact hostname. What the workspace has open to it is closed.
+Close one site to a whole workspace, whatever its policies and its levels allow. The site is an exact hostname. What the workspace has open to it is closed.
 
 It closes the name. Where a network policy opens the site's address, as one that names no site
 does, the address is still reached.
@@ -659,7 +673,7 @@ Examples:
 ### spin workspace site list
 
 ```
-List the sites a workspace's agent may reach and those blocked for the whole workspace, who says
+List the sites a workspace is allowed past its network policies and those blocked for it, who says
 each, and whether the runner holds the workspace to it now.
 
 Usage:
@@ -675,7 +689,7 @@ Examples:
 ### spin workspace site remove
 
 ```
-Take back a site the workspace allowed its agent. The agent's open connections to it are dropped.
+Take back a site allowed for the workspace itself. The connections it opened are dropped.
 A site its project allows too stays allowed: 'spin project site remove' takes that back.
 
 Usage:
@@ -704,27 +718,30 @@ Examples:
 ## spin workspace egress
 
 ```
-Each site a workspace connected to, asked for something or was refused, the last first: its open
-connections, and then a row for each connection, request and refused lookup, or for those of one
-minute that are alike. SENT and RECEIVED are the workspace's, and "new" is a site it had not
-reached or been refused before.
+Its open connections, and then a row for each connection, request and refused lookup, or for those
+of one minute that are alike, the last first. "new" is a site it had not reached or been refused
+before. A long connection has a row "while open" for each minute, and one "at its end". A refused row
+says what lets it through. All of it is kept for as long as the installation keeps its logs.
 
-A stopped workspace is answered too, for as long as the installation keeps its logs. A refused row
-says what lets it through, so this is what a network policy is written from.
+--by adds up what was sent and received, by site or by day of UTC. With --project or --team it is of
+all of its workspaces, for the team's admins. What was refused was sent nowhere, and is only counted.
 
 Usage:
-  spin workspace egress <workspace> [flags]
+  spin workspace egress [workspace] [flags]
 
 Examples:
-  spin workspace egress demo
   spin workspace egress demo --refused --since 1h
   spin workspace egress demo --name github -o json
+  spin workspace egress --project qboot --by day
 
 Flags:
-      --limit int      How many rows, the last first, past the connections open now (default 100)
-      --name string    Only the sites with this in their name or address
-      --refused        Only what was refused
-      --since string   Only from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z); 31 days at most (default "720h")
+      --by string        Add up what was sent and received by this: site or day
+      --limit int        How many rows, the last first, past the connections open now (default 100)
+      --name string      Only the sites with this in their name or address
+      --project string   All of this project's workspaces, by slug or TEAM/SLUG: with --by
+      --refused          Only what was refused
+      --since string     Only from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z); 31 days at most (default "720h")
+      --team string      All of this team's workspaces, by id, path or me: with --by
 ```
 
 ## spin workspace watch
@@ -792,15 +809,19 @@ Flags:
 ```
 Say whether a workspace works, and if it does not, why and what to do about it.
 
-Below that, under "Details", is what whoever runs the installation reads: what the control
-plane, the runner, the disk and the supervisor inside the machine each say of it, and where they
-disagree. -o json answers all of it.
+--details adds what each part of Spinbox says of it: the control plane, the runner, the disk and
+the supervisor, the program Spinbox runs inside the workspace. They are said without it where
+something is wrong, for whoever runs the installation. -o json answers all of it.
 
 Usage:
   spin workspace status <workspace> [flags]
 
 Examples:
   spin workspace status demo
+  spin workspace status demo --details
+
+Flags:
+      --details   Add what each part of Spinbox says of it
 ```
 
 ## spin workspace history
@@ -865,16 +886,25 @@ Flags:
 ## spin workspace refusals
 
 ```
-What the kernel protection of a workspace's machine refused, the last reported first. SOURCE is
-which part refused, REASON is what for, and ATTEMPTED says it in words.
+What the kernel protection of a workspace's machine refused, the last reported first: how many
+times, whether that holds the workspace in quarantine, and what was attempted. Under the list is
+what to do about each.
 
-The guard keeps an agent apart from the kernel, and what it refuses has the workspace held in
-quarantine. The seal keeps an agent's traffic marked as an agent's, and holds nothing.
+--details adds SOURCE, which part refused, and REASON, its name for what was attempted: what --source
+and --reason keep.
+
+What a kernel policy refuses is not counted yet, so it is not listed: 'spin workspace upatches list'
+names the policies that apply.
+
+The guard keeps everybody from control of Spinbox's own process in the workspace, and some calls to
+the kernel from the user IDs 61000 to 61183, which Spinbox keeps for itself. What it refuses has the
+workspace held in quarantine. The seal, which a shirudo workspace has, keeps the way its traffic
+leaves as it was, and holds nothing.
 
 The times are when the installation was told: a few seconds after the attempt, or longer if the
 workspace's supervisor was away.
 
-An administrator also reads who was refused, each boot apart, and whether it held the workspace.
+An administrator also reads who was refused, each boot apart, and what held the workspace is first. The audit log records that they read it.
 "last:" before a caller means that only the last one is kept, and TIMES counts everybody.
 
 'spin workspace egress' lists what its network policies refused.
@@ -888,10 +918,106 @@ Examples:
   spin workspace refusals demo --reason socket_create -o json
 
 Flags:
-      --limit int32     How many rows, the last reported first: at most 500 (default 100)
+      --details         Add which part refused each, and its name for what was attempted
+      --limit int32     How many rows: at most 500 (default 100)
       --reason string   Only what was refused for this (socket_create, daemon_connect, ...)
       --since string    Only what was reported from then on: how long ago (2h), or a time (2026-12-24T09:00:00Z)
-      --source string   Only what this refused: guard, seal or upatch:<name>@<build>
+      --source string   Only what this refused: guard or seal
+```
+
+## spin workspace upatches
+
+```
+The kernel policies that a security admin attaches to a workspace: each is a set of rules, called
+upatches, for what its kernel refuses. 'spin admin kernel publisher' is where the rules come from. A
+workspace whose kernel is Plain takes no policy.
+
+Usage:
+  spin workspace upatches [command]
+
+Examples:
+  spin workspace upatches list demo
+  spin workspace upatches attach demo kernel-crypto
+
+Commands:
+  attach  Attach an upatch policy to a shirudo workspace, with your passkey
+  detach  Detach an upatch policy from a shirudo workspace, with your passkey
+  list    The kernel policies that apply to a workspace, and what each stops
+
+Use "spin workspace upatches [command] --help" for more information about a command.
+```
+
+### spin workspace upatches attach
+
+```
+Attach an upatch policy to a shirudo workspace: it loads the upatches the policy names from
+its next sync on. It is for a security admin, whose passkey confirms it on the workspace's page in
+the browser. Refused where the policy names a build the workspace was detached from: its tree never adds that build again.
+
+Usage:
+  spin workspace upatches attach <workspace> <upatch policy> [flags]
+
+Examples:
+  spin workspace upatches attach demo kernel-crypto
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+### spin workspace upatches detach
+
+```
+Detach an upatch policy from a shirudo workspace: it unloads the upatches no other policy of
+it names, at its next sync. It is for a security admin, whose passkey confirms it on the
+workspace's page in the browser. The workspace is never given those builds again: a policy of them is refused to it from then on.
+
+Usage:
+  spin workspace upatches detach <workspace> <upatch policy> [flags]
+
+Examples:
+  spin workspace upatches detach demo kernel-crypto
+
+Flags:
+      --no-browser   Print the page where your passkey confirms, instead of opening it
+```
+
+### spin workspace upatches list
+
+```
+The kernel policies that apply to a workspace: what each stops, in the words of the security admin
+who wrote it, and whether the workspace reports it loaded.
+
+An administrator also reads each upatch the policies declare. Each is said against what the
+workspace's own tree published and what the workspace reports of it: loaded, unloaded, waiting for its sync, or not known while it does not report. A
+build the workspace was detached from is listed as detached: its tree never adds it again.
+
+Usage:
+  spin workspace upatches list <workspace> [flags]
+
+Aliases:
+  list, ls
+
+Examples:
+  spin workspace upatches list demo
+```
+
+## spin workspace ask-release
+
+```
+Leave a message for the security administrators who decide whether a workspace held in quarantine is
+released: what you did, and why you need it back. They read it beside what the workspace was
+refused, as your word. It releases nothing, and nobody answers it.
+
+There is one message for each hold: another replaces it. 'spin workspace status' shows it.
+
+Usage:
+  spin workspace ask-release <workspace> [flags]
+
+Examples:
+  spin workspace ask-release demo --message "I attached strace by hand. I need it back by 16:00."
+
+Flags:
+      --message string   Why you need it back, and what you did (required)
 ```
 
 ## spin workspace threads
@@ -911,13 +1037,18 @@ Examples:
 ## spin workspace recover
 
 ```
-Move a workspace to another runner after the one it was on died.
+Move a workspace to another runner after the one it was on died, or where that one refuses
+its disk at every start.
 
-A workspace cannot be started on a runner that is not connected, and no amount of retrying
-changes that. Recovering takes its disk from the dead runner and places it on a live one.
+A workspace cannot be started on a runner that is not connected. Recovering places its disk on a
+live one. A disk that its runner refuses goes back to the same one only where no other takes it.
 
-The cost is the work the dead runner had written and not yet published. Run without
---accept-data-loss to see that cost; nothing is changed until you pass it.
+The cost is the work the dead runner had written and not yet published, and what the store lost
+of what it published, where it did. Run without --accept-data-loss to see that cost; nothing is
+changed until you pass it.
+
+After a restore of the installation's database from a backup, this lists the disks of a workspace
+where Spinbox cannot tell which one it was on last, and --from says which it goes on from.
 
 Usage:
   spin workspace recover <workspace> [flags]
@@ -927,7 +1058,9 @@ Examples:
   spin workspace recover demo --accept-data-loss
 
 Flags:
-      --accept-data-loss   Give up the work the old runner had not published
+      --accept-data-loss    Give up the work the old runner had not published, or the store lost
+      --from string         The disk it goes on from, one of those that this lists after the database was restored from a backup
+      --lost-grant string   The name this command printed, of what runners that were given the disk after a backup have: given up too
 ```
 
 ## spin workspace bandwidth
@@ -952,7 +1085,7 @@ Examples:
 ## spin workspace quarantine
 
 ```
-Hold a workspace in quarantine: an administrator's decision, and until one releases it
+Hold a workspace in quarantine: a security administrator's decision, and until one releases it
 the workspace cannot be started, moved or deleted by its own person, its disk kept as it was.
 A running workspace is stopped first, forced, and held when its runner says it stopped. What its
 machine's guard refused of it is what 'spin workspace refusals' reads.
@@ -975,87 +1108,18 @@ Release a quarantined workspace: back to stopped, where it was held from, with i
 as it was - or, where the stop its quarantine asked for ended failed, failed as it is and no
 longer held. What its machine's guard refused of it is kept: 'spin workspace refusals' reads it.
 
+--reason is required: the audit log keeps it with your name, and the workspace's owner reads it. The
+release is of the hold that this says when it asks you: one made while you decide is not released.
+With --yes it is of the hold in force as this runs, which may not be the one you read.
+
 Usage:
   spin workspace unquarantine <workspace> [flags]
 
 Examples:
-  spin workspace unquarantine demo
+  spin workspace unquarantine demo --reason "its owner attached strace by hand"
 
 Flags:
-  -y, --yes   Go ahead without asking, in a command that asks first
-```
-
-## spin workspace upatches
-
-```
-The kernel patches a shirudo workspace loads, and the upatch policies an administrator attaches
-to it to say which. 'spin admin upatch' is where they come from; a workspace whose size does not
-boot shirudo loads none and takes no policy.
-
-Usage:
-  spin workspace upatches [command]
-
-Examples:
-  spin workspace upatches list demo
-  spin workspace upatches attach demo kernel-crypto
-
-Commands:
-  attach  Attach an upatch policy to a shirudo workspace, with your passkey
-  detach  Detach an upatch policy from a shirudo workspace, with your passkey
-  list    The upatch policies attached to a shirudo workspace, and what it loads of each
-
-Use "spin workspace upatches [command] --help" for more information about a command.
-```
-
-### spin workspace upatches attach
-
-```
-Attach an upatch policy to a shirudo workspace: it loads the upatches the policy names from
-its next sync on. Your passkey confirms it, on the workspace's page in the browser. Refused where
-the policy names a build the workspace was detached from: its tree never adds that build again.
-
-Usage:
-  spin workspace upatches attach <workspace> <upatch policy> [flags]
-
-Examples:
-  spin workspace upatches attach demo kernel-crypto
-
-Flags:
-      --no-browser   Print the page where your passkey confirms, instead of opening it
-```
-
-### spin workspace upatches detach
-
-```
-Detach an upatch policy from a shirudo workspace: it unloads the upatches no other policy of
-it names, at its next sync. Your passkey confirms it, on the workspace's page in the browser. The
-workspace is never given those builds again: a policy of them is refused to it from then on.
-
-Usage:
-  spin workspace upatches detach <workspace> <upatch policy> [flags]
-
-Examples:
-  spin workspace upatches detach demo kernel-crypto
-
-Flags:
-      --no-browser   Print the page where your passkey confirms, instead of opening it
-```
-
-### spin workspace upatches list
-
-```
-The upatch policies an administrator attached to a shirudo workspace, then each upatch they
-declare. Each is said against what the workspace's own tree published and what the workspace
-reports of it: loaded, unloaded, waiting for its sync, or not known while it does not report. A
-build the workspace was detached from is listed as detached: its tree never adds it again.
-
-Usage:
-  spin workspace upatches list <workspace> [flags]
-
-Aliases:
-  list, ls
-
-Examples:
-  spin workspace upatches list demo
+      --reason string   Why (required): kept on the audit entry, and on the workspace's history for its owner
+  -y, --yes             Go ahead without asking, in a command that asks first
 ```
 

@@ -188,6 +188,7 @@ Flags:
 
 ```
 Show the Taskfile every workspace you own runs as it starts, or save one with --file.
+Its tasks run as spin: put sudo before what needs root.
 --validate checks a Taskfile without saving it, and --clear stops workspaces running one.
 
 Usage:

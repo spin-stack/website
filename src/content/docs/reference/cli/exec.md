@@ -46,7 +46,7 @@ Flags:
   -i, --identity string     The SSH private key to log in with
       --kill string         Stop a detached run
       --lines uint          How many of the run's last lines --status shows (default 20)
-  -u, --login-user string   The user in the workspace to run the command as (default "root")
+  -u, --login-user string   The user in the workspace to run the command as (default: the workspace's own, root or spin)
       --no-tty              Give the command no terminal
       --start               Start the workspace first if it is stopped
       --status string       Say whether a detached run is running or how it ended, with its last lines, without waiting

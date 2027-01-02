@@ -245,7 +245,8 @@ Flags:
 A team's network policies are named allowlists, declared by its admins where the
 installation lets teams declare them, for the workspaces of the team and of the teams below it.
 A workspace runs under one by naming it (spin workspace create --policy, spin workspace
-policies set). They only allow: a brokered rule is the installation's to declare.
+policies set). They only allow: a rule that sets a credential is the installation's
+to declare.
 
 Usage:
   spin team policy [command]
@@ -339,16 +340,16 @@ Flags:
 ## spin team site
 
 ```
-A site allowed is one the agent of every workspace under team may reach on HTTPS, within what
-each workspace's own network policies reach. One blocked is closed to each whole workspace, its
-person and its agent, whatever a project or a workspace allows. Running workspaces take a change
-at once.
+A site allowed is one that the workspaces under team reach, where their network policies come
+from there or from above.
+
+One blocked is closed to each whole workspace, whatever a project or a workspace allows. Running workspaces take a change at once.
 
 Usage:
   spin team site [command]
 
 Commands:
-  allow  Let the agents of the workspaces under it reach a site
+  allow  Let the workspaces under it reach a site
   block  Close a site to the workspaces under it
   clear  Take back what was said of a site
   list   List the sites team allows and blocks
@@ -359,9 +360,9 @@ Use "spin team site [command] --help" for more information about a command.
 ### spin team site allow
 
 ```
-Let the agent of every workspace under team reach one site on HTTPS, within what each
-workspace's own network policies reach. The site is an exact hostname, and one a network policy
-those workspaces may run under reaches.
+Let every workspace under team reach one site, where its network policies come from there or
+from above. The site is an exact hostname, and one that a network policy those workspaces may run
+under opens.
 
 Usage:
   spin team site allow <team> <site> [flags]
@@ -373,8 +374,7 @@ Examples:
 ### spin team site block
 
 ```
-Close one site, an exact hostname, to every workspace under team, each person and each
-agent, whatever a project or a workspace allows. What a running one has open to it is closed.
+Close one site, an exact hostname, to every workspace under team, whatever a project or a workspace allows. What a running one has open to it is closed.
 
 It closes the name. Where a network policy opens the site's address, as one that names no site
 does, the address is still reached.
@@ -419,7 +419,7 @@ Examples:
 A team's model key is its own key to Anthropic or OpenAI, or to a gateway in front of either.
 Agents in the team's workspaces use it - Claude Code the Anthropic key, Codex the OpenAI key - and
 nobody logs them in workspace by workspace. The runner's egress proxy adds the key to the agents'
-requests where the installation's network policy brokers the provider for them, so no workspace
+requests where the installation's network policy sets it for them, so no workspace
 ever holds it. A key is set and replaced, and not shown again. Without a key for a provider, each
 workspace logs its agent in as before. A key is asked of its provider when it is set: one the
 provider refuses is not kept, and one it could not be asked of is kept unchecked, with why. A workspace of a sub-team uses the nearest of its teams
@@ -510,7 +510,7 @@ Flags:
 ## spin team secret
 
 ```
-A team's secrets are what a brokered network rule has the runner's egress proxy add to a
+A team's secrets are what a network rule has the runner's egress proxy add to a
 request a workspace of the team makes - an API key the workspace uses without ever holding it.
 A value is set and replaced, and not shown again; it is sent only to the hostnames set with it. A
 workspace of a sub-team uses the nearest of its teams that has the name. The installation's
@@ -568,7 +568,7 @@ Examples:
 ```
 Set a team's secret to what standard input holds, with the hostnames it may be sent to. It
 replaces what the name held. The value is read from standard input, never an argument: an argument
-is in every process listing on the machine. A brokered rule that injects the secret toward a
+is in every process listing on the machine. A rule that injects the secret toward a
 hostname not given here is refused it.
 
 With --ref the team keeps the value in Secrets Manager or Parameter Store instead. The control

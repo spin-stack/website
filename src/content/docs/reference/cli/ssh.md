@@ -32,7 +32,7 @@ Examples:
 
 Flags:
   -i, --identity string     The SSH private key to log in with
-  -u, --login-user string   The user in the workspace to log in as (certificates are issued for root today) (default "root")
+  -u, --login-user string   The user in the workspace to log in as (default: the workspace's own, root or spin)
       --no-session          Log in to a shell of its own, not the session that outlives a restore, and never reconnect
       --start               Start the workspace first if it is stopped
 ```

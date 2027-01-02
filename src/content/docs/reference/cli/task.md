@@ -115,8 +115,17 @@ Flags:
 Give an agent a task: T3 Code starts a chat on the text. It runs in your running workspace of
 --project, else your newest stopped one, else a new one, in the project's team; one whose agent does
 not open is passed over. --fresh always makes a new one, as Start on the project's page does.
---workspace sends it to that workspace of yours and no other, started again if it is stopped. '-'
-reads the text from standard input. The text goes through Spinbox to the workspace, which starts the
+
+In a workspace that has a chat, or had one, the task gets a checkout and a branch of its own, and so
+a pull request of its own. It starts from what the workspace's ref is by then, and the project's
+create step runs in it before the agent starts. Sent from inside a workspace, the step does not run,
+and 'spin task get' says how to run it.
+
+--workspace sends it to that workspace of yours and no other, started again if it is stopped. It goes
+on with the work there: it is in the workspace's checkout, on the same branch and pull request as
+every other chat in it.
+
+'-' reads the text from standard input. The text goes through Spinbox to the workspace, which starts the
 chat, so no SSH key is needed. It waits until the workspace has the chat; 'spin task get' follows the
 task, and 'spin agent <workspace>' opens its chat.
 
@@ -145,7 +154,7 @@ Flags:
       --provider string      The provider the agent runs on, by its id in T3 Code (codex, claudeAgent)
       --ref string           The branch or tag the workspace is at (default: the project's)
       --size string          The size a new workspace is made in, by name (default: the project's)
-      --workspace string     The workspace of yours whose agent gets it, by name or id, in place of --project
+      --workspace string     The workspace of yours that gets it, by name or id, to go on with the work there, in place of --project
 ```
 
 ## spin task undo
