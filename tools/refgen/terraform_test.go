@@ -176,9 +176,10 @@ func TestPagesPinTheModuleAndTheRelease(t *testing.T) {
 		"spin_version = \"v20261019.02\"\n" +
 		"pin one (`?ref=v<YYYYMMDD>.<NN>`)\n" +
 		"`//modules/runners?ref=v20261001.01` and v20261001.01\n"
-	// The dashboard's page names its screenshots' release, the documented one.
-	shotsLine := "These screenshots are of spin v20261024.01.\n"
-	docs := writePage(t, map[string]string{"aws/overview.mdx": page, shotsPageDoc: shotsLine})
+	// A page refgen makes keeps the releases its source names: the one its screenshots are of, or
+	// the one a behaviour came with.
+	made := "---\ntitle: \"Update\"\nsource: \"spin-terraform-aws:README.md\"\n---\n\nThe host runs v20261001.01 or later.\n"
+	docs := writePage(t, map[string]string{"aws/overview.mdx": page, "aws/update.md": made})
 	bad, err := pinReleases(docs, "v20261019.02", "v20261024.01", true)
 	if err != nil {
 		t.Fatal(err)
@@ -198,7 +199,7 @@ func TestPagesPinTheModuleAndTheRelease(t *testing.T) {
 	if string(raw) != want {
 		t.Errorf("rewritten:\n%s\nwant:\n%s", raw, want)
 	}
-	if raw, _ := os.ReadFile(filepath.Join(docs, shotsPageDoc)); string(raw) != shotsLine {
-		t.Errorf("the dashboard's page was rewritten to %q", raw)
+	if raw, _ := os.ReadFile(filepath.Join(docs, "aws", "update.md")); string(raw) != made {
+		t.Errorf("the generated page was rewritten to %q", raw)
 	}
 }
