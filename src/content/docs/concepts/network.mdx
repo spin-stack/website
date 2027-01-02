@@ -3,8 +3,8 @@ title: Network and egress
 metaTitle: "Workspace network and egress policies"
 description: How network policies control where a workspace connects, what is always blocked, how DNS works, and how to see what it reached.
 reads:
-  - "spin:docs/network/README.md@v20261227.01"
-  - "spin:configs/spin-example.yaml@v20261227.01"
+  - "spin:docs/network/README.md@v20270102.01"
+  - "spin:configs/spin-example.yaml@v20270102.01"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -30,13 +30,23 @@ policies, and its workspaces start under them:
 
 | Policy | What it allows |
 |---|---|
-| `web` | TCP 80 and 443 at any address, and any DNS lookup. It opens no SSH, no UDP and no ping, and gives an [agent](/use/agent/) no site until one is allowed. |
-| `models` | The model providers' names, for the agent alone, with the team's key or its owner's subscription. |
-| `agent-github` | `github.com` and `api.github.com`, for the agent alone, with its owner's connected account. |
+| `common-sites` | The sites development tools download from: GitHub, Claude, ChatGPT, npm, Python, Go, Rust, Debian, Ubuntu, Docker and VS Code, on TCP 80 and 443. |
+| `models` | The model providers' names, with the team's key or its owner's subscription on what an [agent](/use/agent/) asks. |
+| `agent-github` | `github.com` and `api.github.com`, with its owner's connected account on what git, `gh` and the agents ask. |
+
+Any other site is refused, and the refusal says so. It can be
+[allowed](#one-site-at-a-time) for the workspace or for its project.
+
+The installation also has **`web`**, which nothing starts under until a project or an owner chooses it:
+TCP 80 and 443 at any address, and any DNS lookup. It opens no SSH, no UDP and no ping.
 
 They are ordinary policies, which an administrator edits, removes or stops naming in **Admin →
-Network**. An installation that people already use keeps the default it has when it is updated, and
-is given `agent-github` alone, once, to name or not.
+Network**. An installation that people already use keeps the default it has when it is updated, with one
+exception: where the default was still `web`, `models` and `agent-github`, an update put `common-sites`
+in the place of `web`.
+
+`common-sites` says where a workspace reaches, not what it sends. A program in it can still send the
+workspace's files out through a site on the list, as a gist or a package.
 
 ### Which policies a workspace runs under
 
@@ -95,10 +105,14 @@ A policy is a list of rules, and a rule reaches each of its destinations on each
   is asked for by name (`"53/udp"`), and `icmp` allows ping. No policy a release declares names
   `icmp`, so a workspace whose web works may still be refused a ping.
 
-A name is exactly as precise as DNS: if one address serves many names, allowing one of them
-allows them all. A rule of names with `verifySNI: true` closes that for honest software: the
-runner's proxy reads the name a TLS client says it wants, and sends the connection to that name's
-own addresses. A client that lies about the name still reaches whatever that server answers it.
+On ports 80 and 443 a connection is held to the name it says it wants: the runner's egress proxy reads
+it, and sends the connection to that name's own addresses. A client that lies about the name still
+reaches whatever that server answers it. On any other port, and for UDP, a name is as precise as
+DNS: if one address serves many names, allowing one of them allows them all.
+
+**A policy is the whole workspace's.** [A site has one answer in a terminal, to the agent and in the
+desktop's browser](<feature:A network policy is the whole workspace's: a site has one answer in a terminal, to the agent and in the desktop's browser, and what a rule sets goes on every program's requests, but for a forge's, a model's or a subscription's credential, which only what says its handle has>). No rule says which program it
+is for.
 
 **Policies add up.** A workspace under two policies reaches everything either one allows.
 
@@ -137,16 +151,20 @@ The owner can choose among the policies the installation declares. A team declar
 [policies of its own](<feature:A team's own network policies, where the installation allows them>) where the installation allows it (`team_network_policies`). Removing a policy from a
 running workspace closes the connections it had open, not only new ones.
 
-A person or an administrator also closes one site by its exact name, at the workspace, the project,
-the team or the installation, and no level below undoes it:
+### One site at a time
+
+A person or an administrator also opens or closes one site by its exact name, at the workspace, the
+project, the team or the installation:
 
 ```bash
+spin workspace site allow api docs.example.com
 spin workspace site block api ads.example.com
 ```
 
-A block closes the name, not the address: a site that shares its address with an allowed name is
-still within reach. What `site allow` opens is for the agent
-([An agent in the workspace](/use/agent/)).
+`allow` opens the site on ports 80 and 443 for everything in the workspace, past its own policies. It
+opens only what some policy the workspace could run under opens, and nothing in one that is `offline`.
+What a project, a team or the installation allows reaches the workspaces whose policies come from that
+level or from one above it. No level below undoes a `block`, which closes the name and not the address.
 
 Administrators declare policies in the [installation settings](/admin/configuration/) or in the
 dashboard (Admin → Network), [which shows for each one whether every runner enforces the
@@ -163,6 +181,18 @@ shows [each connection, request and refused lookup of the workspace, with what b
 why](<feature:Each lookup, connection and opened request of a workspace, with what became of it and why, while it runs and for as long as the logs are kept>), the last first and its open connections before them. When something does not
 work, a refused row says what would let it through. The workspace's **Traffic** tab in the dashboard
 shows the same.
+
+`--by` adds up how much was sent and received, by site or by day:
+[of one workspace](<feature:How much a workspace sent and received, by site and by day, for whoever reads its records>),
+[of a project](<feature:How much a project's workspaces sent and received, by site and by day, for its admins, with no workspace, person or path>) or
+[of a team](<feature:How much a team's workspaces sent and received, by site and by day, for its admins, with no workspace, person or path, and no site of a workspace of no project>). A project's and a team's are for the team's admins,
+and name no workspace and no person.
+
+```bash
+spin workspace egress api --by site
+spin workspace egress --project website --by day
+spin workspace egress --team /platform --by site
+```
 
 The record is kept with the installation's logs, for as long as those are, so it answers for a
 workspace that has stopped too. [An agent's failed run that was refused says so from it](<feature:An agent's failed run that was refused still says so after its workspace stops, from the workspace's traffic, which only its owner reads>),

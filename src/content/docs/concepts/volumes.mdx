@@ -3,8 +3,8 @@ title: Disks and storage
 metaTitle: "Workspace disks: layers, cache and encryption"
 description: "How a workspace's disk is stored: layers in the bucket, a cache on the runner, encryption, when work is uploaded, and what deleting removes."
 reads:
-  - "spin:docs/storage/README.md@v20261227.01"
-  - "spin:internal/storage/qcow/manager.go@v20261227.01"
+  - "spin:docs/storage/README.md@v20270102.01"
+  - "spin:internal/storage/qcow/manager.go@v20270102.01"
 ---
 
 import Value from '../../../components/Value.astro';
@@ -56,7 +56,7 @@ encrypted under its volume's key before it leaves the runner, and a clone opens 
 inherits with the key of the volume that wrote them. Where the keys are made, who can open them,
 and what a delete destroys is on [Data and encryption](/security/data/).
 
-A workspace that boots shirudo has a TPM of its own, sealed the same way and committed with each
+A [Sealed](/admin/operations/#kernel-protection) workspace has a TPM of its own, sealed the same way and committed with each
 layer of its disk. Restored or moved to another runner, the workspace boots on the TPM of its
 disk's newest commit. A copy of the disk that belongs to another workspace boots on a fresh TPM.
 

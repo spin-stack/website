@@ -3,8 +3,8 @@ title: Images
 metaTitle: "Images: the default, publishing and your own"
 description: "What an image is, the default image, how an administrator publishes and retires images, and how to build your own starting point from a snapshot."
 reads:
-  - "spin:docs/storage/README.md@v20261227.01"
-  - "spin:cmd/cli/cmd/admin_storage.go@v20261227.01"
+  - "spin:docs/storage/README.md@v20270102.01"
+  - "spin:cmd/cli/cmd/admin_storage.go@v20270102.01"
 ---
 
 An image is a disk a workspace can start from. In Spinbox an image **is** a published snapshot
