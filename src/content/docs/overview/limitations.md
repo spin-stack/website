@@ -33,9 +33,10 @@ Each bullet here is a limit row of that same list, and the build fails when the 
 - **A memory snapshot resumes only on the same machine.** It needs a runner carrying the same
   QEMU, guest kernel and guest init as the one it was taken on. A disk restore has no such
   limit.
-- **Disk chains have a limit.** A disk is a chain of layers. A workspace that runs for a very
-  long time without stopping stops adding layers at the limit, and its top layer grows instead,
-  so less of its recent work is in the bucket.
+- **Disk chains have a limit.** A disk is a chain of layers, and
+  [a long one is compacted while the workspace runs](<feature:A long chain is compacted while the workspace runs>). Where that
+  cannot finish, as when the workspace writes faster than its layers are merged, it stops adding layers
+  at the limit, and its top layer grows instead, so less of its recent work is in the bucket.
 
 ## Durability
 
@@ -46,7 +47,7 @@ Each bullet here is a limit row of that same list, and the build fails when the 
 ## Identity and access
 
 - **No multi-factor authentication of Spinbox's own.** Log in through GitHub or an OIDC provider
-  that enforces it.
+  that enforces it. A login needs a passkey only to administer the installation, or to let a key in.
 - **Team roles are fixed.** Owner, admin and member.
 
 ## Security
@@ -57,8 +58,8 @@ The open items of the security model are listed in [Known gaps](/reference/secur
 
 - **Nothing pages the operator.** Metrics, logs and traces are kept inside the installation.
   Alert rules fire in its Grafana, which tells the control plane, and the control plane emails
-  the operators: an alert is an email, nothing louder. The administrators who can act on a workspace
-  its kernel protection holds are emailed too. A workspace's owner is emailed when it waits for them.
+  the operators: an alert is an email, nothing louder. The security admins, who release a workspace
+  its kernel protection holds, are emailed too. A workspace's owner is emailed when it waits for them.
 - **An update is one way.** A release older than the one that last started the database
   refuses to start on it. Going back past a schema change is a
   [restore of the database by hand](/admin/recovery/#going-back-to-an-older-release).

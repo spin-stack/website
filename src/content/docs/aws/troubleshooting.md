@@ -3,11 +3,11 @@ title: Troubleshooting
 metaTitle: "Troubleshooting an installation on AWS"
 description: Where to look when an installation does not come up, a workspace waits for a runner, a start fails, or a workspace cannot reach something.
 reads:
-  - "spin-terraform-aws:outputs.tf@v20261225.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
-  - "spin:cmd/cli/cmd/status.go@v20261227.01"
-  - "spin:docs/runbook.md@v20261227.01"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261227.01"
+  - "spin-terraform-aws:outputs.tf@v20261227.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261227.01"
+  - "spin:cmd/cli/cmd/status.go@v20270102.01"
+  - "spin:docs/runbook.md@v20270102.01"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20270102.01"
 ---
 
 ## A machine does not come up
@@ -71,7 +71,7 @@ A workspace is *Waiting to start* while no runner has room for it, and says why.
   for the types named. `describe-scaling-activities` on the runner class's group,
   `<name>-runners-<class>` (the default class's is the `runners_group` output), says which. See
   [Before you start](/aws/prerequisites/#room-for-runners).
-- **Every runner takes no new workspace.** A runner that was drained stays drained until it is
+- **Every runner takes no new workspace.** A runner that was cordoned or drained stays so until it is
   activated:
 
 ```bash
@@ -81,12 +81,15 @@ spin admin runner activate <runner-id>
 
 - **The runners asked for did not join.** A runner that has not joined within 15 minutes is given
   up, and the control plane asks for another after a pause. Its boot log says why.
-- **`max_runners` is reached**, and the runners are full.
+- **`max_runners` is reached**, and the runners are full. Right after an update, they may be of the release
+  before, and then [an administrator chooses what makes room](/admin/hosts/#when-an-update-finds-no-room).
+- **A runner lacks what each workspace needs of it.** An administrator sees which check fails on the
+  runner's page.
 
 ## A workspace does not start, or misbehaves
 
 ```bash
-spin workspace status <name>     # whether it works, why not and what to do; then which party disagrees
+spin workspace status <name>     # whether it works, why not and what to do; --details for each part
 spin workspace console <name>    # what the machine printed while it booted
 spin workspace history <name>    # every change of state, with the reason
 ```
@@ -104,17 +107,18 @@ spin workspace egress <name>
 ```
 
 It lists each site the workspace reached or was refused, and a refused row says what would let it
-through. A destination refused by policy is fixed with a policy (`spin workspace policies set`), not
-with the network. The rows are kept with the installation's logs, so a stopped workspace is answered
+through. A destination refused by policy is fixed with a policy (`spin workspace policies set`), or by
+allowing the one site (`spin workspace site allow`), not with the network. The rows are kept with the installation's logs, so a stopped workspace is answered
 too.
 
 When a program in the workspace is told "operation not permitted", or the workspace is held and nobody
-put it there, its kernel refused a call:
+put it there, its kernel may have refused a call:
 
 ```bash
 spin workspace refusals <name>
 ```
 
+`--details` adds which part refused it and the reason's name.
 [Kernel protection](/security/kernel-protection/) says what each reason is, and who releases a held
 workspace.
 
