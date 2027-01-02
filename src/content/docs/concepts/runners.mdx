@@ -3,13 +3,13 @@ title: Runners
 metaTitle: "Runners: placement, scaling and loss"
 description: What a runner is, how it joins, how workspaces are placed on it, how runners scale from zero, and what happens when one is lost.
 reads:
-  - "spin:docs/runners.md@v20261227.01"
-  - "spin:docs/releases.md@v20261227.01"
-  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20261227.01"
-  - "spin:internal/controlplane/domain/autoscale/growth.go@v20261227.01"
-  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20261227.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
-  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261225.01"
+  - "spin:docs/runners.md@v20270102.01"
+  - "spin:docs/releases.md@v20270102.01"
+  - "spin:internal/controlplane/domain/autoscale/autoscale.go@v20270102.01"
+  - "spin:internal/controlplane/domain/autoscale/growth.go@v20270102.01"
+  - "spin:internal/controlplane/domain/hostclass/hostclass.go@v20270102.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261227.01"
 ---
 
 import Value from '../../../components/Value.astro';
@@ -46,19 +46,26 @@ A runner takes new work only on the control plane's own release. After an update
 release before still registers, and is emptied without stopping what it runs:
 
 - It takes no new workspace. The ones it runs go on running, and you reach them as before.
-- Each of them that is suspended then starts from its disk on a runner of the new release.
+- Each of them that is suspended then starts on a runner of the new release. It resumes from its
+  memory where the update changed neither the guest kernel nor its
+  [kernel protection](/security/kernel-protection/#what-an-update-does-to-it), and starts from its
+  disk otherwise.
 - What the runner still runs after `drain_within_hours` (24 hours by default) is suspended, and
   started again on another runner.
 - Once nothing is only on it, the control plane has its group replace the machine.
+
+Nothing is suspended and no machine is replaced before a runner of the new release has joined. Where a
+runner class has no place for that one, [an administrator chooses what makes
+room](/admin/hosts/#when-an-update-finds-no-room).
 
 This reaches a runner up to 90 days behind the control plane whose release is dated 2026-12-23 or
 later. Any other runner of another release is refused when it registers, and the refusal says which
 release to run. A runner refused by a newer release for ten minutes stops its workspaces and saves their disks
 to the bucket.
 
-On AWS the wait is shorter. After an update, the Terraform module trusts only the new release's
-runner images, so the control plane suspends what a runner of the release before runs within 30
-minutes, and starts it from its disk on a runner of the new release.
+On AWS this needs a runner whose machine carries its release's tag, which the Terraform module gives
+each one it starts since its release of 2026-12-27. What an untagged one runs is suspended within 30
+minutes of the update, and starts again on a runner of the new release.
 [Update](/aws/update/) is how to choose the moment.
 
 ## Placement
@@ -87,7 +94,8 @@ a workspace is waiting, and when the last one stopped.
   runner that takes. This is how Kubernetes' Cluster Autoscaler sizes a node group.
 - When nothing has run for [`runner_idle_minutes`](/reference/terraform/root/#runner_idle_minutes), it gives the runners back to
   their groups, one at a time, until there are none, except a class that keeps room free.
-- It never asks for more than `max_runners`, nor for more than a class's own most.
+- It never asks for more than `max_runners`, nor for more than a class's own most, unless an
+  administrator lets an update have one more for a while.
 - A runner asked for that has not joined within 15 minutes is given up, and the class asks for
   no more for a while: five minutes at first, twice as long after each failure that follows, up
   to 30 minutes. A launch AWS refuses holds the class the same way, and a workspace waiting says
@@ -116,6 +124,10 @@ for its owner's start instead, which boots that disk. This happens when:
   [`runner_drain_seconds`](/reference/terraform/controlplane/#runner_drain_seconds)),
 - a release is rolled out and runners are replaced.
 
+When AWS only warns that it may reclaim a runner, [that runner takes nothing new and suspends the
+workspaces nobody uses](<feature:A machine its cloud says is at risk takes nothing new and suspends what nobody uses before any reclaim>). Nothing that runs is ended for
+the warning.
+
 A runner an administrator drains suspends its workspaces with their memory instead, and each
 resumes on another runner from where it was.
 
@@ -124,8 +136,8 @@ new process adopts them.
 
 ## Operating runners
 
-An administrator can **drain** a runner, so it takes no new workspace, and suspend its workspaces
-so they resume on another runner; **activate** it again; **remove** a machine of an autoscaling
+An administrator can **cordon** a runner, so it takes no new workspace; **drain** it, which also
+suspends its workspaces so they resume on another runner; **activate** it again; **remove** a machine of an autoscaling
 group, which gives it back to its group; or **revoke** a runner registered with a token, for good. [Taking a runner out](/admin/runners/) is what each does and how.
 A machine of a group that an administrator cordoned or drained is given back to its group once
 `autoscaling_cordon_minutes` have passed and it holds no workspace, no disk only it has and no

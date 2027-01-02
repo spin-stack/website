@@ -3,9 +3,9 @@ title: Snapshots and rollback
 metaTitle: "Snapshots and rollback: memory, diff and clone"
 description: Disk and memory snapshots, restoring a workspace, diffing two snapshots, cloning, and sharing a snapshot with others.
 reads:
-  - "spin:cmd/cli/cmd/snapshot.go@v20261227.01"
-  - "spin:cmd/cli/cmd/snapshot_share.go@v20261227.01"
-  - "spin:docs/storage/README.md@v20261227.01"
+  - "spin:cmd/cli/cmd/snapshot.go@v20270102.01"
+  - "spin:cmd/cli/cmd/snapshot_share.go@v20270102.01"
+  - "spin:docs/storage/README.md@v20270102.01"
 ---
 
 A snapshot is a point in a workspace's life that you can come back to. It is read-only and
@@ -20,10 +20,14 @@ spin snapshot create api --with-memory
 
 Both are built features with the tests that prove them: [disk snapshots](<feature:Snapshots of a running workspace's disk>) and [snapshots with memory](<feature:Snapshots with memory, resumed with their processes>).
 
-A snapshot is taken of a **running** workspace. The workspace is first asked to write what it
+A running workspace is first asked to write what it
 holds in memory to its disk; then the runner seals the disk and uploads what changed since the last
 snapshot. It is usable once it is *published*, which `spin snapshot create` waits for unless
 `--no-wait`.
+
+A stopped or a failed workspace can be snapshotted too, and the command says how much of its disk the
+snapshot holds. It is refused while the runner that has the newest writes cannot upload them;
+`--from-published` takes what is in the bucket instead.
 
 - **Disk only** (the default): the files, as the workspace had just saved them. A workspace that
   does not answer in time is snapshotted anyway, as a power cut would leave its disk.
@@ -37,7 +41,7 @@ key, so nothing can read it again, even from an older version of the object in t
 
 ```bash
 spin workspace stop api
-spin workspace restore api <snapshot-id>        # the disk only; the workspace must be stopped
+spin workspace restore api <snapshot-id>        # the disk only; the workspace must be stopped or failed
 spin workspace restore api <snapshot-id> --with-memory   # the whole machine; may be running
 spin workspace restore api                      # back to what it was created from
 ```
@@ -106,7 +110,7 @@ stops working, and works again if they come back: `spin snapshot shares` says wh
 force. Unsharing with the team keeps the people it is shared with by name.
 
 Sharing hands over the **whole disk**, including anything left on it, such as
-`/root/.ssh/authorized_keys` or a token in a dotfile. Before a snapshot is shared, Spinbox scans it
+`/home/spin/.ssh/authorized_keys` or a token in a dotfile. Before a snapshot is shared, Spinbox scans it
 for credentials, and [refuses the share until you acknowledge what it found](<feature:What looks like a credential is found before a share, and the share refused unless acknowledged>)
 (`--acknowledge-findings`). **Memory is never shared**: a shared snapshot gives the disk alone.
 

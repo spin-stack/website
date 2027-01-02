@@ -3,10 +3,10 @@ title: Projects and repositories
 metaTitle: "Projects: open a repository's workspace from a URL"
 description: How a project ties a repository to the shape of its workspace, and how you open one from a URL, prebuild its refs and connect your GitHub account.
 reads:
-  - "spin:cmd/cli/cmd/project.go@v20261227.01"
-  - "spin:cmd/cli/cmd/project_prebuild.go@v20261227.01"
-  - "spin:cmd/cli/cmd/open.go@v20261227.01"
-  - "spin:cmd/cli/cmd/git.go@v20261227.01"
+  - "spin:cmd/cli/cmd/project.go@v20270102.01"
+  - "spin:cmd/cli/cmd/project_prebuild.go@v20270102.01"
+  - "spin:cmd/cli/cmd/open.go@v20270102.01"
+  - "spin:cmd/cli/cmd/git.go@v20270102.01"
 ---
 
 A project is [a repository and the shape of the workspace that opens it](<feature:A team's projects: a repository and the shape of the workspace that opens it>).
@@ -15,7 +15,8 @@ workspace opens at.
 
 The guest of a workspace made from a project clones the repository into
 `/workspace/<repository name>` and runs the repository's own `.spin.yaml` tasks there: `create`
-once, and `start` at every start. A workspace whose clone would be refused is refused when you
+once, and `start` at every start. The tasks run as the workspace's user, `spin`, not as root: put `sudo`
+before what needs root. One that fails for want of it says so. A workspace whose clone would be refused is refused when you
 create it, and the refusal says what to change: a GitHub account that does not reach a private
 repository, or network policies that do not reach the forge.
 
@@ -147,8 +148,9 @@ installation does so after 30 days. The project's next open then starts from the
 A private repository on GitHub is cloned with the workspace owner's own account. You
 [connect your GitHub account once](<feature:Your GitHub account, connected once: private repositories cloned and pushed with nothing on the disk>),
 and it clones and pushes your workspaces' private repositories. The control plane keeps the
-token. The runner's egress proxy sets it on the requests a network policy brokers to
-GitHub, so no workspace's disk holds it.
+token. The runner's egress proxy sets it on what git and `gh` ask of GitHub, where a network policy such
+as `agent-github` says so, so no workspace's disk holds it. Your token goes only to the repositories of
+the workspace's project for a push.
 
 Connect in the dashboard, under Settings → Git, or
 [from the CLI, with a code you enter on GitHub's page](<feature:Your GitHub account connected from the CLI, with a code entered on GitHub's page>):
