@@ -21,6 +21,7 @@ private-ip 10.255.0.1  # a workspace's gateway in spin's isolation diagram
 private-ip 10.255.0.2  # a workspace's address in spin's isolation diagram
 private-ip 10.255.1.1  # a second workspace's gateway in spin's isolation diagram
 private-ip 10.255.1.2  # a second workspace's address in spin's isolation diagram
+internal-host ip-10-0-1-17  # a runner's name made up for the example in spin's CLI help (reference/cli/admin)
 internal-host spin.internal  # an installation's private DNS zone (aws/network)
 internal-host cp.spin.internal  # the control plane's name in that zone (aws/network)
 internal-host proxy.spin.internal  # the proxy's name in that zone (aws/network)
