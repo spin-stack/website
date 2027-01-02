@@ -21,10 +21,8 @@ const (
 	shotsSpec = "dashboard/e2e/site.spec.ts"
 	shotsDir  = "src/assets/shots"
 	shotsData = "src/data/shots.json"
-	// shotsPageDoc is the dashboard's page under the docs, written by refgen: it names the
-	// release its screenshots are of, which pinReleases leaves as it is.
-	shotsPageDoc = "use/dashboard.md"
-	shotsPage    = "src/content/docs/" + shotsPageDoc
+	// shotsPage is the dashboard's page, written by refgen.
+	shotsPage = "src/content/docs/use/dashboard.md"
 )
 
 type shots struct {

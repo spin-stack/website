@@ -26,6 +26,7 @@ var notTerraformNames = map[string]string{
 	"force_destroy": "an argument of aws_s3_bucket the removal's plan shows",
 	// Settings of an installation, which spin's registry declares and an administrator changes in
 	// the dashboard: the module sets none of them.
+	"drain_within_hours":             "a setting of spin's the update's README text and the profiles name",
 	"rehome_after_seconds":           "a setting of spin's the update's README text names",
 	"rehome_max_unpublished_bytes":   "a setting of spin's the update's README text names",
 	"workspace_running_wait_minutes": "a setting of spin's the profiles say beside the running cap",

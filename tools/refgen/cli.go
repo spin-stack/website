@@ -21,10 +21,10 @@ func documented(h command.Help) []command.Sub {
 }
 
 // buildCLI builds the CLI from the checkout into dir. A release that keeps the protos' Go, the
-// OpenAPI document and sqlc's queries out of git has its own task make them first; an older one
-// carries them committed.
+// OpenAPI document and sqlc's queries out of git has its own task make them first, whatever else
+// git keeps of their directories; an older one carries them committed.
 func buildCLI(spin, dir string) (string, error) {
-	if tracked, err := git(spin, "ls-files", "gen/go"); err != nil {
+	if tracked, err := git(spin, "ls-files", "gen/go/*.pb.go"); err != nil {
 		return "", err
 	} else if tracked == "" {
 		gen := exec.Command("task", "generate:go")

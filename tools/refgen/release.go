@@ -211,6 +211,9 @@ func git(dir string, args ...string) (string, error) {
 // `?ref=v<YYYYMMDD>.<NN>`; a placeholder alone, `?ref=<tag>`, gives a reader nothing to pin.
 var pinned = regexp.MustCompile("\\?ref=([A-Za-z0-9._/-]*)(<[^>\\s`\"]*>?)?|\\bv20\\d{6}\\.\\d+\\b")
 
+// generatedPage matches a page whose frontmatter names the source refgen makes it from.
+var generatedPage = regexp.MustCompile(`\A---\n(?:[^-\n].*\n)*source: `)
+
 // pinReleases holds every release a hand-written page names to the one it must be: a page that
 // tells people to install an older one is wrong the day a release ships, one that names a spin
 // release the image catalog has no images of tells them to install what cannot boot, and a module ref
@@ -219,9 +222,10 @@ var pinned = regexp.MustCompile("\\?ref=([A-Za-z0-9._/-]*)(<[^>\\s`\"]*>?)?|\\bv
 func pinReleases(docs, release, module string, check bool) ([]string, error) {
 	var bad []string
 	err := pages.Hand(docs, func(path string, raw []byte) error {
-		// The dashboard's page names the release its screenshots are of: the one the reference
-		// documents, which installations may not run yet.
-		if rel, _ := filepath.Rel(docs, path); rel == shotsPageDoc {
+		// A page refgen makes says its release itself: its source's text tells one release from
+		// another ("v20261223.01 or later"), and the dashboard's page names the one its
+		// screenshots are of, which installations may not run yet.
+		if generatedPage.Match(raw) {
 			return nil
 		}
 		lines := bytes.Split(raw, []byte("\n"))
