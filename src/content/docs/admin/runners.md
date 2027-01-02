@@ -18,27 +18,86 @@ host (30 minutes); a `DRAINING` one takes nothing back.
 
 | Action | What happens to the runner | Its workspaces | Undo |
 |---|---|---|---|
-| **Cordon** (`spin admin runner drain`) | `DRAINING`: connected, takes no new workspace | keep running | **Activate** |
-| **Drain** (`spin admin runner drain --suspend`) | the same | each is suspended with its memory and resumes on another runner; one that cannot be suspended runs on, and is named | **Activate** |
-| **Drain and leave stopped** (`--suspend --leave-stopped`) | the same | suspended, and stay stopped until their owners start them | **Activate** |
+| **Cordon** (`spin admin runner cordon`) | cordoned (`DRAINING` in the database): connected, takes no new workspace | keep running | **Activate** |
+| **Drain** (`spin admin runner drain`) | the same | each is suspended with its memory and resumes on another runner; one that cannot be suspended runs on, and is named, as is one that is still starting: it comes up there, so drain again once it is up | **Activate** |
+| **Drain and leave stopped** (`--leave-stopped`) | the same | suspended, and stay stopped until their owners start them | **Activate** |
 | **Activate** | `ACTIVE`: placement may choose it again | - | - |
 | **Remove** (`spin admin runner remove`) | a machine of an autoscaling group is given back to its group, which terminates it | refused while a workspace's disk is only there | none: the group starts another |
 | **Revoke** (`spin admin runner revoke`) | credentials deleted, stream cut, `DEAD`: out of the fleet, and the console reads it as removed rather than asking an administrator for it | refused while any is on it, unless left on purpose; those left are stopped by the runner once it has been told it is revoked for ten minutes | none: a new machine |
+
+A runner whose cloud says that it takes the machine, or whose machine shuts down, is shown leaving. Its
+workspaces are moved off it, and it takes none for as long as that runner runs, also past the time it was
+given: what still comes up there is moved off too. Five minutes past that time it is shown overdue, and
+the installation's problems name it. Where the machine was not taken after all, boot it again from its
+cloud's console, or restart the runner on it where you can log in (`systemctl restart spin-runner`; should it
+[stay down](#a-runner-that-stays-down), its workspaces are paused after 75 s), and it takes workspaces again. Otherwise remove it.
 
 A machine of an autoscaling group is not kept out of work, and paid for, without end. An hour after
 it was cordoned or drained (`autoscaling_cordon_minutes`, Admin → Settings) it is given back to its
 group, unless it was activated; cordoning it again starts the hour again. One that still holds a
 workspace, the only copy of a stopped workspace's disk or a root shell stays until it does not, and
-its row and `spin admin runner list` say which. Nothing is suspended or moved to make it go.
+its row and `spin admin runner list` say which. So does one with a disk that a workspace left there for
+another before all of it was published: the workspace runs without it, so nothing is left to move, and
+the runner goes once it has published that disk. Removing the runner gives the disk up. Nothing is
+suspended or moved to make it go. The group of a class that was deleted is emptied but for such machines.
+
+A machine of a group on AWS is ended by its name alone. AWS would choose one itself as a group is asked for
+fewer machines than it has, and to even out its zones after one of them went: one that runs workspaces, or that
+is kept for a disk, as likely as any. So the control plane has each group leave its zones as they are, and protects
+each machine from the rest (scale-in protection). Its role has to be allowed both (`autoscaling:SuspendProcesses`
+and `autoscaling:SetInstanceProtection`). Without the first none is protected and all is as it was: to even out its
+zones a group starts a machine before it ends one, and might start others for as long as it may end none. The group
+of a class that was deleted then keeps its empty machines beside one that is kept for a disk, as each that goes
+leaves the zones less even. AWS still ends a machine that fails EC2's own checks or that it retires, and a spot
+machine that it takes back.
+
+A warning that AWS may take a spot machine back ends nothing. Its runner takes no more work, a workspace there
+is suspended once it goes quiet, and the machine goes back as soon as nothing keeps it, without waiting to be idle
+for a while. No other is started for the warning alone, but as soon as a workspace has no room elsewhere. So once
+AWS does take the machine, what ran there and finds no room waits for one to start.
 
 The machine of a revoked runner goes back to its group too, without the hour, once every workspace on
-it is suspended, moved off or deleted. While one is not, the machine is kept, since it may hold the only copy of what that
-workspace last wrote, and a drain that ends so logs a warning naming the workspaces. Move each one
-off (`spin workspace recover`), or give the machine up (`spin admin runner remove`).
+it is suspended with its disk published, moved off or deleted. While one is not, the machine is kept,
+since it may hold the only copy of what that workspace last wrote, and a drain that ends so logs a
+warning naming the workspaces. Move each one off (`spin workspace recover`), or give the machine up
+(`spin admin runner remove`). A disk that a workspace left there for another keeps the machine only
+until that workspace is up: a revoked runner publishes nothing more of it, and what it had not
+published there is given up.
+
+A runner deletes a disk that it lost once the control plane says that all it published is elsewhere. One
+that the bucket is known to lack a part of keeps the machine, whether its runner is idle, silent or
+revoked, and a removal is refused, naming it. Nothing but `--leave-workspaces` gives such disks up, once it
+has listed them: `spin admin runner remove --taken --leave-workspaces`, or `spin admin runner revoke
+--leave-workspaces` for a runner registered with a token. Where the runner has said more of them by then,
+nothing is given up and it lists them again. One disk alone is given up on its own
+([disk-only-on-its-runner](https://github.com/spin-stack/spin/blob/fd674fac2eb2cb0a6f70833261a7a4cfa02d0bdc/internal/controlplane/runbooks/content/disk-only-on-its-runner.md)).
+
+After the database was put back to an earlier moment, a group's machine that was started before that was
+noticed is not given back, whatever the database says of it, until its runner is heard again: a disk
+made there since that moment is in no row. Admin → Runners and `spin admin health` name each, and
+Remove gives it up, by the machine's id where no runner is registered from it. A revoke does not, nor
+the end of a root shell, which revokes such a runner all the same. No runner goes off the list before the
+root shell on it is over. An installation that sizes no fleet has nothing to give a machine back with, so
+there one whose runner is revoked is named too: end it in its cloud, and Remove takes its runner off the
+list. The machine of a revoked runner joins no more, on the list or off it, whatever the database was put
+back to: the volumes' bucket has the revoke too, and a machine on AWS joins only while that answers. A
+runner that is heard keeps its machine until it has said all that it keeps, and then for each disk that
+nobody can tell to be elsewhere. One of a release that does not say it stays until it is removed. A
+replacement of the group's machines that would end one that is kept so is stopped, which the control
+plane's role has to be allowed (`autoscaling:CancelInstanceRefresh`), and begins again once none is
+([database-restore](https://github.com/spin-stack/spin/blob/fd674fac2eb2cb0a6f70833261a7a4cfa02d0bdc/internal/controlplane/runbooks/content/database-restore.md)).
 
 After an update, a runner of the release before takes no work either. What it runs goes on until it is
-suspended, at the latest `drain_within_hours` (24) after the update, and its machine is then replaced
-([releases.md](https://github.com/spin-stack/spin/blob/91eb3582cbb1580f93d999fa63a4afaf76b172c4/docs/releases.md#a-host-of-the-release-before-drains)).
+stopped or goes unused, at the latest `drain_within_hours` (24) after the update, and its machine is then
+replaced. Neither happens before a runner of the new release has joined
+([releases.md](https://github.com/spin-stack/spin/blob/fd674fac2eb2cb0a6f70833261a7a4cfa02d0bdc/docs/releases.md#a-host-of-the-release-before-drains)).
+
+A class that has every runner it may have, each in use, has no place for that first one. Admin → Runners asks what to do
+after 15 minutes, and a mail to administrators says so once a workspace waits for a runner, or half of
+`drain_within_hours` is over. `spin admin runner make-room <class>` asks the same: it says what each choice comes to, by
+the workspaces that it suspends and what you pay, and takes one: `--above`, one runner over the maximum until an
+older one is empty; `--empty`, those that hold least, now; or `--wait`. No runner is started above a maximum but by
+that choice, and no second one while one is there.
 
 The control plane also cordons a runner itself when its disk is under pressure, and clears only
 its own cordon, never one an administrator set.
@@ -52,16 +111,54 @@ be compromised, `spin admin runner remove --taken` cuts it off first and then gi
 
 ## What a workspace uses of its memory, and what its runner holds for it
 
-A workspace's memory in use, on its page, in the list and in `spin workspace status`, is what its own
-kernel says: total less available, as `free` says inside it. Its runner holds more for it: every page
+A workspace's memory in use, on its page, in the list and in `spin workspace status --details`, is
+what its own kernel says: total less available, as `free` says inside it. Its runner holds more for it: every page
 the guest touched and has not handed back, and that is what a runner runs out of. An administrator
-reads it beside the workspace's Memory, and anybody in `spin workspace status`' details.
+reads it beside the workspace's Memory, and anybody in `spin workspace status --details`.
 
 What a workspace frees goes back by itself, in seconds, in pieces of 2 MB (free page reporting, on
 every machine). What stays is its cache of files, which it lets go of slowly, free memory scattered in
 pieces under 2 MB, and what the machine itself holds. So the second figure stays high after a large
 build or clone with nothing wrong. Memory is lent, taken back and sized by the runner's figure and
 never by the workspace's: whoever is root in a workspace can have it say anything.
+
+## How much memory a runner sells
+
+Beside its size a workspace is counted with 298 MB of its runner's memory: 170 for its machine, and 128 for its
+Envoy, which carries what it sends out ([network](https://github.com/spin-stack/spin/blob/fd674fac2eb2cb0a6f70833261a7a4cfa02d0bdc/docs/network/README.md)). So a runner of 64 GB takes 13 workspaces of 4 GB,
+one of 128 GB takes 26, and one of 256 GB takes 53. A host class can say another number (`--machine-overhead`).
+
+All the Envoys of a runner may hold 128 MiB for each workspace it runs, and 1 GiB more. Past that the
+runner ends the one that holds the most, and never one that holds 128 MiB or less. The kernel holds them
+to 8 % of the runner's memory, for when no runner is there to look. On a full runner:
+
+| Memory | Workspaces | The runner ends one past | The kernel's bound |
+|---|---|---|---|
+| 64 GB | 13 of 4 GB | 2.6 GiB | 5.1 GiB |
+| 64 GB | 25 of 2 GB | 4.1 GiB | 5.1 GiB |
+| 128 GB | 26 of 4 GB | 4.2 GiB | 10.2 GiB |
+| 256 GB | 53 of 4 GB | 7.6 GiB | 20.5 GiB |
+
+Every runner lets 256 MiB of writes wait for its disk, and starts to write at 64 MiB
+(`internal/hostsysctl/70-spin-runner.conf`, with what was measured). A runner's policy says nothing of it.
+
+## A runner that stays down
+
+A runner's machines run on while its process is down: it crashed and cannot start, or a person stopped it. The
+control plane may meanwhile start its workspaces on another runner, so 75 s after the runner was last heard its host
+pauses every machine on it (`spin-runner-stand`, a service of its own). **A `systemctl stop spin-runner` of over 75 s
+does this too.** Start the runner: once it is told that a workspace is still its own, that one goes on from where it was.
+One that runs elsewhere by then stays paused.
+
+Nothing is paused where the control plane last said that no workspace of this runner could be run elsewhere: it is the
+only runner, and no group of machines starts another. That is the last word the runner had. A runner that joined after
+this one went down is not in it, nor does a control plane of a release before say it: nothing is paused then either.
+Stop the workspaces of such a runner yourself before you recover them elsewhere. `journalctl -u spin-runner-stand` says
+what was paused. A runner without it beside it says so (`stand-in` among its checks). A developer's computer has none.
+
+A runner that hangs is up, so nothing pauses its machines for it. Systemd ends it four minutes after it last said that
+its storage goes round, with what hung in its journal, and starts the next. One that hangs as it starts is not ended:
+restart it.
 
 ## Nothing starts, and a runner is up
 
@@ -83,16 +180,23 @@ or **Activate runner** in the runner's menu. The next placement chooses it.
 
 ## Revoking or removing a runner
 
-A runner that holds any workspace's disk - running, stopped or failed - is refused, and the
-refusal names them. Delete or move them first. For a runner that is not connected, the refusal
-says to recover each one onto another runner. A revoke can leave them on purpose:
+A runner that holds any workspace's disk - running, stopped or failed - or that may have the only
+copy of another is refused, and the refusal names them. Delete or move the workspaces first. For a
+runner that is not connected, the refusal says to recover each one onto another runner. A revoke can
+leave them on purpose, and gives up what only the runner has:
 
 ```bash
 spin admin runner revoke <runner-id> --leave-workspaces
 ```
 
 Each then runs again only by being recovered onto another runner, giving up what this one had not
-published. A group's machine removed with `--taken` takes the same flag.
+published. A group's machine removed with `--taken` takes the same flag. A runner that is only cut off
+hears of no revoke, and pauses its guests once it reads in the object store that their disks are not its
+own. So a workspace that it may still have a machine of starts on another 90 seconds after the object store
+says so: after the recover, or, for a workspace that left it for another disk, up to a minute after the revoke.
+While the object store does not answer, no runner starts it: the workspace's page says so, and the job
+`workspace-resumes` (`spin admin jobs list`) which workspace it is and why. Check the object store then, and its
+permissions on `volumes/<volume-id>/`.
 
 Once revoked, the control plane refuses everything the runner sends with "invalid or expired
 runner token", and the runner does not stop trying. Its row is `DEAD` and disconnected - out of
@@ -123,8 +227,48 @@ The first changes nothing and says how much its old runner had not published; th
 there, and the workspace is stopped, to be started when its owner is ready. An administrator
 recovers somebody else's with `spin admin workspace recover <workspace-id> --reason <why>`. A
 runner that is only restarting is waited for instead, and the workspace comes back with nothing
-lost.
+lost. One whose runner went before it said whether the workspace resumed there goes back to the memory
+it was suspended with; if it did resume there, what it did since is given up. One that had no memory,
+and was being restored with a snapshot's, goes back to the disk it had: where that disk is on a runner
+that is gone too, the answer says that it takes a second recover.
+
+A disk that the workspace left for another, as it was restored or resumed, may be on that runner still. A recover
+takes it off the runner too, with what the runner has not published of it. It names each such disk first, also where
+the workspace stays on a runner of its own and loses nothing else, and asks for `--accept-data-loss`.
+
+A runner that is there may refuse a disk at every start, as one with a layer that is damaged on it does.
+The workspace fails, and its owner recovers it the same way: onto another runner, which has the disk
+from the store, or onto the same one where no other can take it, and the answer says so.
 
 The control plane moves the workspaces of a silent runner itself after `rehome_after_seconds`
 (300 by default; 0 moves none), when the move gives up no more than `rehome_max_unpublished_bytes`
 (0 by default: none). Past that, a person decides.
+
+A runner that is cut off pauses its own guests, so that no workspace runs on two hosts. It pauses every guest
+once neither the control plane nor the object store has answered for a minute. Where the object store answers,
+its guests run on, however long the control plane is silent, until it says that another host has the disk or
+that the disk is gone. A runner may take most of a minute to read that and to pause the guest. So a workspace
+that was moved off a silent runner, by the control plane itself or by a recover, is started nowhere for 90
+seconds more: it shows as starting meanwhile.
+
+Once the control plane alone has been silent for a minute, the object store has twenty seconds: in a long
+outage of the control plane a short one of the object store pauses the guests too, and they run on within
+seconds of its return. That holds for each disk by itself: where the object store answers for the others and
+not for one, the guest of that one is paused alone. An object store that is slow, and gets to a part of many
+disks at a time, pauses nobody. A control plane that takes over twenty-five seconds for each answer counts as silent.
+A runner that starts counts on from what the one before it heard, and gives the control plane twenty seconds
+first. What the object store said of a single disk it does not know, and it gives that disk its twenty seconds
+anew. So on a host that was not heard for over a minute, a runner that starts may pause the guests although
+the control plane is away for less than that, or takes longer than that for its first answer; so may the first
+start of a release that keeps no note of it.
+
+A guest that was paused so runs on from where it stood once the object store says that its disk is still this
+host's, whether or not the control plane is back. On S3 the credential for the bucket comes from the control
+plane, and without a good one the bucket cannot be asked: a runner that starts while the control plane is
+away has none, and its guests stand until the control plane is back. One that was up has its own for half an
+hour to an hour, whether or not its guests write.
+
+One guest does not: that of a disk whose record on the host is damaged, where the runner's own record does
+not say either at which grant its machine was started. The workspace shows as running, and its disk is refused
+(`ATTACH_FAILED`). Its owner recovers it, as above; a stop does not end well, and after a stop by force it does
+not start on that runner.

@@ -80,7 +80,8 @@ Revoke a runner (admin only)
 | Field | Type | What it is |
 |---|---|---|
 | `hostId` | string |  |
-| `leaveWorkspaces` | boolean | Revoke although workspaces are on this host. Refused without it: each such workspace can then run only once it is recovered onto another host (RecoverWorkspace), which gives up what this host had not published. A machine that may be compromised is revoked with it anyway. |
+| `leaveWorkspaces` | boolean | Revoke although workspaces are on this host. Refused without it: each such workspace can then run only once it is recovered onto another host (RecoverWorkspace), which gives up what this host had not published. A machine that may be compromised is revoked with it anyway. So is one that may have the only copy of a disk (gives_up), and one revoked already gives that up. |
+| `givesUp` | list of string | With leave_workspaces, what only the host may have, as whoever asks this was shown it (HostDeparture.only_here): nothing waits for it any more. Refused, naming it, where the host may have the only copy of a disk that is not here, as one that it reported since. |
 
 **Response**
 

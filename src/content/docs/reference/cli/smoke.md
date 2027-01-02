@@ -13,7 +13,7 @@ sidebar:
 ```
 Run the public contract against the installation this login is to (SPIN_ENDPOINT and
 SPIN_TOKEN, or the profile). It creates a workspace and signs its access, and runs a command in it.
-It checks the workspace cannot reach the cloud's metadata service by any route a guest has: its
+It checks the workspace cannot reach the cloud's metadata service by any route it has: its
 address, IMDSv2's token, IPv6, its names, and --metadata-name when given. It checks the workspace
 reaches --reach, when given. It suspends the workspace, resumes it where it was, and erases it
 whatever happened before.

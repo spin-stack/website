@@ -53,9 +53,10 @@ settings:
   disk_commit_max_percent: 200
   # Whether the object store's garbage collection, a daily job, only says what nothing reaches
   # rather than deleting it. The delete is a marker the bucket expires after its Object Lock.
+  # What an earlier one deleted and a disk needs is put back either way.
   storage_gc_report_only: false
   # Whether a team's admins may declare egress policies of their own, for the team's workspaces:
-  # named and only allowing - nothing brokered. Any team may then reach past what the policies
+  # named and only allowing - none sets a credential. Any team may then reach past what the policies
   # below allow, so it is off unless decided.
   team_network_policies: false
   # The IAM role a team's secret kept in Secrets Manager or Parameter Store is read under, in a
@@ -85,17 +86,17 @@ settings:
   # declares a policy that says so - allow: ["0.0.0.0/0"], which the node's own drops still come
   # before - and names it here, so what a workspace may reach always has a name somebody chose.
   #
-  # Left out of a new installation's file, it starts as web, models and agent-github, and the first
-  # two are made with it, as they are declared below: a person's programs reach the web, and their
-  # agents the model providers and the sites a person allows. A file that says this setting, [] too,
-  # is given neither, and declares each policy it names.
+  # Left out of a new installation's file, it starts as common-sites, agent-github and models: the
+  # release's list of sites, GitHub and the model providers, and any other site once somebody allows it
+  # for a workspace, its project or its team. web, the open web, is a project's choice. models and web
+  # are made with it, as they are declared below. A file that says this setting, [] too, is given
+  # neither, and declares each policy it names.
   #
-  # agent-github is a policy the release ships, given to every installation and not declared below:
-  # an agent under it reaches github.com and api.github.com with its workspace's owner's GitHub
-  # account, once an administrator has set the installation's GitHub App and the person has connected
-  # theirs; until then, and where they have not, as anybody does. It writes only to its project's
-  # repositories. An installation that has people in it keeps the default it has, so no update hands an
-  # agent its owner's account.
+  # common-sites and agent-github are policies the release ships, given to every installation and not
+  # declared below. A workspace under agent-github reaches github.com and api.github.com, and its git, gh
+  # and agents have its owner's GitHub account there, once an administrator has set the installation's
+  # GitHub App and the person has connected theirs; until then, and where they have not, as anybody does.
+  # They write only to its project's repositories.
   default_network_policies:
     - agent
     - agent-github
@@ -153,10 +154,10 @@ settings:
   logs_workspace_daily_mb: 100
 
 registration:
-  # open, whitelist or closed.
-  mode: whitelist
-  # Addresses and domains the whitelist admits. An entry with an @ is an address; without
-  # one, a domain. The whitelist also admits an address a team's admin invites to the team,
+  # open, allowlist or closed.
+  mode: allowlist
+  # Addresses and domains the allowlist admits. An entry with an @ is an address; without
+  # one, a domain. The allowlist also admits an address a team's admin invites to the team,
   # until the invitation is used or ends; closed admits nobody new, invited or not.
   emails:
     - acme.com
@@ -185,7 +186,7 @@ registration:
 # A workspace keeps what it started under; left out, the size adds none.
 # upatch_policies are the upatch policies its workspaces start with, by name, each one
 # upatch_policies below declares; only a shirudo size names one. A workspace keeps its own set,
-# which an administrator attaches a policy to or detaches one from; left out, it starts with none.
+# which a security admin attaches a policy to or detaches one from; left out, it starts with none.
 # The file proposes them and never writes them: a start makes the size with none, and the set is a
 # change an administrator applies in the dashboard, signed in, with their passkey.
 sizes:
@@ -232,10 +233,20 @@ sizes:
 # every address on some port (no destination, or 0.0.0.0/0); it refuses every other lookup, so a
 # rule of narrow CIDRs resolves nothing, and offline resolves nothing.
 #
-# A policy is as exact as DNS: an address serving several names is open to all of them once
-# one is allowed - unless the rule says verifySNI: true, which passes a TLS connection only when
-# its hello names one of the rule's names (TCP only, 443 where it names no port). That holds a
-# client that says which host it wants, not one that lies. See docs/network/README.md.
+# A connection goes by the name it says, on 443 and on 80: an address serving several names is open to
+# those a rule allows. That holds a client that says which host it wants, not one that lies. Any other
+# port, and UDP, is as exact as DNS: the address is open once one of its names is allowed. See
+# docs/network/README.md.
+#
+# A rule holds for every program of the workspace. inject sets headers on what is asked of its names,
+# each from a credential the workspace never holds, and cloud signs it as a principal of a cloud. The
+# runner's egress proxy opens a connection only where a rule sets one of these: such a rule is of exact
+# names, on HTTPS at 443. A team's secret, an identity's token and a cloud's role go with every
+# program's requests there; the owner's GitHub account, a model key and a subscription only with those
+# of git, gh and the agents, which ask for them: any other program's connection there goes on unread,
+# unless a secret, a token or a role is set on the site too, or the credential is limited to methods
+# or a path_prefix, which hold for every program. Any other connection goes through as the workspace
+# made it.
 network_policies:
   - name: agent
     rules:
@@ -246,8 +257,8 @@ network_policies:
         allow:
           - 140.82.112.0/20
   # Agents reach the model providers with the key their workspace's team gives (Team settings →
-  # Model keys, `spin team model-key set`): the runner's egress proxy stands in for each provider's API for
-  # the agent alone and sets the key; the workspace holds a placeholder. A team that gives no key
+  # Model keys, `spin team model-key set`): the runner's egress proxy stands in for each provider's API
+  # and sets the key on what an agent sends; the workspace holds a placeholder. A team that gives no key
   # has its agents' requests go on as they sent them, signed in workspace by workspace. A team's
   # gateway is one more rule naming its host, with the key as a bearer token.
   # Where the team gives no Anthropic key, a workspace its owner keeps alone has Claude Code use
@@ -256,43 +267,15 @@ network_policies:
   - name: models
     rules:
       - allowNames: [api.anthropic.com]
-        broker: true
-        principal: agent
         inject:
           - {header: x-api-key, model_key: anthropic}
           - {header: authorization, prefix: "Bearer ", subscription: anthropic}
       - allowNames: [api.openai.com]
-        broker: true
-        principal: agent
         inject: [{header: authorization, prefix: "Bearer ", model_key: openai}]
       # Codex on its owner's ChatGPT plan asks here and not the API.
       - allowNames: [chatgpt.com]
-        broker: true
-        principal: agent
         inject: [{header: authorization, prefix: "Bearer ", subscription: openai}]
-  # The usual package registries, for agents: an agent reaches nothing a policy does not broker for
-  # it, so a workspace that runs under web still has its agent refused npm install. Off until you
-  # take the comments away: it lets an agent send what it read to a registry that takes uploads, as
-  # any site it reaches does. Named in default_network_policies, or in a size's, it spares people
-  # allowing each registry in each workspace (`spin workspace site allow`). Nothing is injected: a
-  # private registry's token is a rule of its own, with inject.
-  # - name: agent-registries
-  #   rules:
-  #     - allowNames:
-  #         - registry.npmjs.org
-  #         - registry.yarnpkg.com
-  #         - pypi.org
-  #         - files.pythonhosted.org
-  #         - crates.io
-  #         - index.crates.io
-  #         - static.crates.io
-  #         - proxy.golang.org
-  #         - sum.golang.org
-  #         - rubygems.org
-  #         - repo.maven.apache.org
-  #       broker: true
-  #       principal: agent
-  # The web and nothing else, not even a ping: no address at all, so it composes with any other tag.
+  # The open web and nothing else, not even a ping, for a project that wants it: no address at all, so it composes with any other tag.
   - name: web
     rules:
       - ports:
@@ -302,7 +285,7 @@ network_policies:
   # Neither names a host nor reaches every address, so the host's resolver answers nothing for it:
   # under this alone, names resolve only through the workspace's own resolver.
   # Declared here and in no default: a person's ping to anywhere is refused until their workspace runs
-  # under this one, which the refusal on its Traffic page offers. An agent's always is.
+  # under this one, which the refusal on its Traffic page offers.
   - name: diagnostics
     rules:
       - allow: [1.1.1.1/32]
@@ -310,7 +293,7 @@ network_policies:
       - ports: [icmp]
 
 # Upatch policies, by name: named sets of upatches a shirudo workspace loads, and no other. A size
-# names the ones its workspaces start with (upatch_policies above); an administrator attaches one to
+# names the ones its workspaces start with (upatch_policies above); a security admin attaches one to
 # a shirudo workspace, or detaches it, in the dashboard. upatches are objects of machine's release,
 # by name; the seal, which every shirudo workspace's handoff loads, is never one. An upatch pulled
 # from a publisher's registry joins a policy in the dashboard, since it exists only once pulled.

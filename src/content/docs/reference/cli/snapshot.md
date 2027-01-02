@@ -20,7 +20,7 @@ Aliases:
   snapshot, snap
 
 Commands:
-  create   Snapshot a running workspace's disk
+  create   Snapshot a workspace's disk
   delete   Erase a snapshot
   diff     List what changed in a workspace's files between two snapshots
   list     List a workspace's snapshots, including those of disks it was restored away from
@@ -35,12 +35,12 @@ Use "spin snapshot [command] --help" for more information about a command.
 ## spin snapshot create
 
 ```
-Snapshot a running workspace's disk. The workspace is asked to write what it holds in
-memory to the disk first, so the snapshot has what was saved just before; then the runner seals the
-disk and uploads what changed since the last snapshot. The snapshot is usable once it is
-published, which this waits for unless --no-wait. If the workspace does not answer within a few
-seconds the snapshot is taken anyway, as a power cut would leave the disk; --with-memory keeps
-everything.
+Snapshot a workspace's disk, and wait until it is published and can be used. A running
+workspace is asked to write what it holds in memory to its disk first; one that does not answer
+within a few seconds is snapshotted as a power cut would leave it.
+
+A stopped or failed workspace is snapshotted too, and this says what the snapshot holds of its disk.
+It is refused while what was written last may be only on a runner that cannot upload it now.
 
 Usage:
   spin snapshot create <workspace> [flags]
@@ -50,9 +50,10 @@ Examples:
   spin snapshot create demo --note "before the upgrade" --no-wait
 
 Flags:
-      --no-wait       Return at once, without waiting until the snapshot is published
-      --note string   A note on the snapshot, as the snapshot list shows it
-      --with-memory   Keep the running processes too, so a restore resumes them
+      --from-published   Take the disk of a stopped or failed workspace as it is published, without what only its runner may have
+      --no-wait          Return at once, without waiting until the snapshot is published
+      --note string      A note on the snapshot, as the snapshot list shows it
+      --with-memory      Keep the running processes too, so a restore resumes them
 ```
 
 ## spin snapshot delete
@@ -128,6 +129,9 @@ its project to a team ('spin project move').
 
 A snapshot whose files hold what looks like credentials is not shared unless
 --acknowledge-findings says to: whoever it is shared with gets a copy of those files.
+
+A workspace made from it has none of your logins, but what you wrote as code in your shell's login
+files goes with it: read those first.
 
 Usage:
   spin snapshot share <snapshot-id> [email | user id] [flags]

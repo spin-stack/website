@@ -201,11 +201,11 @@
 		"area": "Workspaces",
 		"name": "The owner's shell, environment, VS Code settings, Taskfile and dotfiles reach the guest as they save them",
 		"state": "built",
-		"proof": "e2e:TestAWorkspacesOwnEnvironmentIsInItsOwnersLoginShell",
+		"proof": "e2e:TestAWorkspacesOwnNameAndEnvironmentAreInItsOwnersLoginShell",
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestTheOwnersSettingsArriveInTheGuest",
-			"go:internal/e2e.TestAWorkspacesOwnEnvironmentIsInItsOwnersLoginShell"
+			"go:internal/e2e.TestAWorkspacesOwnNameAndEnvironmentAreInItsOwnersLoginShell"
 		]
 	},
 	{
@@ -436,12 +436,12 @@
 	},
 	{
 		"area": "Network",
-		"name": "Brokered names: the runner's egress proxy stands in and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role",
+		"name": "Credentials on a request: where a network rule sets one, the runner's egress proxy opens the connection and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role",
 		"state": "built",
 		"proof": "cli:team secret set",
 		"note": "The team secret's value is read at the origin; the forge token, identity and cloud role injections have no test against the stack.",
 		"endToEnd": [
-			"go:internal/e2e.TestAPersonsRuleAndAnAgentsOnOneNameEachArriveWithTheirOwnInjection"
+			"go:internal/e2e.TestEveryProgramsRequestToASiteCarriesWhatEachRuleSetsThere"
 		]
 	},
 	{
@@ -457,7 +457,39 @@
 	},
 	{
 		"area": "Network",
-		"name": "Each request to a brokered name as the proxy read it, served or refused and why; and whether each injection's secret is the team's to give",
+		"name": "How much a workspace sent and received, by site and by day, for whoever reads its records",
+		"state": "built",
+		"proof": "rpc:spin.v1.WorkspaceService/ListWorkspaceSites",
+		"note": "",
+		"endToEndGap": "a workspace whose traffic reached the log store: the count is held by internal/logstore's tests against Quickwit"
+	},
+	{
+		"area": "Network",
+		"name": "How much a project's workspaces sent and received, by site and by day, for its admins, with no workspace, person or path",
+		"state": "built",
+		"proof": "rpc:spin.v1.ProjectService/ListProjectSites",
+		"note": "",
+		"endToEndGap": "a project with a workspace whose traffic reached the log store: the count is held by internal/logstore's tests against Quickwit"
+	},
+	{
+		"area": "Network",
+		"name": "How much a team's workspaces sent and received, by site and by day, for its admins, with no workspace, person or path, and no site of a workspace of no project",
+		"state": "built",
+		"proof": "rpc:spin.v1.TeamService/ListTeamSites",
+		"note": "",
+		"endToEndGap": "a team with a workspace whose traffic reached the log store: the count is held by internal/logstore's tests against Quickwit"
+	},
+	{
+		"area": "Network",
+		"name": "How much all the installation's workspaces sent and received, by site and by day, for its administrators and auditors, with no workspace, person or path",
+		"state": "built",
+		"proof": "rpc:spin.v1.LogService/ListInstallationSites",
+		"note": "",
+		"endToEndGap": "a workspace whose traffic reached the log store: the count is held by internal/logstore's tests against Quickwit"
+	},
+	{
+		"area": "Network",
+		"name": "Each request the egress proxy read, where a rule sets a credential, served or refused and why; and whether each injection's secret is the team's to give",
 		"state": "built",
 		"proof": "e2e:TestABrokeredRequestIsSeenAsTheProxyReadIt",
 		"note": "",
@@ -467,18 +499,18 @@
 	},
 	{
 		"area": "Network",
-		"name": "Each lookup refused and each brokered request, by who asked, found after the machine stops and across workspaces",
+		"name": "Each lookup refused and each request the egress proxy read, by who asked, found after the machine stops and across workspaces",
 		"state": "built",
 		"proof": "e2e:TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestAnAgentsRefusedLookupIsFoundByWhoAskedAfterItsMachineStops",
-			"go:internal/e2e.TestABrokeredNameForTheAgentIsTheAgentsAlone"
+			"go:internal/e2e.TestARuleHoldsForTheAgentAndForATerminal"
 		]
 	},
 	{
 		"area": "Network",
-		"name": "Refused lookups and brokered requests across the installation, by name, who asked and outcome, over a window; an agent's failed run that was refused says so and leads to its workspace's record",
+		"name": "Refused lookups and the requests the egress proxy read across the installation, by name, who asked and outcome, over a window; an agent's failed run that was refused says so and leads to its workspace's record",
 		"state": "built",
 		"proof": "rpc:spin.v1.LogService/CountEgress",
 		"note": "",
@@ -510,18 +542,18 @@
 	},
 	{
 		"area": "Network",
-		"name": "A brokered rule names whose it is, the agent's or the person's: one policy says what each may reach and with what",
+		"name": "A network policy is the whole workspace's: a site has one answer in a terminal, to the agent and in the desktop's browser, and what a rule sets goes on every program's requests, but for a forge's, a model's or a subscription's credential, which only what says its handle has",
 		"state": "built",
-		"proof": "e2e:TestABrokeredNameForTheAgentIsTheAgentsAlone",
+		"proof": "e2e:TestARuleHoldsForTheAgentAndForATerminal",
 		"note": "",
 		"endToEnd": [
-			"go:internal/e2e.TestAPersonsRuleAndAnAgentsOnOneNameEachArriveWithTheirOwnInjection",
-			"go:internal/e2e.TestABrokeredNameForTheAgentIsTheAgentsAlone"
+			"go:internal/e2e.TestEveryProgramsRequestToASiteCarriesWhatEachRuleSetsThere",
+			"go:internal/e2e.TestARuleHoldsForTheAgentAndForATerminal"
 		]
 	},
 	{
 		"area": "Network",
-		"name": "A WebSocket to a brokered name: its handshake under the rule's headers and scope, then bytes each way",
+		"name": "A WebSocket to a name a rule sets a header on: its handshake under the rule's headers and scope, then bytes each way",
 		"state": "built",
 		"proof": "e2e:TestAWebSocketToABrokeredNameIsCarriedAfterItsHandshake",
 		"note": "The rule's header on the handshake is not read at the origin: the lane's WebSocket echo answers frames, not headers.",
@@ -532,10 +564,10 @@
 	},
 	{
 		"area": "Network",
-		"name": "HTTP/2 to a brokered name, the proxy's ALPN the real host's: a rule's headers set stream by stream, gRPC's trailers both ways",
+		"name": "HTTP/2 to a name a rule sets a header on, the proxy's ALPN the real host's: a rule's headers set stream by stream, gRPC's trailers both ways",
 		"state": "built",
 		"proof": "e2e:TestHTTP2ToABrokeredNameIsTheRealHosts",
-		"note": "gRPC's trailers are egressproxy's h2 test against an origin of its own; the lane has no gRPC origin to reach.",
+		"note": "gRPC's trailers are egresssuite's, against an origin of its own; the lane has no gRPC origin to reach.",
 		"endToEnd": [
 			"go:internal/e2e.TestHTTP2ToABrokeredNameIsTheRealHosts",
 			"go:internal/e2e.TestEachStreamOfAnHTTP2ConnectionToABrokeredNameCarriesTheRulesHeader"
@@ -553,13 +585,13 @@
 	},
 	{
 		"area": "Network",
-		"name": "An agent the supervisor starts is marked, and reaches only brokered names",
+		"name": "What git, gh, Claude Code and Codex ask of the forge and the models says the workspace's handle, by which alone the host sets its owner's credentials",
 		"state": "built",
-		"proof": "e2e:TestARealWorkspaceMarksTheAgentItsSupervisorStarts",
+		"proof": "e2e:TestAPersonsSubscriptionIsSetOnlyOnTheirOwnAgentsRequests",
 		"note": "",
 		"endToEnd": [
-			"go:internal/e2e.TestAnAgentReachesOnlyBrokeredNames",
-			"go:internal/e2e.TestARealWorkspaceMarksTheAgentItsSupervisorStarts"
+			"go:internal/e2e.TestTheAgentReachesTheSitesThatATerminalDoes",
+			"go:internal/e2e.TestAPersonsSubscriptionIsSetOnlyOnTheirOwnAgentsRequests"
 		]
 	},
 	{
@@ -698,7 +730,7 @@
 		"name": "An agent UI: T3 Code in a workspace as its agent user, over the owner's SSH session - from `spin agent` on the person's computer, or in the dashboard's Agents, one client with every workspace of the person's as an environment, carried over a passkey's session",
 		"state": "built",
 		"proof": "cli:agent --port",
-		"note": "The lane has no provider credential: its agent opens on its team's key at hack/fakemodel beside the control plane, which accepted it. That fake answers a turn through the host's egress proxy in TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked; the tests that drive the agent's tasks and approvals have it answered by hack/fakemodel on the workspace's loopback, which a test holds and lets go turn by turn. The browser's test drives the page with a virtual authenticator, which no real passkey's maker vouches for.",
+		"note": "The lane has no provider credential: its agent opens on its team's key at hack/fakemodel beside the control plane, which accepted it. That fake answers a turn through the host's egress proxy in TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked; the tests that drive the agent's tasks and approvals have it answered by hack/fakemodel on the workspace's loopback, which a test holds and lets go turn by turn, and one of them has Codex run a command in its own sandbox. The browser's test drives the page with a virtual authenticator, which no real passkey's maker vouches for.",
 		"endToEnd": [
 			"go:internal/e2e.TestTheSupervisorRunsTheAgentForItsOwner",
 			"go:cmd/cli.TestE2E_TheAgentIsServedOnThisComputerWhileTheSessionIsOpen",
@@ -733,7 +765,7 @@
 		"name": "A person's own Claude subscription signs Claude Code in, in the workspaces they keep alone where the team gives no Anthropic key: the runner's egress proxy sets its token on the agent's requests, and no workspace holds it",
 		"state": "built",
 		"proof": "e2e:TestAPersonsSubscriptionIsSetOnlyOnTheirOwnAgentsRequests",
-		"note": "The lane has no Anthropic account: the token is checked with hack/fakemodel, and the proxy sets it on the echo gateway a policy brokers, where the request is seen as it arrived. The real check of a token against Anthropic is #2376.",
+		"note": "The lane has no Anthropic account: the token is checked with hack/fakemodel, and the proxy sets it on the echo gateway a policy names, where the request is seen as it arrived. The real check of a token against Anthropic is #2376.",
 		"endToEnd": [
 			"go:internal/e2e.TestAPersonsSubscriptionIsSetOnlyOnTheirOwnAgentsRequests",
 			"go:internal/e2e.TestASubscriptionAnthropicRefusesIsNotKept"
@@ -744,7 +776,7 @@
 		"name": "A person's own ChatGPT plan signs Codex in, in the workspaces they keep alone where the team gives no OpenAI key: the control plane holds and refreshes its tokens, one refresh at a time, the runner's egress proxy sets the access token on the agent's requests, and the workspace holds a placeholder auth.json",
 		"state": "built",
 		"proof": "e2e:TestCodexTakesAPersonsChatGPTPlanThroughTheProxy",
-		"note": "The lane has no ChatGPT account: the plan is checked at the echo, which stands in for chatgpt.com under a policy that brokers it, and refreshed at hack/fakemodel, which rotates a refresh token and refuses one it rotated or one with spin-fake-refused in it. Codex sends a turn only once the backend answers its workspace routing discovery, which the echo cannot, so the lane sees what Codex sends as a turn starts and not the turn; that the turn follows openai_base_url to the plan's URL is the guest's unit tests'. That two workspaces asking at once refresh once is the unit tests'.",
+		"note": "The lane has no ChatGPT account: the plan is checked at the echo, which stands in for chatgpt.com under a policy that sets it, and refreshed at hack/fakemodel, which rotates a refresh token and refuses one it rotated or one with spin-fake-refused in it. Codex sends a turn only once the backend answers its workspace routing discovery, which the echo cannot, so the lane sees what Codex sends as a turn starts and not the turn; that the turn follows openai_base_url to the plan's URL is the guest's unit tests'. That two workspaces asking at once refresh once is the unit tests'.",
 		"endToEnd": [
 			"go:internal/e2e.TestCodexTakesAPersonsChatGPTPlanThroughTheProxy",
 			"go:internal/e2e.TestAPersonsChatGPTPlanIsRefreshedWhileTheAgentWorks",
@@ -756,7 +788,7 @@
 		"name": "A team's own model key is the credential of Claude Code and Codex: the runner's egress proxy sets it on the agent's requests to the provider or the team's gateway, and the workspace holds a placeholder",
 		"state": "built",
 		"proof": "rpc:spin.v1.TeamService/SetModelKey",
-		"note": "Where a brokered rule of the installation's injects the provider's model_key. The lane's provider is hack/fakemodel beside the stack, at model.test: Claude Code's turn reaches it through the egress proxy with the team's key, and is refused once the fake refuses that key. A gateway's bearer token, and Codex's configuration, are the unit tests'.",
+		"note": "Where a rule of the installation's injects the provider's model_key. The lane's provider is hack/fakemodel beside the stack, at model.test: Claude Code's turn reaches it through the egress proxy with the team's key, and is refused once the fake refuses that key. A gateway's bearer token, and Codex's configuration, are the unit tests'.",
 		"endToEnd": [
 			"go:internal/e2e.TestAnAgentsTurnReachesItsProviderThroughTheProxyOnTheKeyItChecked"
 		]
@@ -809,7 +841,7 @@
 		"proof": "rpc:spin.v1.AdminService/CreateSize",
 		"note": "The create's refusal while the installation has no bootstrap, and placement on a runner that holds one, are the workspace server's test against the database: the e2e stack's one runner holds the bootstrap from the control plane's start.",
 		"endToEnd": [
-			"go:internal/e2e.TestAShirudoWorkspaceRunsItsInstallationsSealAndItsRootCannotMoveTheMark",
+			"go:internal/e2e.TestAShirudoWorkspaceRunsItsInstallationsSeal",
 			"go:internal/e2e.TestTheControlPlaneMakesItsHostsShirudoBootstrapOnceAndNoKeyLeavesIt"
 		]
 	},
@@ -825,7 +857,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "An administrator loads a kernel patch into a running shirudo workspace, with their passkey and no reboot: they attach an upatch policy, the installation signs the policy's upatches onto that workspace's own append-only upatch tree, the workspace reads its own tree and no other from the installation's registry, and a detach unloads them again and refuses them to that workspace for good",
+		"name": "A security admin loads a kernel patch into a running shirudo workspace, with their passkey and no reboot: they attach an upatch policy, the installation signs the policy's upatches onto that workspace's own append-only upatch tree, the workspace reads its own tree and no other from the installation's registry, and a detach unloads them again and refuses them to that workspace for good",
 		"state": "built",
 		"proof": "rpc:spin.v1.AdminService/AttachUpatchPolicy",
 		"note": "What a workspace says it loaded is each supervisor's own report and is taken as no more (spin-stack/spin#2043 R17): guest root can stop its supervisor or withhold a load, so the record reads stale rather than a workspace that loaded nothing. Only attestation evidence stops a workspace's agents. The reconcile of a workspace's tree is internal/controlplane/shirudo's test against the database with the tools stood in for, and the signing and publishing of one operation is internal/controlplane/upatchregistry's test against the real bpm client.",
@@ -838,7 +870,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "An administrator adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its key for that publisher and serves it from the trees of the workspaces whose policies name it, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or grant what a security decision refuses, and a name the installation's own upatches hold are refused",
+		"name": "A security admin adds a kernel patch the release does not carry: they pin a publisher's registry by the certificates the publisher signs with, pull one version by its digests with their passkey, and the installation signs it again with its key for that publisher and serves it from the trees of the workspaces whose policies name it, so no workspace reaches the publisher; a package another key signed, one that could act on a packet or grant what a security decision refuses, and a name the installation's own upatches hold are refused",
 		"state": "built",
 		"proof": "rpc:spin.v1.AdminService/PullUpatch",
 		"note": "The publisher is the lane's own: hack/fakeregistry in the control plane's container, with a key the test makes, stopped before the attach so the workspace loads it with the publisher gone. Its lsm upatch, named by a policy of its own, is pinned at file_open in the guest, refuses the one task it names there, and stays attached while the workspace's tree loads and unloads another. Every rule of the import policy is internal/controlplane/publishers' test.",
@@ -879,6 +911,14 @@
 	},
 	{
 		"area": "Workspaces",
+		"name": "A task sent to a project that comes to a workspace where a chat works, or worked, has a checkout and a branch there of its own, and so a pull request of its own: from what the workspace's ref is by then, with the project's create step run in it before the agent starts, unless the task was sent from inside a workspace, and what went wrong with either said on the task; one sent to a workspace by its name goes on with the work in its checkout",
+		"state": "built",
+		"proof": "rpc:spin.v1.TaskService/StartTask",
+		"note": "",
+		"endToEndGap": "no lane sends a workspace a second task: which one has a checkout of its own is workspaceserver's test against the database, where it starts the guest's against a real git, and the create in it, which leaves the workspace's checkout as it was, the seal lane's as root"
+	},
+	{
+		"area": "Workspaces",
 		"name": "A finished task is found once its workspace is erased: its project's page lists the person's own closed tasks under Past work, and search finds any of their tasks by a word of its title",
 		"state": "built",
 		"proof": "rpc:spin.v1.TaskService/ListTasks",
@@ -897,7 +937,7 @@
 	},
 	{
 		"area": "Workspaces",
-		"name": "The agent's home is a directory of its workspace's disk, the agent's own: its chats and sessions are kept across a stop and a start as the disk is, and erased with it",
+		"name": "The agent's home is its person's, a directory of their workspace's disk: its chats and sessions are kept across a stop and a start as the disk is, and erased with it",
 		"state": "built",
 		"proof": "e2e:TestAnAgentsHomeIsOnItsWorkspacesDisk",
 		"note": "Keeping the chats past the workspace is spin#4030.",
@@ -943,6 +983,16 @@
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestAnAgentDrivesAWorkspaceThroughTheMCPURLOnADelegatedKey"
+		]
+	},
+	{
+		"area": "Access",
+		"name": "An app or an agent gives an agent a task through `spin mcp` and the MCP URL, follows it and reads how it ended: the projects its key reaches, a task on one or in a workspace, where it is and what it waits for, what happened to it, and its done - a call sent again under the request id of the first makes no second task",
+		"state": "built",
+		"proof": "e2e:TestAnAppGivesAnAgentATaskThroughTheMCPURL",
+		"note": "",
+		"endToEnd": [
+			"go:internal/e2e.TestAnAppGivesAnAgentATaskThroughTheMCPURL"
 		]
 	},
 	{
@@ -1071,13 +1121,13 @@
 	},
 	{
 		"area": "Administration",
-		"name": "The egress proxy's brokered rules - the names it stands in for, for whom, and the header it sets from which credential - edited by an administrator in Admin → Network or with `spin admin policy set`, each saying the credential it sets, whether the provider took it, and who runs under it",
+		"name": "Network rules that set a credential - on which names, and which header from which credential - edited by an administrator in Admin → Network or with `spin admin policy set`, each saying the credential it sets, whether the provider took it, and who runs under it",
 		"state": "built",
 		"proof": "cli:admin policy set",
 		"note": "Hosts take the rule with the rest of the policies on their next heartbeat. The lane's origin is httpbin.org, which echoes the header the proxy set: hack/fakemodel is on the node, which no machine reaches.",
 		"endToEnd": [
 			"go:internal/e2e.TestABrokeredRuleAnAdministratorAddsIsWhatAnAgentUnderItReachesWithItsTeamsKey",
-			"pw:brokered-rules.spec.ts:an admin brokers a name for the agent with the team's model key, and a save keeps it brokered"
+			"pw:credential-rules.spec.ts:an admin sets the team's model key on the requests to a name, and a save keeps it"
 		]
 	},
 	{
@@ -1186,7 +1236,7 @@
 		"area": "Administration",
 		"name": "What the kernel protection of the workspaces' machines refused, across the installation: added up by workspace, reason, source or owner, those still held first with what releases them, each count of a workspace's whole boot, and each reading audited",
 		"state": "built",
-		"proof": "cli:admin refusals list",
+		"proof": "cli:admin kernel refusals list",
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestTheMachineGuardQuarantinesAnAgentsKernelEscapeHatches",
@@ -1195,7 +1245,15 @@
 	},
 	{
 		"area": "Administration",
-		"name": "Runners: registration tokens, drain, activate, revoke, and a policy per host",
+		"name": "Kernel protection in one place: who is held and whose proof failed, all that a release is decided on, what is known of the kernel of every workspace, the kernel policies and their publishers",
+		"state": "built",
+		"proof": "cli:admin kernel status",
+		"note": "",
+		"endToEndGap": "no lane asks these of a real machine: what holds a workspace and what proves one are the lanes' of its refusals and its proof, and each RPC is tested against the database (adminsettingsserver's and workspaceserver's tests)"
+	},
+	{
+		"area": "Administration",
+		"name": "Runners: registration tokens, cordon, drain, activate, revoke, and a policy per host",
 		"state": "built",
 		"proof": "cli:admin runner drain",
 		"note": "",
@@ -1250,16 +1308,6 @@
 		"note": "",
 		"endToEnd": [
 			"go:internal/e2e.TestHostsAMachineAtRiskSuspendsWhatNobodyUsesBeforeAnyReclaim"
-		]
-	},
-	{
-		"area": "Administration",
-		"name": "A writeback bound per host, measured on that host before it is taken",
-		"state": "built",
-		"proof": "e2e:TestCustomWritebackValuesAreMeasuredOnTheRunner",
-		"note": "",
-		"endToEnd": [
-			"go:internal/e2e.TestCustomWritebackValuesAreMeasuredOnTheRunner"
 		]
 	},
 	{

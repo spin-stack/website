@@ -1,7 +1,7 @@
 ---
 title: "TeamService"
 metaTitle: "TeamService: procedures and fields | Spinbox API"
-description: "spin.v1.TeamService, 40 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.TeamService, 41 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -469,6 +469,26 @@ What each role of a team allows, owner first: the table every handler of this se
 |---|---|---|
 | `roles` | list of [TeamRoleVerbs](/reference/api/types/#teamroleverbs) |  |
 
+## ListTeamSites
+
+`POST /spin.v1.TeamService/ListTeamSites`
+
+How much the team's workspaces sent and received in a window, by site and by day, for the team's admins, as GetTeamCosts answers it; a team below this one is not counted in it. Of a workspace with no project its owner alone reads which sites it used, so those are in the total, the days and the rest, and in no site. The audit log records a reading by somebody who is not in the team.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `teamId` | string |  |
+| `from` | `Timestamp` | The window, up to now where it names no end and seven days long where it names no start. At most 31 days. |
+| `to` | `Timestamp` |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `sums` | [TrafficSums](/reference/api/types/#trafficsums) | Of what the log store has, which comes to it a minute or two after the workspace did it. |
+
 ## ListTeams
 
 `POST /spin.v1.TeamService/ListTeams`
@@ -541,7 +561,7 @@ No fields: `{}`.
 
 `POST /spin.v1.TeamService/SetModelKey`
 
-A team's model keys: the key its workspaces' agents reach a model provider with, so Claude Code and Codex run without signing in workspace by workspace. The host's egress proxy sets it on the agent's requests where a brokered rule injects the provider's model_key; the workspace is told only the URL. Set and deleted by the team's admins, listed to its members with the key a team above gives where the team gives none; a key is never answered with again. A key is asked of its provider before it is kept: one the provider refuses is not kept, and one it could not be asked of is kept with why. CheckModelKey asks again.
+A team's model keys: the key its workspaces' agents reach a model provider with, so Claude Code and Codex run without signing in workspace by workspace. The host's egress proxy sets it on the agent's requests where a rule injects the provider's model_key; the workspace is told only the URL. Set and deleted by the team's admins, listed to its members with the key a team above gives where the team gives none; a key is never answered with again. A key is asked of its provider before it is kept: one the provider refuses is not kept, and one it could not be asked of is kept with why. CheckModelKey asks again.
 
 **Request**
 
@@ -562,7 +582,7 @@ A team's model keys: the key its workspaces' agents reach a model provider with,
 
 `POST /spin.v1.TeamService/SetNetworkPolicy`
 
-A team's egress policies: named, and only allowing - no rule brokers - for the workspaces of the team and the teams below it. Set and deleted by its admins where the installation lets teams declare them (team_network_policies); listed by WorkspaceService.ListNetworkPolicies.
+A team's egress policies: named, and only allowing - no rule sets a credential - for the workspaces of the team and the teams below it. Set and deleted by its admins where the installation lets teams declare them (team_network_policies); listed by WorkspaceService.ListNetworkPolicies.
 
 **Request**
 
@@ -582,7 +602,7 @@ A team's egress policies: named, and only allowing - no rule brokers - for the w
 
 `POST /spin.v1.TeamService/SetSecret`
 
-A team's secrets: what a brokered network rule has the host's egress proxy add to a request, so a workspace of the team uses a key it never holds. Set and deleted by the team's admins, listed by name to its members with the one a team above gives where the team gives none; a value is never answered with again.
+A team's secrets: what a network rule has the host's egress proxy add to a request, so a workspace of the team uses a key it never holds. Set and deleted by the team's admins, listed by name to its members with the one a team above gives where the team gives none; a value is never answered with again.
 
 **Request**
 
@@ -591,7 +611,7 @@ A team's secrets: what a brokered network rule has the host's egress proxy add t
 | `teamId` | string |  |
 | `name` | string | Lower-case letters, digits and dashes, starting with a letter; what a rule names it by. |
 | `value` | string | At most 8 KiB of visible ASCII. Replaces what the name held. |
-| `hosts` | list of string | The exact names the secret may be sent to, 1 to 16: a brokered rule that injects it and names any other host is refused it. |
+| `hosts` | list of string | The exact names the secret may be sent to, 1 to 16: a rule that injects it and names any other host is refused it. |
 | `ref` | string | In place of value: the ARN of a Secrets Manager secret or a Parameter Store parameter the team keeps it in, read as the team (the setting team_secrets_role) now and whenever a host asks for it. |
 
 **Response**

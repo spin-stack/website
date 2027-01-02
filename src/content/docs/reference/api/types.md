@@ -152,15 +152,16 @@ One of: `AGENT_RUN_STATE_UNSPECIFIED`, `AGENT_RUN_STATE_NONE`, `AGENT_RUN_STATE_
 
 ## AgentSite
 
-AgentSite is a site a workspace's agent is allowed over HTTPS, and where that was stated.
+AgentSite is a site a workspace is allowed, and where that was stated (AllowAgentSiteRequest).
 
 | Field | Type | What it is |
 |---|---|---|
 | `name` | string |  |
 | `levels` | list of [RuleLevel](/reference/api/types/#rulelevel) | Every level that allows it. It is taken back where it was allowed: the workspace's is the workspace's to take back, the project's the project's. |
-| `inForce` | boolean | Whether the workspace's machine lets its agent reach it now, as its runner says. Allowed and not in force is a change its runner has not taken yet, or a site its policies do not reach. |
+| `inForce` | boolean | Whether the workspace's machine lets it be reached now, as its runner says. Allowed and not in force is a change its runner has not taken yet, or a site its policies do not reach. |
 | `why` | string | Why it is not in force, in words; empty where it is. |
 | `teams` | list of string | Where levels has TEAM, the paths of the teams that state it: its own, or ones above it. |
+| `allowable` | boolean | Of one in elsewhere, whether the workspace itself may be allowed it (AllowAgentSite). |
 
 ## AgentStep
 
@@ -234,6 +235,16 @@ Allowed email/domain entry
 Allowed email type enum - `ALLOWED_EMAIL_TYPE_EMAIL`: Exact email address match - `ALLOWED_EMAIL_TYPE_DOMAIN`: Domain suffix match (@domain.com)
 
 One of: `ALLOWED_EMAIL_TYPE_UNSPECIFIED`, `ALLOWED_EMAIL_TYPE_EMAIL`, `ALLOWED_EMAIL_TYPE_DOMAIN`.
+
+## AppliedKernelPolicy
+
+AppliedKernelPolicy is one kernel policy (UpatchPolicy) a workspace runs under. Its upatches, and the builds, signers and registries they come from, are an administrator's to read (WorkspaceUpatches).
+
+| Field | Type | What it is |
+|---|---|---|
+| `name` | string |  |
+| `description` | string | What it stops, in the words of the security administrator who wrote it; empty where they wrote none. |
+| `state` | [KernelPolicyState](/reference/api/types/#kernelpolicystate) |  |
 
 ## AuditEntry
 
@@ -319,7 +330,7 @@ No fields: `{}`.
 
 ## CloudAccess
 
-CloudAccess is a principal on a cloud a brokered rule's requests are authorized as.
+CloudAccess is a principal on a cloud that a rule has requests authorized as.
 
 | Field | Type | What it is |
 |---|---|---|
@@ -347,7 +358,7 @@ One thing the config file says differently from the installation.
 | `installationHas` | string | What the installation has, the same way; empty where it has none. |
 | `says` | string | The file's declaration this change is about, sent back as it came: a decision about one the file has changed since is refused rather than taken as about the newer one. |
 | `since` | `Timestamp` | When the file started saying it. |
-| `permission` | [InstancePermission](/reference/api/types/#instancepermission) | What deciding it asks of an instance role beside CONFIGURE, which DecideConfigChange asks: a setting's own permission, SECURE for a policy, OPERATE for the rest. |
+| `permissions` | list of [InstancePermission](/reference/api/types/#instancepermission) | What deciding it asks of the caller's instance roles beside CONFIGURE, which DecideConfigChange asks, every one of them: a setting's own permission, SECURE for a network policy or an upatch policy, OPERATE for the rest. A size asks SECURE where its upatch policies change, and OPERATE where anything else of it does. |
 | `stepUpSubject` | string | The subject of the PASSKEY_PURPOSE_UPATCH_POLICY step-up that applying it asks, the one the same write by hand asks: a size whose upatch policies it changes, an upatch policy whose upatches it changes. Empty where applying it changes nothing a workspace loads and asks none. |
 
 ## ConfigItemKind
@@ -391,6 +402,19 @@ What was caused in a month of the cloud's bill, as the installation shares it ou
 | `receivedBytes` | string (int64) |  |
 | `forwardedBytes` | string (int64) |  |
 
+## CoveredWorkspace
+
+CoveredWorkspace is one workspace that is not deleted, and what is known of its kernel.
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [RefusedWorkspace](/reference/api/types/#refusedworkspace) |  |
+| `coverage` | [KernelCoverage](/reference/api/types/#kernelcoverage) |  |
+| `since` | `Timestamp` | Since when that is so: FAILED and STALE, when its proof last held, or when this run began where none ever did; PROVED, when it was proved last; NOT_ASKED and NOT_RUNNING, when it came up or stopped. Absent for a Plain one. |
+| `reason` | string | FAILED: what happened, in a sentence, and what the verifier said, whole, as WorkspaceAttestation.reason and detail. |
+| `detail` | string |  |
+| `policies` | list of [WorkspaceKernelPolicy](/reference/api/types/#workspacekernelpolicy) | The kernel policies attached to it, by name. |
+
 ## CpuUsagePoint
 
 CpuUsagePoint is the cores the machine used over a step, on average, against what it held: held_cores attached, lent ones included; cpu_cores its own; max_cpu_cores what it may be lent.
@@ -402,6 +426,13 @@ CpuUsagePoint is the cores the machine used over a step, on average, against wha
 | `heldCores` | integer (int32) |  |
 | `cpuCores` | integer (int32) |  |
 | `maxCpuCores` | integer (int32) |  |
+
+## DayTraffic
+
+| Field | Type | What it is |
+|---|---|---|
+| `day` | `Timestamp` | The day's start, in UTC. |
+| `sum` | [TrafficSum](/reference/api/types/#trafficsum) |  |
 
 ## DeletedWorkspace
 
@@ -432,7 +463,7 @@ One of: `DELETION_FATE_UNSPECIFIED`, `DELETION_FATE_ERASED`, `DELETION_FATE_TRAS
 
 ## DepartureFate
 
-DepartureFate is what taking a host out does to one workspace on it. - `DEPARTURE_FATE_MOVES`: Suspended with its memory and resumed on another runner with room. - `DEPARTURE_FATE_STAYS`: Keeps its place on this runner: a drain moves only what runs. - `DEPARTURE_FATE_LOSES_PLACE`: Suspended at a published snapshot: its disk is let go of here, and its next start is on another runner, from what it published. - `DEPARTURE_FATE_HOLDS`: It keeps the host: the removal is refused while it is here. A group's machine is held by a disk only here, until it is stopped, which publishes it, or moved; a revoked host by any workspace that names it. - `DEPARTURE_FATE_STOPS`: Its disk is only here and is left here: it runs again only once recovered onto another runner, giving up what this one had not published.
+DepartureFate is what taking a host out does to one workspace on it. - `DEPARTURE_FATE_MOVES`: Suspended with its memory and resumed on another runner with room. - `DEPARTURE_FATE_STAYS`: Keeps its place: a drain moves only what runs on this runner. - `DEPARTURE_FATE_LOSES_PLACE`: Suspended at a published snapshot: its disk is let go of here, and its next start is on another runner, from what it published. - `DEPARTURE_FATE_HOLDS`: It keeps the host: the removal is refused while it is here. A group's machine is held by a disk only here, until it is stopped, which publishes it, or moved; a revoked host by any workspace that names it. - `DEPARTURE_FATE_STOPS`: Its disk is only here and is left here: it runs again only once recovered onto another runner, giving up what this one had not published.
 
 One of: `DEPARTURE_FATE_UNSPECIFIED`, `DEPARTURE_FATE_MOVES`, `DEPARTURE_FATE_STAYS`, `DEPARTURE_FATE_LOSES_PLACE`, `DEPARTURE_FATE_HOLDS`, `DEPARTURE_FATE_STOPS`.
 
@@ -610,6 +641,23 @@ DesktopWindow is a window a person sees on the desktop, as its program says it i
 
 One of: `DEVICE_LOGIN_STATUS_UNSPECIFIED`, `DEVICE_LOGIN_STATUS_PENDING`, `DEVICE_LOGIN_STATUS_COMPLETE`, `DEVICE_LOGIN_STATUS_EXPIRED`, `DEVICE_LOGIN_STATUS_DENIED`.
 
+## DiskHeld
+
+DiskHeld is what a snapshot of a stopped or failed workspace holds of its disk.
+
+| Field | Type | What it is |
+|---|---|---|
+| `holds` | [DiskHolds](/reference/api/types/#diskholds) |  |
+| `publishedAt` | `Timestamp` | When the newest of what it holds was sealed to be published. |
+| `missingBytes` | string (int64) | What its runner last said it alone has of the disk, which is not in the snapshot: more than 0 where holds is DISK_HOLDS_PUBLISHED. |
+| `notShutDown` | boolean | The workspace did not shut down in order, or is not known to have: what it had open is as a power cut leaves it, and its file system repairs itself at the next boot. |
+
+## DiskHolds
+
+- `DISK_HOLDS_ALL`: Everything the workspace wrote to it. - `DISK_HOLDS_PUBLISHED`: What was published. Its runner said it has more, DiskHeld.missing_bytes of it. - `DISK_HOLDS_UNKNOWN`: What was published. Whether the workspace wrote more is not known.
+
+One of: `DISK_HOLDS_UNSPECIFIED`, `DISK_HOLDS_ALL`, `DISK_HOLDS_PUBLISHED`, `DISK_HOLDS_UNKNOWN`.
+
 ## DotfilesConfig
 
 | Field | Type | What it is |
@@ -624,10 +672,10 @@ EgressCount is how many of the window's egress lines said one thing.
 
 | Field | Type | What it is |
 |---|---|---|
-| `kind` | string | "lookup", a name the resolver did not answer as asked, or "brokered", a request the egress proxy read for a name a policy brokers. |
+| `kind` | string | "lookup", a name the resolver did not answer as asked, or "brokered", a request the egress proxy read for a name a policy sets something on. |
 | `name` | string |  |
 | `principal` | string | Who asked: "user" or "agent". |
-| `outcome` | string | A lookup's: refused, filtered, upstream_failed or malformed. A brokered request's: served, or why the proxy refused it (credentials, scope, ...). |
+| `outcome` | string | A lookup's: refused, filtered, upstream_failed or malformed. A request's: served, or why the proxy refused it (credentials, scope, ...). |
 | `count` | string (int64) |  |
 | `workspaceIds` | list of string | Up to five of the workspaces it was counted in, the most counted first. |
 
@@ -648,6 +696,16 @@ EmailSettings is the SMTP server the installation sends its notifications throug
 What EnsureAgentWorkspace and StartTask did to have a workspace to answer with. - `ENSURE_OUTCOME_REUSED`: One of the caller's that runs or is on its way up. - `ENSURE_OUTCOME_RESUMED`: The newest of the caller's that was stopped, started again. - `ENSURE_OUTCOME_CREATED`: A new one, made as CreateWorkspace makes a project's.
 
 One of: `ENSURE_OUTCOME_UNSPECIFIED`, `ENSURE_OUTCOME_REUSED`, `ENSURE_OUTCOME_RESUMED`, `ENSURE_OUTCOME_CREATED`.
+
+## ErasedWorkspace
+
+ErasedWorkspace is a workspace that is gone, with its disk.
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string |  |
+| `name` | string | The name it had; another workspace may have taken it since. |
+| `erasure` | [WorkspaceErasure](/reference/api/types/#workspaceerasure) |  |
 
 ## ExposedPort
 
@@ -765,6 +823,7 @@ One host class's group, as the control plane last saw it.
 | `onDemandUntil` | `Timestamp` | Set while a spot class's group starts on-demand machines because the cloud refused it spot (HostClass.fallback_on_demand): until this, and spot again after. Its class still says spot. |
 | `connected` | integer (int32) | The class's hosts connected now, which lags desired by a machine's boot. Of this class only: every connected host counted against what the classes asked for read "1 of 1 runners connected" under a list of two, and counted a host no group launched as one a group did. |
 | `buffer` | integer (int32) | How many workspaces of room the class kept free at the last pass (HostClass.buffer). What keeps a runner up that nothing runs on. |
+| `room` | [RunnerRoom](/reference/api/types/#runnerroom) | What an administrator is asked about the class while an update of it goes on; unset for nothing. |
 
 ## FleetHostVersion
 
@@ -873,7 +932,7 @@ HealthCheck is one part of the installation as the control plane knows it.
 | `status` | [HealthStatus](/reference/api/types/#healthstatus) |  |
 | `reason` | string | reason says in a line what was found, OK or not. |
 | `knownAt` | `Timestamp` | known_at is when what decided the status was so: the moment it was asked for a part asked now, the collector's last report, the last WAL file archived or failed, a failed job's run. |
-| `problems` | list of [Problem](/reference/api/types/#problem) | What is wrong in this part, each on its own: one per host, one per job, one for a part that is a single thing. Empty while the part is OK. At most 20 are listed, the worst first; problem_count is how many there are. |
+| `problems` | list of [Problem](/reference/api/types/#problem) | What is wrong in this part, each on its own: one per host, one per job, one per workspace that is held, one for a part that is a single thing. Empty while the part is OK. At most 20 are listed, the worst first; problem_count is how many there are. |
 | `problemCount` | integer (int32) |  |
 
 ## HealthCheckResult
@@ -887,7 +946,7 @@ HealthCheck is one part of the installation as the control plane knows it.
 
 ## HealthPart
 
-HealthPart is which part of the installation a check is of. - `HEALTH_PART_DATABASE`: The control plane's database answers a query. - `HEALTH_PART_DATABASE_ARCHIVE`: The database's continuous archive keeps up: its last WAL file sent and how many wait. Its base backups are taken by a timer outside the control plane, which records nothing it can read. - `HEALTH_PART_LOG_STORE`: The log store (Quickwit) beside the control plane answers that it is ready. - `HEALTH_PART_COLLECTOR`: The collector sends what it is given: spans to the trace store, samples to the metric store (GetTelemetryStatus). It is what says whether the metric store takes writes - the control plane is not one of the metric store's readers. - `HEALTH_PART_JOBS`: The control plane's periodic work: a job whose last run failed (ListJobs). - `HEALTH_PART_HOSTS`: The hosts registered and not taken out of the fleet: those whose command stream is not up, and those that answer and fail a check of their own (HostCheck). - `HEALTH_PART_WAITING_WORKSPACES`: Workspaces waiting for a runner, across the whole fleet. - `HEALTH_PART_CONFIG_FILE`: What the installation's config file says differently and nobody has applied or kept current (ListConfigChanges). - `HEALTH_PART_HOST_VERSIONS`: The releases the hosts of HOSTS run: a host on one this control plane does not serve (GetFleetVersions' supported) is refused at its next registration. - `HEALTH_PART_HOST_LAUNCHES`: The groups the autoscaler sizes: a host class whose group its cloud would not start a machine of, in the cloud's own words (GetFleet's launch_failure). Left out where no fleet is sized. - `HEALTH_PART_FAILED_WORKSPACES`: Workspaces that failed: the control plane stopped trying to bring each to the state it was asked for, and it stays so until its owner starts it again or an administrator recovers it. Only a failure the installation caused is a problem: one for all of them, its impact the workspaces (failed_workspaces). One that what ran inside the guest caused, a kernel panic, is counted in the reason and leaves the part OK. - `HEALTH_PART_NEW_WORKSPACES`: Whether a workspace made now can be given what it needs: the base image and each extension of a start are published, and the runners of this release take their signatures. Whether a runner is there to start it on is HEALTH_PART_HOSTS. Degraded while one is being published, or where the store does not answer; failed where one is not there until somebody acts. Left out where the control plane has no store. - `HEALTH_PART_HELD_WORKSPACES`: Workspaces the installation holds because their machine's guard refused what they attempted (Workspace.quarantined_for), which nobody has released yet: only a security administrator ends one. One an administrator put in quarantine is a decision already made, and is not counted. - `HEALTH_PART_ATTESTATIONS`: Running workspaces whose newest attestation did not hold: their agents are refused and the rest of each works. And workspaces, running or not, whose kernel protection's log is near the most that can be read of it, past which no attestation of theirs holds and none starts from its disk. Left out where no running workspace has a kernel to prove and no log is near. - `HEALTH_PART_EMAIL`: The mail server the installation sends through (GetEmailSettings): degraded while none is set up, since an invitation and a notice are then mailed to nobody and nothing else says so. It says that one is set up and not that it takes the mail: what a server refuses is in the log and in what the notifications job says of each run.
+HealthPart is which part of the installation a check is of. - `HEALTH_PART_DATABASE`: The control plane's database answers a query. Degraded where it was put back to an earlier moment, which ended every registration token that was open: a problem for each, until it is revoked or would have run out. - `HEALTH_PART_DATABASE_ARCHIVE`: The database's continuous archive keeps up: its last WAL file sent and how many wait. Its base backups are taken by a timer outside the control plane, which records nothing it can read. - `HEALTH_PART_LOG_STORE`: The log store (Quickwit) beside the control plane answers that it is ready. - `HEALTH_PART_COLLECTOR`: The collector sends what it is given: spans to the trace store, samples to the metric store (GetTelemetryStatus). It is what says whether the metric store takes writes - the control plane is not one of the metric store's readers. - `HEALTH_PART_JOBS`: The control plane's periodic work: a job whose last run failed (ListJobs). - `HEALTH_PART_HOSTS`: The hosts registered and not taken out of the fleet: those whose command stream is not up, those that said that their machine goes and are here past the time it had, and those that answer and fail a check of their own (HostCheck). - `HEALTH_PART_WAITING_WORKSPACES`: Workspaces waiting for a runner, across the whole fleet. - `HEALTH_PART_CONFIG_FILE`: What the installation's config file says differently and nobody has applied or kept current (ListConfigChanges). - `HEALTH_PART_HOST_VERSIONS`: The releases the hosts of HOSTS run: a host on one this control plane does not serve (GetFleetVersions' supported) is refused at its next registration. - `HEALTH_PART_HOST_LAUNCHES`: The groups the autoscaler sizes: a host class whose group its cloud would not start a machine of, in the cloud's own words (GetFleet's launch_failure), or whose machines start and no runner joins from. Left out where no fleet is sized. - `HEALTH_PART_FAILED_WORKSPACES`: Workspaces that failed: the control plane stopped trying to bring each to the state it was asked for, and it stays so until its owner starts it again or an administrator recovers it. Only a failure the installation caused is a problem: one for all of them, its impact the workspaces (failed_workspaces). One that what ran inside the guest caused, a kernel panic, is counted in the reason and leaves the part OK. - `HEALTH_PART_NEW_WORKSPACES`: Whether a workspace made now can be given what it needs: the base image and each extension of a start are published, and the runners of this release take their signatures. Whether a runner is there to start it on is HEALTH_PART_HOSTS. Degraded while one is being published, or where the store does not answer; failed where one is not there until somebody acts. Left out where the control plane has no store. - `HEALTH_PART_HELD_WORKSPACES`: Workspaces the installation holds because their machine's guard refused what they attempted (Workspace.quarantined_for), which nobody has released yet: only a security administrator ends one. One an administrator put in quarantine is a decision already made, and is not counted. - `HEALTH_PART_ATTESTATIONS`: Running workspaces whose newest attestation did not hold: their agents are refused and the rest of each works. And workspaces, running or not, whose kernel protection's log is near the most that can be read of it, past which no attestation of theirs holds and none starts from its disk. Left out where no running workspace has a kernel to prove and no log is near. - `HEALTH_PART_EMAIL`: The mail server the installation sends through (GetEmailSettings): degraded while none is set up, since an invitation and a notice are then mailed to nobody and nothing else says so. It says that one is set up and not that it takes the mail: what a server refuses is in the log and in what the notifications job says of each run.
 
 One of: `HEALTH_PART_UNSPECIFIED`, `HEALTH_PART_DATABASE`, `HEALTH_PART_DATABASE_ARCHIVE`, `HEALTH_PART_LOG_STORE`, `HEALTH_PART_COLLECTOR`, `HEALTH_PART_JOBS`, `HEALTH_PART_HOSTS`, `HEALTH_PART_WAITING_WORKSPACES`, `HEALTH_PART_CONFIG_FILE`, `HEALTH_PART_HOST_VERSIONS`, `HEALTH_PART_HOST_LAUNCHES`, `HEALTH_PART_FAILED_WORKSPACES`, `HEALTH_PART_NEW_WORKSPACES`, `HEALTH_PART_HELD_WORKSPACES`, `HEALTH_PART_ATTESTATIONS`, `HEALTH_PART_EMAIL`.
 
@@ -905,6 +964,34 @@ HealthReport is what the supervisor inside a workspace observes about it. Here r
 - `HEALTH_STATUS_DEGRADED`: Working, and something in it wants a look: some hosts not connected, a job's last run failed, a workspace waiting longer than a machine takes to boot. - `HEALTH_STATUS_FAILED`: Not doing what it is for: the database does not answer, the archive's last send failed, no host is connected.
 
 One of: `HEALTH_STATUS_UNSPECIFIED`, `HEALTH_STATUS_OK`, `HEALTH_STATUS_DEGRADED`, `HEALTH_STATUS_FAILED`.
+
+## HeldMachine
+
+A machine that was launched before the control plane's database was put back to an earlier moment, and whose runner was not heard since. The database may not know of what is on its disks, so nothing the control plane does on its own ends it.
+
+| Field | Type | What it is |
+|---|---|---|
+| `instanceId` | string |  |
+| `hostClass` | string |  |
+| `hostId` | string | The runner registered from it; empty where the database has none, as of a machine that joined after the moment the database was put back to. |
+| `launchedAt` | `Timestamp` | When its cloud started it; unset where the cloud did not say. |
+| `lastHeardAt` | `Timestamp` | When its runner was last heard, as the database has it; unset where it never was. |
+| `why` | string | Why it is held, for a person to read. |
+
+## HeldWorkspace
+
+HeldWorkspace is a workspace a quarantine holds, or whose stop to be held is under way (workspace.stopping), with what its release is decided on. Who its guard refused is not here: WorkspaceService.ListWorkspaceRefusalDetails says it, and is audited.
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | [RefusedWorkspace](/reference/api/types/#refusedworkspace) | Whose it is, and which of its holds this is (RefusedWorkspace.hold). |
+| `since` | `Timestamp` | When it was asked for. |
+| `heldFor` | [WorkspaceEventType](/reference/api/types/#workspaceeventtype) | What holds it, as Workspace.quarantined_for. |
+| `heldBy` | string | An administrator's hold: who, by their address, and why, in their words. |
+| `reason` | string |  |
+| `refusals` | list of [WorkspaceRefusal](/reference/api/types/#workspacerefusal) | A guard's hold: what it refused, as Workspace.quarantine_refusals, and when the first security administrator was mailed of it. |
+| `toldAt` | `Timestamp` |  |
+| `releaseAsk` | [WorkspaceReleaseAsk](/reference/api/types/#workspacereleaseask) | What its owner says of the hold. Absent where they said nothing. |
 
 ## Host
 
@@ -944,7 +1031,7 @@ One of: `HEALTH_STATUS_UNSPECIFIED`, `HEALTH_STATUS_OK`, `HEALTH_STATUS_DEGRADED
 | `room` | [HostRoom](/reference/api/types/#hostroom) | room is what the host's last beat said it holds and has left, held for as long as it is connected, like checks; unset for a host that is not connected or has not beaten yet. |
 | `condition` | [HostCondition](/reference/api/types/#hostcondition) | condition is what the host does for the installation now, decided once from state, connected, going_away, cordon_reason, checks and stream_heard_at: the one word every client shows for it. |
 | `giveBackAt` | `Timestamp` | give_back_at is when a host an administrator cordoned or drained is given back to its group, once nothing keeps it (kept_by): its cordon and the autoscaling_cordon_minutes after it, which another cordon starts again. Unset for a host no administrator cordoned, and for one no group of this installation would take. |
-| `keptBy` | string | kept_by is what keeps the host from being given back, in words an administrator acts on ("it holds 2 workspaces and a root shell is open on it"), while give_back_at is set; empty where nothing does. A host past give_back_at with a kept_by is still running, and paid for. |
+| `keptBy` | string | kept_by is what keeps the host from being given back, in words an administrator acts on ("it holds 2 workspaces and a root shell on it has not given it back"), while give_back_at is set; empty where nothing does. A host past give_back_at with a kept_by is still running, and paid for. |
 
 ## HostCheck
 
@@ -956,6 +1043,7 @@ HostCheck is one thing a host asks itself about, at start and every few minutes:
 | `ok` | boolean |  |
 | `detail` | string | detail is what it found when it is not ok, in the host's words. |
 | `checkedAt` | `Timestamp` |  |
+| `required` | boolean | required is whether the host can run no new workspace while this is not ok: placement sends it none until it is. A host that fails another one goes on taking them, degraded. |
 
 ## HostClass
 
@@ -987,9 +1075,9 @@ Room a host class keeps free beyond what its work holds: workspaces that exist o
 
 ## HostCondition
 
-HostCondition is what a host does for the installation now: whether it takes new workspaces, and, where it takes none, why. Each value's words, and what it means for the workspaces on the host, are internal/words/words.json's (host_condition). - `HOST_CONDITION_SERVING`: Connected, active, heard from within a minute, and failing none of its own checks. - `HOST_CONDITION_DEGRADED`: Connected and active, and failing a check of its own or silent for over a minute: it is still given workspaces, which may not run on it as they should. - `HOST_CONDITION_CORDONED`: Takes no new workspace and keeps the ones it has; cordon_reason says why. - `HOST_CONDITION_DRAINING`: Drained by an administrator: takes no new workspace, and keeps what it runs unless the drain suspended it off. - `HOST_CONDITION_LEAVING`: Connected, and said it is stopping (going_away): takes no new workspace from that moment. - `HOST_CONDITION_NOT_CONNECTED`: Its command stream is down: it can be told nothing, whatever its row says. - `HOST_CONDITION_REMOVED`: Out of the fleet (HostState DEAD): removed, revoked, or given back by its group.
+HostCondition is what a host does for the installation now: whether it takes new workspaces, and, where it takes none, why. Each value's words, and what it means for the workspaces on the host, are internal/words/words.json's (host_condition). - `HOST_CONDITION_SERVING`: Connected, active, heard from within a minute, and failing none of its own checks. - `HOST_CONDITION_DEGRADED`: Connected and active, and failing a check of its own or silent for over a minute: it is still given workspaces, which may not run on it as they should. - `HOST_CONDITION_CORDONED`: Takes no new workspace and keeps the ones it has; cordon_reason says why. - `HOST_CONDITION_DRAINING`: Drained by an administrator: takes no new workspace, and keeps what it runs unless the drain suspended it off. - `HOST_CONDITION_LEAVING`: Connected, and said it is stopping (going_away): takes no new workspace from that moment. - `HOST_CONDITION_NOT_CONNECTED`: Its command stream is down: it can be told nothing, whatever its row says. - `HOST_CONDITION_REMOVED`: Out of the fleet (HostState DEAD): removed, revoked, or given back by its group. - `HOST_CONDITION_OVERDUE`: Connected, and leaving for five minutes past the time that it said its machine had: takes no workspace until that machine is booted again, or an administrator removes it.
 
-One of: `HOST_CONDITION_UNSPECIFIED`, `HOST_CONDITION_SERVING`, `HOST_CONDITION_DEGRADED`, `HOST_CONDITION_CORDONED`, `HOST_CONDITION_DRAINING`, `HOST_CONDITION_LEAVING`, `HOST_CONDITION_NOT_CONNECTED`, `HOST_CONDITION_REMOVED`.
+One of: `HOST_CONDITION_UNSPECIFIED`, `HOST_CONDITION_SERVING`, `HOST_CONDITION_DEGRADED`, `HOST_CONDITION_CORDONED`, `HOST_CONDITION_DRAINING`, `HOST_CONDITION_LEAVING`, `HOST_CONDITION_NOT_CONNECTED`, `HOST_CONDITION_REMOVED`, `HOST_CONDITION_OVERDUE`.
 
 ## HostCordonReason
 
@@ -1005,6 +1093,7 @@ HostDeparture is what draining the host, and removing it as Host.removal says, w
 |---|---|---|
 | `workspaces` | list of [WorkspaceDeparture](/reference/api/types/#workspacedeparture) | At most 20, the running first; count is how many there are. |
 | `count` | integer (int32) |  |
+| `onlyHere` | list of string | The disks that the host keeps and does not serve, and may have the only copy of, by name, and "disks that it has not named" where it has yet to say. The removal is refused while it is kept for one. Whoever has the host leave all the same gives them up, naming each (RemoveHostRequest.gives_up, RevokeRunnerRequest.gives_up). |
 
 ## HostHolder
 
@@ -1015,7 +1104,7 @@ HostHolder is one thing a host holds that its removal would lose or has to wait 
 | `kind` | [HostHolderKind](/reference/api/types/#hostholderkind) |  |
 | `workspaceId` | string | The workspace it is or was the disk of. |
 | `workspaceName` | string |  |
-| `volumeId` | string | The volume, for a holder that is a volume (a trashed workspace's disk); empty for a workspace, whose disk the workspace names. |
+| `volumeId` | string | The volume, for a holder that is a volume (a trashed workspace's disk, or a kept one); empty for a workspace, whose disk the workspace names. |
 | `ownerId` | string | Whose it is: the person; empty where it acts as its project (project_id). |
 | `ownerEmail` | string |  |
 | `state` | [WorkspaceState](/reference/api/types/#workspacestate) | The workspace's state. |
@@ -1026,12 +1115,13 @@ HostHolder is one thing a host holds that its removal would lose or has to wait 
 | `startResumes` | boolean | Its next start resumes the memory it was suspended with: Workspace.start_resumes, so a stopped one is said suspended where it is, and stopped where only its disk is kept. |
 | `suspending` | boolean | What it is STOPPING for is a suspension that kept its memory: Workspace.suspending, so a stopping one is said suspending where it comes to rest suspended. |
 | `resuming` | boolean | What its start under way is for is a resume of memory: Workspace.resuming. |
+| `why` | string | Why nothing says that the store has all of a kept disk, in words. |
 
 ## HostHolderKind
 
-HostHolderKind is what a holder is, which says which list of whose shows it. - `HOST_HOLDER_KIND_WORKSPACE`: A person's own workspace, in their workspaces list. - `HOST_HOLDER_KIND_TEAM_WORKSPACE`: A workspace of a team, in its members' lists. - `HOST_HOLDER_KIND_PREBUILD_BUILD`: A prebuild's build: kept stopped as its prebuild's anchor, and in nobody's list. - `HOST_HOLDER_KIND_TRASHED_WORKSPACE`: The disk of a workspace in its owner's trash.
+HostHolderKind is what a holder is, which says which list of whose shows it. - `HOST_HOLDER_KIND_WORKSPACE`: A person's own workspace, in their workspaces list. - `HOST_HOLDER_KIND_TEAM_WORKSPACE`: A workspace of a team, in its members' lists. - `HOST_HOLDER_KIND_PREBUILD_BUILD`: A prebuild's build: kept stopped as its prebuild's anchor, and in nobody's list. - `HOST_HOLDER_KIND_TRASHED_WORKSPACE`: The disk of a workspace in its owner's trash. - `HOST_HOLDER_KIND_KEPT_DISK`: A disk that the host keeps and does not serve, of which it may have the only copy: of the workspace named, where one had it.
 
-One of: `HOST_HOLDER_KIND_UNSPECIFIED`, `HOST_HOLDER_KIND_WORKSPACE`, `HOST_HOLDER_KIND_TEAM_WORKSPACE`, `HOST_HOLDER_KIND_PREBUILD_BUILD`, `HOST_HOLDER_KIND_TRASHED_WORKSPACE`.
+One of: `HOST_HOLDER_KIND_UNSPECIFIED`, `HOST_HOLDER_KIND_WORKSPACE`, `HOST_HOLDER_KIND_TEAM_WORKSPACE`, `HOST_HOLDER_KIND_PREBUILD_BUILD`, `HOST_HOLDER_KIND_TRASHED_WORKSPACE`, `HOST_HOLDER_KIND_KEPT_DISK`.
 
 ## HostNetworkPolicy
 
@@ -1058,20 +1148,18 @@ HostPolicy is what an installation decides about one host. An unset field is the
 | `maxWorkspaceCpuCores` | integer or null (int32) | The ceiling one workspace may grow to here, for the machines it starts afterwards. |
 | `maxWorkspaceMemoryMb` | integer or null (int32) |  |
 | `revision` | string | revision names the content, and is what a host reports it is running under. |
-| `writebackLimitBytes` | string or null (int64) | The host's writeback thresholds (spin.agent.v1.HostPolicy says why): both or neither, the background below the limit. Unset is what the host booted with. |
-| `writebackBackgroundBytes` | string or null (int64) |  |
 | `runningRevision` | string | running_revision is what the host last said, empty where it has not said or is not connected. Different from revision is a policy still on its way, which is normal for the seconds after a write and a fault after that. |
 | `maxWorkspaceIoMbPerSecond` | integer or null (int32) | What one machine may read and write per second here, in MiB and in operations, for the machines it starts afterwards. Unset is no bound. |
 | `maxWorkspaceIoOpsPerSecond` | integer or null (int32) |  |
 | `pooledBootMachines` | integer or null (int32) | Machines this host keeps launched ahead of the workspaces that will claim them, held for a boot and for a checkpoint; unset or zero keeps none. Each costs the host its QEMU at rest. |
 | `pooledRestoreMachines` | integer or null (int32) |  |
-| `reservedCpuCores` | integer or null (int32) | What the host keeps for itself, which placement never sells: cores for the runner, the volume agent and QEMU's I/O threads, memory for the kernel, the runner and the page cache. Unset keeps 1 core and 1024 MB plus 4% of its memory capacity, so hosts of one type report one allocatable; zero keeps nothing back. |
+| `reservedCpuCores` | integer or null (int32) | What the host keeps for itself, which placement never sells: cores for the runner, the volume agent and QEMU's I/O threads, memory for the kernel, the runner and the page cache. Unset keeps 1 core, and 1024 MB plus 4% of its memory capacity or a tenth of it where that is more, so hosts of one type report one allocatable. A host never sells more memory than its machines may hold together (all but a tenth of what it has, and all but 1 GiB of a small one), so it keeps back more than is said here where this would leave more to sell. Zero keeps nothing back of the cores; of the memory, only where capacity_memory_mb is more than the machine has, which sells past it. |
 | `reservedMemoryMb` | integer or null (int32) |  |
-| `machineOverheadMb` | integer or null (int32) | What each running workspace's machine costs the host beyond its size: QEMU itself. Unset is 170 MB, an idle workspace's QEMU as measured (spin-stack/machine#278); zero charges nothing. |
+| `machineOverheadMb` | integer or null (int32) | What each running workspace's machine is counted at beyond its size, for what QEMU itself holds. Unset is GetHostPolicyResponse.default_machine_overhead_mb; zero charges nothing. |
 
 ## HostRemoval
 
-HostRemoval is how a host leaves the fleet. - `HOST_REMOVAL_REVOKE`: A host registered with a token, or a machine of a cloud no group of this installation sizes: RevokeRunner. Nothing else can take its machine away. - `HOST_REMOVAL_GIVE_BACK`: A machine of an autoscaling group, connected: RemoveHost gives it back to its group, which terminates it and is asked for one less. Revoking it would leave the machine running and paid for, in a group that counts it. - `HOST_REMOVAL_FORGET`: A machine of an autoscaling group, not connected: RemoveHost gives back a machine the group still has, and forgets the host now rather than once it has been silent for host_forget_after_hours.
+HostRemoval is how a host leaves the fleet. - `HOST_REMOVAL_REVOKE`: A host registered with a token, or a machine of a cloud no group of this installation sizes: RevokeRunner. Nothing else can take its machine away. - `HOST_REMOVAL_GIVE_BACK`: A machine of an autoscaling group, connected: RemoveHost gives it back to its group, which terminates it and is asked for one less. Revoking it would leave the machine running and paid for, in a group that counts it. - `HOST_REMOVAL_FORGET`: A machine of an autoscaling group, not connected: RemoveHost gives back a machine the group still has, and forgets the host now rather than once it has been silent for host_forget_after_hours. Or one that is revoked, where no group of this installation sizes its cloud: RemoveHost forgets it, and its machine is left for whoever runs it to end.
 
 One of: `HOST_REMOVAL_UNSPECIFIED`, `HOST_REMOVAL_REVOKE`, `HOST_REMOVAL_GIVE_BACK`, `HOST_REMOVAL_FORGET`.
 
@@ -1083,8 +1171,8 @@ HostRoom is a host's cores and memory as its runner counts them on each beat. Th
 |---|---|---|
 | `capacity` | [Resources](/reference/api/types/#resources) | capacity is the machine as it is advertised: its HostPolicy capacity, or what it detected. |
 | `allocatable` | [Resources](/reference/api/types/#resources) | allocatable is capacity less what the host keeps for itself (its policy's reserved_cpu_cores and reserved_memory_mb): all that placement may sell here. |
-| `sold` | [Resources](/reference/api/types/#resources) | sold is the sizes its running workspaces hold - each one's floor, or a grant above it - and the disk of every workspace it has. |
-| `overhead` | [Resources](/reference/api/types/#resources) | overhead is what their machines cost the host beyond that: machine_overhead_mb for each running workspace. |
+| `sold` | [Resources](/reference/api/types/#resources) | sold is the sizes its workspaces hold while a machine of theirs may be up or they are being started - each one's floor, or a grant above it - and the disk of every workspace it has. |
+| `overhead` | [Resources](/reference/api/types/#resources) | overhead is what their machines cost the host beyond that: machine_overhead_mb for each. |
 | `loans` | list of [WorkspaceLoan](/reference/api/types/#workspaceloan) | loans is what each of its running workspaces has borrowed above what it was sold, now: one for each workspace that holds a loan, by workspace id. What the host has lent is their sum. |
 | `coresRefused` | integer (int32) | How many loans of a core, and of memory, the host refused since its previous beat. |
 | `memoryRefused` | integer (int32) |  |
@@ -1113,7 +1201,7 @@ HostRoom is a host's cores and memory as its runner counts them on each beat. Th
 | `ended` | string | How it ended, in words. |
 | `hostRetired` | boolean | Whether its host has been retired since: revoked, and given back to its group where it has one and no workspace's disk is only there; a machine that keeps one is removed by an administrator once it is recovered or given up. |
 | `running` | integer (int32) | How many workspaces the host still runs, while it is emptied. |
-| `keptBy` | list of string | The workspaces, by name, that keep the host's machine once the shell ends, as its retirement reads them (host_keeps): each runs there, or has what only that host holds of its disk. Said while the shell is open or has ended, for whoever ends it to know before. |
+| `keptBy` | list of string | The workspaces, by name, that keep the host's machine once the shell ends, as its retirement reads them (host_keeps): each runs there, or has what only that host holds of its disk. Not one that only left a disk there, which the host, revoked by then, publishes no more. Said while the shell is open or has ended, for whoever ends it to know before. |
 
 ## HostShellState
 
@@ -1158,7 +1246,7 @@ Image is one name a workspace can be created from: a publication in this install
 
 ## ImportedUpatch
 
-ImportedUpatch is one upatch of a package an administrator pulled, as the import policy admitted it.
+ImportedUpatch is one upatch of a package a security admin pulled, as the import policy admitted it.
 
 | Field | Type | What it is |
 |---|---|---|
@@ -1168,11 +1256,11 @@ ImportedUpatch is one upatch of a package an administrator pulled, as the import
 
 ## InjectionStatus
 
-InjectionStatus is one header the egress proxy sets on the workspace's requests to a brokered name, and whether the workspace's team holds what it is set from.
+InjectionStatus is one header the egress proxy sets on the workspace's requests to some names, and whether the workspace's team holds what it is set from.
 
 | Field | Type | What it is |
 |---|---|---|
-| `policy` | string | The policy, by name, and the names its rule brokers. |
+| `policy` | string | The policy, by name, and the names its rule sets it on. |
 | `names` | list of string |  |
 | `header` | string |  |
 | `from` | string | What the header is set from: a team secret by name, "&lt;forge> account", "identity for &lt;audience>", or "the team's &lt;provider> key". |
@@ -1180,9 +1268,9 @@ InjectionStatus is one header the egress proxy sets on the workspace's requests 
 
 ## InstallationEventType
 
-What happened to the installation itself, which its administrators are told of: an event of no one workspace's history, recorded where the control plane hears it or decides it. Who is told is each kind's own: whoever may act on it. - `INSTALLATION_EVENT_TYPE_ALERT_FIRING`: One of the release's alert rules fired in the installation's Grafana - `INSTALLATION_EVENT_TYPE_ALERT_RESOLVED`: A rule that fired is no longer past its threshold - `INSTALLATION_EVENT_TYPE_WORKSPACE_HELD`: The guard of a workspace's machine refused what it attempted, and it is held until a security administrator releases it - `INSTALLATION_EVENT_TYPE_ATTESTATIONS_FAILED`: In one round, one or more workspaces stopped proving what their kernel holds: one event counts them all
+What happened to the installation itself, which its administrators are told of: an event of no one workspace's history, recorded where the control plane hears it or decides it. Who is told is each kind's own: whoever may act on it. - `INSTALLATION_EVENT_TYPE_ALERT_FIRING`: One of the release's alert rules fired in the installation's Grafana - `INSTALLATION_EVENT_TYPE_ALERT_RESOLVED`: A rule that fired is no longer past its threshold - `INSTALLATION_EVENT_TYPE_WORKSPACE_HELD`: The guard of a workspace's machine refused what it attempted, and it is held until a security administrator releases it - `INSTALLATION_EVENT_TYPE_ATTESTATIONS_FAILED`: In one round, one or more workspaces stopped proving what their kernel holds: one event counts them all - `INSTALLATION_EVENT_TYPE_RUNNER_ROOM`: The update of a runner class waits for an administrator to choose (RunnerRoom)
 
-One of: `INSTALLATION_EVENT_TYPE_UNSPECIFIED`, `INSTALLATION_EVENT_TYPE_ALERT_FIRING`, `INSTALLATION_EVENT_TYPE_ALERT_RESOLVED`, `INSTALLATION_EVENT_TYPE_WORKSPACE_HELD`, `INSTALLATION_EVENT_TYPE_ATTESTATIONS_FAILED`.
+One of: `INSTALLATION_EVENT_TYPE_UNSPECIFIED`, `INSTALLATION_EVENT_TYPE_ALERT_FIRING`, `INSTALLATION_EVENT_TYPE_ALERT_RESOLVED`, `INSTALLATION_EVENT_TYPE_WORKSPACE_HELD`, `INSTALLATION_EVENT_TYPE_ATTESTATIONS_FAILED`, `INSTALLATION_EVENT_TYPE_RUNNER_ROOM`.
 
 ## InstallationPlace
 
@@ -1198,7 +1286,7 @@ InstallationPlace is where the installation runs, as its control plane's machine
 
 ## InstancePermission
 
-What an admin procedure asks of its caller's instance roles: exactly one each. - `INSTANCE_PERMISSION_READ`: Changes nothing: the audit log, settings, inventory, logs and costs. - `INSTANCE_PERMISSION_OPERATE`: Changes the fleet. - `INSTANCE_PERMISSION_SECURE`: Changes who gets in and what they reach. - `INSTANCE_PERMISSION_CONFIGURE`: Changes settings and answers the config file, each item as OPERATE or SECURE asks it: a setting of the security or registration section, or a network policy, is SECURE's.
+What an admin procedure asks of its caller's instance roles: exactly one each. - `INSTANCE_PERMISSION_READ`: Changes nothing: the audit log, settings, inventory, logs and costs. - `INSTANCE_PERMISSION_OPERATE`: Changes the fleet. - `INSTANCE_PERMISSION_SECURE`: Changes who gets in, what they reach and what a workspace's kernel refuses. - `INSTANCE_PERMISSION_CONFIGURE`: Changes settings and sizes and answers the config file, each item as OPERATE or SECURE asks it: a setting of the security, registration or network section, a network policy, an upatch policy and the upatch policies of a size are SECURE's.
 
 One of: `INSTANCE_PERMISSION_UNSPECIFIED`, `INSTANCE_PERMISSION_READ`, `INSTANCE_PERMISSION_OPERATE`, `INSTANCE_PERMISSION_SECURE`, `INSTANCE_PERMISSION_CONFIGURE`.
 
@@ -1211,7 +1299,7 @@ One of: `INSTANCE_PERMISSION_UNSPECIFIED`, `INSTANCE_PERMISSION_READ`, `INSTANCE
 
 ## InstanceRole
 
-A role a person holds in the installation itself, beside any other (spin#2892). Each allows permissions, and each admin procedure asks one (ListInstanceRoles says which). - `INSTANCE_ROLE_OPERATOR`: Runs the fleet: hosts, runner classes, sizes, releases and upatches, storage, jobs and other people's workspaces. - `INSTANCE_ROLE_SECURITY_ADMIN`: Decides who gets in and what they reach: identity providers, registration, network policies, people's keys and passkeys, audit settings and these roles. - `INSTANCE_ROLE_AUDITOR`: Reads what the other two read and changes nothing.
+A role a person holds in the installation itself, beside any other (spin#2892). Each allows permissions, and each admin procedure asks one (ListInstanceRoles says which). - `INSTANCE_ROLE_OPERATOR`: Runs the fleet: hosts, runner classes, sizes, releases, storage, jobs and other people's workspaces, but for their quarantine and the upatches they load. - `INSTANCE_ROLE_SECURITY_ADMIN`: Decides who gets in, what they reach and what a workspace's kernel refuses: identity providers, registration, network policies, people's keys and passkeys, quarantine, upatches with their policies and registries, audit settings and these roles. - `INSTANCE_ROLE_AUDITOR`: Reads what the other two read and changes nothing.
 
 One of: `INSTANCE_ROLE_UNSPECIFIED`, `INSTANCE_ROLE_OPERATOR`, `INSTANCE_ROLE_SECURITY_ADMIN`, `INSTANCE_ROLE_AUDITOR`.
 
@@ -1257,6 +1345,30 @@ How one run of a job ended, or that it has not.
 
 One of: `JOB_RUN_OUTCOME_UNSPECIFIED`, `JOB_RUN_OUTCOME_RUNNING`, `JOB_RUN_OUTCOME_SUCCEEDED`, `JOB_RUN_OUTCOME_FAILED`.
 
+## KernelCoverage
+
+KernelCoverage is what is known of the kernel a workspace runs, in the order a list of them has: what is not covered first. - `KERNEL_COVERAGE_FAILED`: Sealed and running, and its newest proof did not hold: its agents are stopped. - `KERNEL_COVERAGE_STALE`: Sealed and running: proved in this run, and not in the last rounds. - `KERNEL_COVERAGE_NOT_ASKED`: Sealed and running: no proof was asked for since it came up. It is not a failure. - `KERNEL_COVERAGE_PLAIN`: Plain: it cannot be proved, and takes no kernel policy. - `KERNEL_COVERAGE_PROVED`: Sealed and running, and proved in the last rounds. - `KERNEL_COVERAGE_NOT_RUNNING`: Sealed and not running: it is proved once it runs.
+
+One of: `KERNEL_COVERAGE_UNSPECIFIED`, `KERNEL_COVERAGE_FAILED`, `KERNEL_COVERAGE_STALE`, `KERNEL_COVERAGE_NOT_ASKED`, `KERNEL_COVERAGE_PLAIN`, `KERNEL_COVERAGE_PROVED`, `KERNEL_COVERAGE_NOT_RUNNING`.
+
+## KernelCoverageCounts
+
+| Field | Type | What it is |
+|---|---|---|
+| `failed` | string (int64) |  |
+| `stale` | string (int64) |  |
+| `notAsked` | string (int64) |  |
+| `plain` | string (int64) |  |
+| `proved` | string (int64) |  |
+| `notRunning` | string (int64) |  |
+| `waiting` | string (int64) | Those with a kernel policy that waits to load, which are counted above too. |
+
+## KernelPolicyState
+
+KernelPolicyState is whether a workspace's kernel holds a policy, by the workspace's own report: root in it could write another. - `KERNEL_POLICY_STATE_UNSPECIFIED`: Not known: the installation could not read it now. - `KERNEL_POLICY_STATE_LOADED`: Every rule of it. - `KERNEL_POLICY_STATE_WAITING`: The workspace runs and has not reached every rule of it yet. - `KERNEL_POLICY_STATE_NOT_RUNNING`: The workspace does not run, and loads it once it does. - `KERNEL_POLICY_STATE_NOT_LOADED`: A rule of it is not loaded, and neither waiting nor a start changes that. - `KERNEL_POLICY_STATE_NOT_REPORTED`: The workspace runs and does not report it. - `KERNEL_POLICY_STATE_EMPTY`: It has no rule to load.
+
+One of: `KERNEL_POLICY_STATE_UNSPECIFIED`, `KERNEL_POLICY_STATE_LOADED`, `KERNEL_POLICY_STATE_WAITING`, `KERNEL_POLICY_STATE_NOT_RUNNING`, `KERNEL_POLICY_STATE_NOT_LOADED`, `KERNEL_POLICY_STATE_NOT_REPORTED`, `KERNEL_POLICY_STATE_EMPTY`.
+
 ## KernelRefusalCount
 
 KernelRefusalCount is one refusal as it is kept, or the sum of a group of them.
@@ -1264,7 +1376,7 @@ KernelRefusalCount is one refusal as it is kept, or the sum of a group of them.
 | Field | Type | What it is |
 |---|---|---|
 | `refusal` | [WorkspaceRefusal](/reference/api/types/#workspacerefusal) | Its count is of whole boots, whatever since was asked. One as it is kept has its details. A group's has a source only where it is grouped by source or by reason, a reason only where by reason, and a guest's first and last times only where every refusal in it has them. |
-| `reasons` | list of [KernelRefusalReason](/reference/api/types/#kernelrefusalreason) | What was refused, the most refused first: five at most, of reason_count. |
+| `reasons` | list of [KernelRefusalReason](/reference/api/types/#kernelrefusalreason) | What was refused, the most refused first: five at most, of reason_count. What holds a workspace now is its held_for. |
 | `reasonCount` | integer (int32) |  |
 | `workspaces` | list of [RefusedWorkspace](/reference/api/types/#refusedworkspace) | Where, those still held first and then the most refused: five at most, of workspace_count. |
 | `workspaceCount` | integer (int32) |  |
@@ -1283,6 +1395,17 @@ One of: `KERNEL_REFUSAL_GROUPING_UNSPECIFIED`, `KERNEL_REFUSAL_GROUPING_WORKSPAC
 |---|---|---|
 | `source` | string |  |
 | `reason` | string |  |
+
+## LeftDisk
+
+LeftDisk is a disk that a workspace left for another, as it was restored or resumed.
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string |  |
+| `hostId` | string |  |
+| `unpublishedBytes` | string (int64) | How much of it that runner had not published as it last said, and that it is not known. |
+| `unpublishedUnknown` | boolean |  |
 
 ## LeveledPolicy
 
@@ -1347,6 +1470,15 @@ LogRecord is one record as OpenTelemetry names its parts.
 | `resourceAttributes` | `Struct` |  |
 | `traceId` | string | The trace it was written in, hex; empty for none. |
 | `spanId` | string |  |
+
+## LostRunner
+
+LostRunner is one that a workspace's disk was given to after the backup that the database was restored from.
+
+| Field | Type | What it is |
+|---|---|---|
+| `hostId` | string |  |
+| `gone` | boolean | It was removed, and comes back no more: what it alone had of the disk is lost already, and nothing is waited for. |
 
 ## MemoryPressure
 
@@ -1436,13 +1568,11 @@ NetworkRule is one thing a network policy allows: these destinations on these po
 | Field | Type | What it is |
 |---|---|---|
 | `allow` | list of string | IPv4 prefixes in CIDR. |
-| `allowNames` | list of string | Names, exact or with a leading "\*.": the host opens the address its own resolver answers a machine with, for as long as the answer lives. |
+| `allowNames` | list of string | Names, exact or with a leading "\*.". A TCP connection goes by the name it says, on 443 in its hello and on 80 in its requests: an address shared with other names opens only these to a client that says which it wants, and it does not stop a client that lies. For UDP, a ping and a connection to another port the host opens the address its own resolver answers a machine with, for as long as the answer lives. |
 | `ports` | list of string | Destination ports as "443" (TCP, which is what a bare number means), "443/udp", a range as "8000-8100" or "8000-8100/udp", or "icmp" for a ping. None is every port, at the destinations above; none of those is every destination, on these ports. |
-| `broker` | boolean | The host's egress proxy stands in for these names, on HTTPS only: a machine reaches them through it and never directly, and it adds what the machine never holds. Names only. |
-| `inject` | list of [HeaderInjection](/reference/api/types/#headerinjection) | Headers the proxy sets on a brokered rule's requests, each from a secret of the workspace's team (or the nearest team above it with one by that name). Brokered rules only. |
-| `cloud` | [CloudAccess](/reference/api/types/#cloudaccess) | The principal the proxy authorizes a brokered rule's requests as, on its cloud: the host takes its credentials as the workspace, with a token of its identity. Brokered rules naming that cloud's endpoints only, and not with inject. |
-| `verifySni` | boolean | The host's egress proxy reads the TLS server name of each connection to these names and passes on, untouched, only one this rule names: an address shared with other names opens only these to a client that says which it wants. One that says no name goes where another rule opens its address, and one that hides a name (ECH) by the name it says outside. Names only, on TCP, never with broker; it does not stop a client that lies. |
-| `principal` | string | Whose connections a brokered rule stands in for: "agent" (the workspace's agent, whose packets its guest marks), "user" (everything else the workspace sends), or "any" (empty: both). Two rules for one name, one per principal, each with its own injections and methods, say what the person may do and what the agent may. Brokered rules only: an agent reaches nothing outside the proxy, so a rule that is not brokered is the person's already. |
+| `broker` | boolean | For hosts and clients of the releases that asked for it, and no other: a host of this one works out from the rest whether its proxy stands in for these names. The control plane says it of a rule that sets something, since a host of an earlier release opens those names to nobody without it. Where one says it of a rule that sets nothing and names no port, the rule is of its names on 443. It can go once no host that reads it can still be connected, those that drain among them. |
+| `inject` | list of [HeaderInjection](/reference/api/types/#headerinjection) | Headers the proxy sets on what is asked of these names, each from a secret of the workspace's team (or the nearest team above it with one by that name). A machine reaches a name something is set on through the proxy and never directly, and never holds what is added. Exact names only, on HTTPS. |
+| `cloud` | [CloudAccess](/reference/api/types/#cloudaccess) | The principal the proxy authorizes what is asked of these names as, on its cloud: the host takes its credentials as the workspace, with a token of its identity. Names of that cloud's endpoints only, and not with inject. |
 
 ## NetworkUsagePoint
 
@@ -1461,12 +1591,12 @@ NextStep is one thing a person can do next and what it is done to: what a client
 | Field | Type | What it is |
 |---|---|---|
 | `kind` | [NextStepKind](/reference/api/types/#nextstepkind) |  |
-| `workspace` | string | The workspace it is done to: by its name, as a command names it, and by its id. |
+| `workspace` | string | The workspace it is done to: as a command of the viewer's names it, by its name, or by its id where it is not theirs; and by its id. |
 | `workspaceId` | string |  |
 | `memoryMb` | integer (int32) | GRANT_MEMORY: the memory to hold, in MB. |
 | `size` | string | CLONE_AT_SIZE: the size, by name. |
 | `team` | string | SET_TEAM_SECRET, SET_TEAM_MODEL_KEY, ASK_TEAM_ADMIN_TO_SET_MODEL_KEY: its team, as a command of the viewer's names it: "me" for their own personal team, its path for any other. |
-| `secret` | string | SET_TEAM_SECRET, ASK_TEAM_ADMIN_TO_SET_SECRET: the secret, by name, and the hostnames it is to be sent to - every one the rule that brokers it names, which a secret set for fewer is refused. |
+| `secret` | string | SET_TEAM_SECRET, ASK_TEAM_ADMIN_TO_SET_SECRET: the secret, by name, and the hostnames it is to be sent to - every one the rule that sets it names, which a secret set for fewer is refused. |
 | `hostnames` | list of string |  |
 | `forge` | string | CONNECT_FORGE, CREATE_KEPT_ALONE, INSTALL_FORGE_APP, LET_AGENT_READ_FORGE, ASK_FOR_REPOSITORY_ACCESS: the forge, as a policy names it ("github"). |
 | `installUrl` | string | INSTALL_FORGE_APP: the forge's page that installs the installation's app on an account, which a client's control for the step opens. |
@@ -1475,9 +1605,18 @@ NextStep is one thing a person can do next and what it is done to: what a client
 
 ## NextStepKind
 
-NextStepKind is one thing a person can do next. Its sentence and the command that does it are internal/words/words.json's (next_step), which every client renders: the server says which, and no client words one of its own. - `NEXT_STEP_KIND_START_DROPPING_MEMORY`: A start that boots its disk, which loses what was only in its memory. - `NEXT_STEP_KIND_START_FROM_DISK`: WORKSPACE_ACTION_START_FROM_DISK. - `NEXT_STEP_KIND_RECOVER`: A move to another runner of a workspace whose runner is gone. - `NEXT_STEP_KIND_RECOVER_ACCEPTING_LOSS`: A move now, giving up what its runner had not published. - `NEXT_STEP_KIND_DELETE_IF_IT_FAILS_AGAIN`: A delete, said after a retry: for when that retry fails the same way. - `NEXT_STEP_KIND_ERASE`: A delete where the installation keeps no trash, which erases it. - `NEXT_STEP_KIND_ASK_ADMINISTRATOR`: A quarantine holds it: only an administrator ends that. - `NEXT_STEP_KIND_ASK_OWNER`: Its viewer is a guest: only its owner acts on it. - `NEXT_STEP_KIND_GRANT_MEMORY`: A grant of memory_mb of its own (GrantWorkspaceResources). - `NEXT_STEP_KIND_GIVE_BACK_GRANT`: A grant given back (ReleaseWorkspaceResources). - `NEXT_STEP_KIND_CLONE_AT_SIZE`: A clone of it at size, which starts with its disk (CloneWorkspace with a size). - `NEXT_STEP_KIND_READ_PANIC`: Its console, read before a start that boots the disk its kernel panicked on. - `NEXT_STEP_KIND_ERASE_IF_IT_FAILS_AGAIN`: ERASE, said after a retry: for when that retry fails the same way. - `NEXT_STEP_KIND_SET_TEAM_SECRET`: A secret its team does not hold (STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING), set by a viewer who may set its team's secrets: an administrator of the team or of the installation. - `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_SECRET`: That secret, asked of an administrator of its team by a viewer who may not set it. - `NEXT_STEP_KIND_CONNECT_FORGE`: Its owner's account on a forge, which a policy signs its requests there with, connected by its owner: the connection is theirs, not the team's. - `NEXT_STEP_KIND_CREATE_KEPT_ALONE`: Another workspace of its project, which its owner lets nobody else into: their account on a forge is given to no workspace that is not theirs alone (Workspace.kept_alone), so no restart of this one and no connecting gets its checkout past that forge. - `NEXT_STEP_KIND_FIX_CHECK`: A check of its own that fails (STATUS_DISAGREEMENT_KIND_UNHEALTHY), fixed inside it: where its checks are defined, and what clears one. - `NEXT_STEP_KIND_REGISTER_PASSKEY`: A passkey of the person's own, registered in the dashboard's Settings: the first, or one more. - `NEXT_STEP_KIND_SET_SUBSCRIPTION`: A subscription of the person's own to provider, which the agent opens on where no team of theirs gives a key. - `NEXT_STEP_KIND_ASK_ADMIN_TO_ACCEPT_AGENT_TERMS`: The third-party software terms the agent's CLIs come under, accepted by an administrator of the installation. - `NEXT_STEP_KIND_ASK_ADMIN_FOR_PROJECT`: A project, made by an administrator: the installation keeps making projects to them. - `NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER`: spin logged in on a computer of the person's, which adds its SSH key for good. - `NEXT_STEP_KIND_INSTALL_FORGE_APP`: The installation's app on a forge, installed on the owner of a repository it does not reach, or given that repository where it is installed there. - `NEXT_STEP_KIND_SET_TEAM_MODEL_KEY`: A model key for provider that its provider refused, of a team of the person's or one above it, replaced by a viewer who may set that team's model keys: an administrator of the team or of the installation. - `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY`: That key, asked of an administrator of its team by a viewer who may not replace it. - `NEXT_STEP_KIND_RESTART`: A stop and a start of a running workspace whose project did not finish: the boot checks it out again. - `NEXT_STEP_KIND_UNDELETE`: A workspace in the trash brought back, stopped (UndeleteWorkspace). - `NEXT_STEP_KIND_ASK_OPERATOR_FOR_DISK`: What is on a disk this release's runners refuse (Workspace.disk_refused), asked of whoever runs the installation: an earlier release opens it, so the workspace is kept. - `NEXT_STEP_KIND_RESTART_FOR_PROOF`: A stop and a start of a running workspace whose kernel is not proved (STATUS_DISAGREEMENT_KIND_KERNEL_NOT_PROVED), where a fresh boot is what cures it. - `NEXT_STEP_KIND_WAIT_FOR_PROOF`: Nothing to do but wait: it started again after its proof failed, and is asked for another. - `NEXT_STEP_KIND_CREATE_AGAIN`: Another workspace made in place of one whose disk keeps what fails its proof through a restart, a clone and a snapshot. - `NEXT_STEP_KIND_LEAVE_WHILE_IT_RUNS`: What is in a running workspace taken out of it before it stops, since it will not start again. - `NEXT_STEP_KIND_LET_AGENT_READ_FORGE`: Its agent given its owner's account to read with (SetWorkspaceAgentForgeAccess), where it was given none: the checkout of a repository that is not public is signed with what the agent has. - `NEXT_STEP_KIND_ASK_FOR_REPOSITORY_ACCESS`: Access to a repository, asked of the account that owns it on the forge: the person's connected account there is shown none of that name.
+NextStepKind is one thing a person can do next. Its sentence and the command that does it are internal/words/words.json's (next_step), which every client renders: the server says which, and no client words one of its own. - `NEXT_STEP_KIND_START_DROPPING_MEMORY`: A start that boots its disk, which loses what was only in its memory. - `NEXT_STEP_KIND_START_FROM_DISK`: WORKSPACE_ACTION_START_FROM_DISK. - `NEXT_STEP_KIND_RECOVER`: A move to another runner of a workspace whose runner is gone. - `NEXT_STEP_KIND_RECOVER_ACCEPTING_LOSS`: A move now, giving up what its runner had not published. - `NEXT_STEP_KIND_DELETE_IF_IT_FAILS_AGAIN`: A delete, said after a retry: for when that retry fails the same way. - `NEXT_STEP_KIND_ERASE`: A delete where the installation keeps no trash, which erases it. - `NEXT_STEP_KIND_ASK_ADMINISTRATOR`: A quarantine holds it: only an administrator ends that. - `NEXT_STEP_KIND_ASK_OWNER`: Its viewer is a guest: only its owner acts on it. - `NEXT_STEP_KIND_GRANT_MEMORY`: A grant of memory_mb of its own (GrantWorkspaceResources). - `NEXT_STEP_KIND_GIVE_BACK_GRANT`: A grant given back (ReleaseWorkspaceResources). - `NEXT_STEP_KIND_CLONE_AT_SIZE`: A clone of it at size, which starts with its disk (CloneWorkspace with a size). - `NEXT_STEP_KIND_READ_PANIC`: Its console, read before a start that boots the disk its kernel panicked on. - `NEXT_STEP_KIND_ERASE_IF_IT_FAILS_AGAIN`: ERASE, said after a retry: for when that retry fails the same way. - `NEXT_STEP_KIND_SET_TEAM_SECRET`: A secret its team does not hold (STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING), set by a viewer who may set its team's secrets: an administrator of the team or of the installation. - `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_SECRET`: That secret, asked of an administrator of its team by a viewer who may not set it. - `NEXT_STEP_KIND_CONNECT_FORGE`: Its owner's account on a forge, which a policy signs its requests there with, connected by its owner: the connection is theirs, not the team's. - `NEXT_STEP_KIND_CREATE_KEPT_ALONE`: Another workspace of its project, which its owner lets nobody else into: their account on a forge is given to no workspace that is not theirs alone (Workspace.kept_alone), so no restart of this one and no connecting gets its checkout past that forge. - `NEXT_STEP_KIND_FIX_CHECK`: A check of its own that fails (STATUS_DISAGREEMENT_KIND_UNHEALTHY), fixed inside it: where its checks are defined, and what clears one. - `NEXT_STEP_KIND_REGISTER_PASSKEY`: A passkey of the person's own, registered in the dashboard's Settings: the first, or one more. - `NEXT_STEP_KIND_SET_SUBSCRIPTION`: A subscription of the person's own to provider, which the agent opens on where no team of theirs gives a key. - `NEXT_STEP_KIND_ASK_ADMIN_TO_ACCEPT_AGENT_TERMS`: The third-party software terms the agent's CLIs come under, accepted by an administrator of the installation. - `NEXT_STEP_KIND_ASK_ADMIN_FOR_PROJECT`: A project, made by an administrator: the installation keeps making projects to them. - `NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER`: spin logged in on a computer of the person's, which adds its SSH key for good. - `NEXT_STEP_KIND_INSTALL_FORGE_APP`: The installation's app on a forge, installed on the owner of a repository it does not reach, or given that repository where it is installed there. - `NEXT_STEP_KIND_SET_TEAM_MODEL_KEY`: A model key for provider that its provider refused, of a team of the person's or one above it, replaced by a viewer who may set that team's model keys: an administrator of the team or of the installation. - `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY`: That key, asked of an administrator of its team by a viewer who may not replace it. - `NEXT_STEP_KIND_RESTART`: A stop and a start of a running workspace whose project did not finish: the boot checks it out again. - `NEXT_STEP_KIND_UNDELETE`: A workspace in the trash brought back, stopped (UndeleteWorkspace). - `NEXT_STEP_KIND_ASK_OPERATOR_FOR_DISK`: What is on a disk this release's runners refuse (Workspace.disk_refused), asked of whoever runs the installation: an earlier release opens it, so the workspace is kept. - `NEXT_STEP_KIND_RESTART_FOR_PROOF`: A stop and a start of a running workspace whose kernel is not proved (STATUS_DISAGREEMENT_KIND_KERNEL_NOT_PROVED), where a fresh boot is what cures it. - `NEXT_STEP_KIND_WAIT_FOR_PROOF`: Nothing to do but wait: it started again after its proof failed, and is asked for another. - `NEXT_STEP_KIND_CREATE_AGAIN`: Another workspace made in place of one whose disk keeps what fails its proof through a restart, a clone and a snapshot. - `NEXT_STEP_KIND_LEAVE_WHILE_IT_RUNS`: What is in a running workspace taken out of it before it stops, since it will not start again. - `NEXT_STEP_KIND_LET_AGENT_READ_FORGE`: Its agent given its owner's account to read with (SetWorkspaceAgentForgeAccess), where it was given none: the checkout of a repository that is not public is signed with what the agent has. - `NEXT_STEP_KIND_ASK_FOR_REPOSITORY_ACCESS`: Access to a repository, asked of the account that owns it on the forge: the person's connected account there is shown none of that name. - `NEXT_STEP_KIND_CLONE_FOR_FILES`: A clone of one that failed (CloneWorkspace), which starts with its disk: how its files are had where it does not start again. - `NEXT_STEP_KIND_STOP_SOONER`: A stop of a running workspace that an update is to stop later, whose memory is not kept either way (Workspace.suspend_refused): its disk is. - `NEXT_STEP_KIND_CHOOSE_DISK`: Which of its disks a workspace goes on from (Workspace.disk_unsettled), said by its owner (RecoverWorkspace.disk_id). - `NEXT_STEP_KIND_READ_REFUSALS`: What a held workspace's guard refused, read with how often and when (ListWorkspaceRefusals).
 
-One of: `NEXT_STEP_KIND_UNSPECIFIED`, `NEXT_STEP_KIND_START`, `NEXT_STEP_KIND_START_DROPPING_MEMORY`, `NEXT_STEP_KIND_START_FROM_DISK`, `NEXT_STEP_KIND_STOP`, `NEXT_STEP_KIND_FORCE_STOP`, `NEXT_STEP_KIND_READ_CONSOLE`, `NEXT_STEP_KIND_OPEN_STATUS`, `NEXT_STEP_KIND_RECOVER`, `NEXT_STEP_KIND_RECOVER_ACCEPTING_LOSS`, `NEXT_STEP_KIND_DELETE`, `NEXT_STEP_KIND_DELETE_IF_IT_FAILS_AGAIN`, `NEXT_STEP_KIND_ERASE`, `NEXT_STEP_KIND_ASK_FOR_ROOM`, `NEXT_STEP_KIND_ASK_OPERATOR`, `NEXT_STEP_KIND_ASK_OPERATOR_IF_IT_FAILS_AGAIN`, `NEXT_STEP_KIND_ASK_ADMINISTRATOR`, `NEXT_STEP_KIND_ASK_OWNER`, `NEXT_STEP_KIND_GRANT_MEMORY`, `NEXT_STEP_KIND_GIVE_BACK_GRANT`, `NEXT_STEP_KIND_CLONE_AT_SIZE`, `NEXT_STEP_KIND_READ_PANIC`, `NEXT_STEP_KIND_ERASE_IF_IT_FAILS_AGAIN`, `NEXT_STEP_KIND_SET_TEAM_SECRET`, `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_SECRET`, `NEXT_STEP_KIND_CONNECT_FORGE`, `NEXT_STEP_KIND_CREATE_KEPT_ALONE`, `NEXT_STEP_KIND_FIX_CHECK`, `NEXT_STEP_KIND_REGISTER_PASSKEY`, `NEXT_STEP_KIND_SET_SUBSCRIPTION`, `NEXT_STEP_KIND_ASK_ADMIN_TO_ACCEPT_AGENT_TERMS`, `NEXT_STEP_KIND_CREATE_PROJECT`, `NEXT_STEP_KIND_ASK_ADMIN_FOR_PROJECT`, `NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER`, `NEXT_STEP_KIND_INSTALL_FORGE_APP`, `NEXT_STEP_KIND_SET_TEAM_MODEL_KEY`, `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY`, `NEXT_STEP_KIND_RESTART`, `NEXT_STEP_KIND_UNDELETE`, `NEXT_STEP_KIND_ASK_OPERATOR_FOR_DISK`, `NEXT_STEP_KIND_RESTART_FOR_PROOF`, `NEXT_STEP_KIND_WAIT_FOR_PROOF`, `NEXT_STEP_KIND_CREATE_AGAIN`, `NEXT_STEP_KIND_LEAVE_WHILE_IT_RUNS`, `NEXT_STEP_KIND_LET_AGENT_READ_FORGE`, `NEXT_STEP_KIND_ASK_FOR_REPOSITORY_ACCESS`.
+One of: `NEXT_STEP_KIND_UNSPECIFIED`, `NEXT_STEP_KIND_START`, `NEXT_STEP_KIND_START_DROPPING_MEMORY`, `NEXT_STEP_KIND_START_FROM_DISK`, `NEXT_STEP_KIND_STOP`, `NEXT_STEP_KIND_FORCE_STOP`, `NEXT_STEP_KIND_READ_CONSOLE`, `NEXT_STEP_KIND_OPEN_STATUS`, `NEXT_STEP_KIND_RECOVER`, `NEXT_STEP_KIND_RECOVER_ACCEPTING_LOSS`, `NEXT_STEP_KIND_DELETE`, `NEXT_STEP_KIND_DELETE_IF_IT_FAILS_AGAIN`, `NEXT_STEP_KIND_ERASE`, `NEXT_STEP_KIND_ASK_FOR_ROOM`, `NEXT_STEP_KIND_ASK_OPERATOR`, `NEXT_STEP_KIND_ASK_OPERATOR_IF_IT_FAILS_AGAIN`, `NEXT_STEP_KIND_ASK_ADMINISTRATOR`, `NEXT_STEP_KIND_ASK_OWNER`, `NEXT_STEP_KIND_GRANT_MEMORY`, `NEXT_STEP_KIND_GIVE_BACK_GRANT`, `NEXT_STEP_KIND_CLONE_AT_SIZE`, `NEXT_STEP_KIND_READ_PANIC`, `NEXT_STEP_KIND_ERASE_IF_IT_FAILS_AGAIN`, `NEXT_STEP_KIND_SET_TEAM_SECRET`, `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_SECRET`, `NEXT_STEP_KIND_CONNECT_FORGE`, `NEXT_STEP_KIND_CREATE_KEPT_ALONE`, `NEXT_STEP_KIND_FIX_CHECK`, `NEXT_STEP_KIND_REGISTER_PASSKEY`, `NEXT_STEP_KIND_SET_SUBSCRIPTION`, `NEXT_STEP_KIND_ASK_ADMIN_TO_ACCEPT_AGENT_TERMS`, `NEXT_STEP_KIND_CREATE_PROJECT`, `NEXT_STEP_KIND_ASK_ADMIN_FOR_PROJECT`, `NEXT_STEP_KIND_LOG_IN_FROM_COMPUTER`, `NEXT_STEP_KIND_INSTALL_FORGE_APP`, `NEXT_STEP_KIND_SET_TEAM_MODEL_KEY`, `NEXT_STEP_KIND_ASK_TEAM_ADMIN_TO_SET_MODEL_KEY`, `NEXT_STEP_KIND_RESTART`, `NEXT_STEP_KIND_UNDELETE`, `NEXT_STEP_KIND_ASK_OPERATOR_FOR_DISK`, `NEXT_STEP_KIND_RESTART_FOR_PROOF`, `NEXT_STEP_KIND_WAIT_FOR_PROOF`, `NEXT_STEP_KIND_CREATE_AGAIN`, `NEXT_STEP_KIND_LEAVE_WHILE_IT_RUNS`, `NEXT_STEP_KIND_LET_AGENT_READ_FORGE`, `NEXT_STEP_KIND_ASK_FOR_REPOSITORY_ACCESS`, `NEXT_STEP_KIND_CLONE_FOR_FILES`, `NEXT_STEP_KIND_STOP_SOONER`, `NEXT_STEP_KIND_CHOOSE_DISK`, `NEXT_STEP_KIND_READ_REFUSALS`.
+
+## NotPublished
+
+What whoever may list a workspace's ports is told at an address of it where nothing is published.
+
+| Field | Type | What it is |
+|---|---|---|
+| `workspace` | string | What this visitor's commands name the workspace by: its name for its owner, and its id for a guest, as a name is looked up among one's own workspaces. |
+| `otherScheme` | boolean | The port is published, over the other of HTTP and HTTPS: its address is the other one. |
 
 ## Notification
 
@@ -1574,9 +1713,9 @@ One of: `PASSKEY_BACKUP_UNSPECIFIED`, `PASSKEY_BACKUP_SYNCED`, `PASSKEY_BACKUP_N
 
 ## PasskeyPurpose
 
-PasskeyPurpose is what a ceremony's challenge is for. - `PASSKEY_PURPOSE_REGISTER`: A passkey registered: the registration answers it. Subject: none, or, for an account's first passkey registered to add an SSH key in the same prompt (AddSSHKeyRequest.first_passkey), that key's fingerprint, as ssh-keygen names it. - `PASSKEY_PURPOSE_ADD_PASSKEY`: Another passkey registered while the account has one: an assertion of one it has answers it. Subject: the new credential's id, base64url. - `PASSKEY_PURPOSE_ADD_SSH_KEY`: An SSH key added (SSHKeyService.AddSSHKey). Subject: the key, in authorized_keys form. - `PASSKEY_PURPOSE_DELETE_PASSKEY`: A passkey deleted. Subject: its id. - `PASSKEY_PURPOSE_SHARE_WORKSPACE`: A workspace shared with a person, who logs in as its guest (WorkspaceService.ShareWorkspace). Subject: "&lt;workspace id> &lt;person>", the person as the request names them. - `PASSKEY_PURPOSE_CREATE_EXEC_KEY`: An API key made with workspace:exec (AuthService.CreateAPIKey), which is a shell in every workspace of its person's. Subject: the key's name. - `PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY`: A publisher's registry pinned (AdminService.AddUpatchRegistry), whose packages an administrator may then pull. Subject: "&lt;name> &lt;credential> &lt;endpoint> &lt;index fingerprint> &lt;signer fingerprint>...", each as the request names it, so an assertion taken to pin one publisher's keys, or to pull with one credential, pins nothing else. The credential is named without its secret: "none", "basic:" and the SHA-256 in hex of "&lt;username>:&lt;password>", or "bearer:" and the SHA-256 in hex of the token. - `PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY`: A registry's pins, name or credential changed (AdminService.UpdateUpatchRegistry). Subject: "&lt;id> &lt;name> &lt;credential> &lt;endpoint> &lt;index fingerprint> &lt;signer fingerprint>...", each as the request names it, the credential what it becomes: one set, named as for an add, "none" where it is cleared, or "kept". - `PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY`: A registry removed (AdminService.RemoveUpatchRegistry). Subject: its id. - `PASSKEY_PURPOSE_PULL_UPATCH`: A package pulled from a publisher's registry (AdminService.PullUpatch), whose upatches the installation's key for its publisher signs. Subject: "&lt;registry id> &lt;package> &lt;version> &lt;manifest digest> &lt;package digest>", each as the request names it, so an assertion taken for one package pulls no other. - `PASSKEY_PURPOSE_UPATCH_POLICY`: An upatch policy made, changed or deleted, or attached to a workspace or detached from it (AdminService.CreateUpatchPolicy, UpdateUpatchPolicy, DeleteUpatchPolicy, AttachUpatchPolicy, DetachUpatchPolicy), or a size's set of them named or changed (AdminService.CreateSize, UpdateSize), which decides the kernel code a shirudo workspace loads. Subject: the verb and the policy, "create &lt;policy>" or "update &lt;policy>" then " &lt;upatch>" for each member, or " &lt;upatch>@&lt;import id>" for an import's, in the request's order; "delete &lt;policy>"; "attach &lt;policy> &lt;workspace id>" or "detach &lt;policy> &lt;workspace id>"; "size &lt;policy>,&lt;policy> &lt;size>" for a size's change, "create-size &lt;policy>,&lt;policy> &lt;size>" for a size made, its set in the request's order and joined by commas, then the size's name as the write leaves it. A policy's name has no space and no comma, so each subject reads one way. - `PASSKEY_PURPOSE_RENAME_PASSKEY`: A passkey renamed (PasskeyService.RenamePasskey). Subject: "&lt;id> &lt;name>", the name as the request names it with the spaces around it trimmed, so an assertion taken for one name gives no other. An id has no space, so the subject reads one way. - `PASSKEY_PURPOSE_CREATE_DESKTOP_KEY`: An API key made with desktop:control and not workspace:exec (AuthService.CreateAPIKey), which runs commands as the agent's user by the desktop's terminal. Subject: the key's name. Not PASSKEY_PURPOSE_CREATE_EXEC_KEY, so an assertion taken for one makes no root shell of its name.
+PasskeyPurpose is what a ceremony's challenge is for. - `PASSKEY_PURPOSE_REGISTER`: A passkey registered: the registration answers it. Subject: none, or, for an account's first passkey registered to add an SSH key in the same prompt (AddSSHKeyRequest.first_passkey), that key's fingerprint, as ssh-keygen names it. - `PASSKEY_PURPOSE_ADD_PASSKEY`: Another passkey registered while the account has one: an assertion of one it has answers it. Subject: the new credential's id, base64url. - `PASSKEY_PURPOSE_ADD_SSH_KEY`: An SSH key added (SSHKeyService.AddSSHKey). Subject: the key, in authorized_keys form. - `PASSKEY_PURPOSE_DELETE_PASSKEY`: A passkey deleted. Subject: its id. - `PASSKEY_PURPOSE_SHARE_WORKSPACE`: A workspace shared with a person, who logs in as its guest (WorkspaceService.ShareWorkspace). Subject: "&lt;workspace id> &lt;person>", the person as the request names them. - `PASSKEY_PURPOSE_CREATE_EXEC_KEY`: An API key made with workspace:exec (AuthService.CreateAPIKey), which is a shell in every workspace of its person's. Subject: the key's name. - `PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY`: A publisher's registry pinned (AdminService.AddUpatchRegistry), whose packages a security admin may then pull. Subject: "&lt;name> &lt;credential> &lt;endpoint> &lt;index fingerprint> &lt;signer fingerprint>...", each as the request names it, so an assertion taken to pin one publisher's keys, or to pull with one credential, pins nothing else. The credential is named without its secret: "none", "basic:" and the SHA-256 in hex of "&lt;username>:&lt;password>", or "bearer:" and the SHA-256 in hex of the token. - `PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY`: A registry's pins, name or credential changed (AdminService.UpdateUpatchRegistry). Subject: "&lt;id> &lt;name> &lt;credential> &lt;endpoint> &lt;index fingerprint> &lt;signer fingerprint>...", each as the request names it, the credential what it becomes: one set, named as for an add, "none" where it is cleared, or "kept". - `PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY`: A registry removed (AdminService.RemoveUpatchRegistry). Subject: its id. - `PASSKEY_PURPOSE_PULL_UPATCH`: A package pulled from a publisher's registry (AdminService.PullUpatch), whose upatches the installation's key for its publisher signs. Subject: "&lt;registry id> &lt;package> &lt;version> &lt;manifest digest> &lt;package digest>", each as the request names it, so an assertion taken for one package pulls no other. - `PASSKEY_PURPOSE_UPATCH_POLICY`: An upatch policy made, changed or deleted, or attached to a workspace or detached from it (AdminService.CreateUpatchPolicy, UpdateUpatchPolicy, DeleteUpatchPolicy, AttachUpatchPolicy, DetachUpatchPolicy), or a size's set of them named or changed (AdminService.CreateSize, UpdateSize), which decides the kernel code a shirudo workspace loads. Subject: the verb and the policy, "create &lt;policy>" or "update &lt;policy>" then " &lt;upatch>" for each member, or " &lt;upatch>@&lt;import id>" for an import's, in the request's order; "delete &lt;policy>"; "attach &lt;policy> &lt;workspace id>" or "detach &lt;policy> &lt;workspace id>"; "size &lt;policy>,&lt;policy> &lt;size>" for a size's change, "create-size &lt;policy>,&lt;policy> &lt;size>" for a size made, its set in the request's order and joined by commas, then the size's name as the write leaves it. A policy's name has no space and no comma, so each subject reads one way. - `PASSKEY_PURPOSE_RENAME_PASSKEY`: A passkey renamed (PasskeyService.RenamePasskey). Subject: "&lt;id> &lt;name>", the name as the request names it with the spaces around it trimmed, so an assertion taken for one name gives no other. An id has no space, so the subject reads one way. - `PASSKEY_PURPOSE_CREATE_DESKTOP_KEY`: An API key made with desktop:control and not workspace:exec (AuthService.CreateAPIKey), which runs commands as the agent's user by the desktop's terminal. Subject: the key's name. Not PASSKEY_PURPOSE_CREATE_EXEC_KEY, so an assertion taken for one makes no root shell of its name. - `PASSKEY_PURPOSE_PROVE_SESSION`: The login that asks given its person's instance roles (AuthService.ProveSession). Subject: none. The control plane binds the challenge to the caller's own session, so an answer given in one login proves no other, and an API key begins none. - `PASSKEY_PURPOSE_PROVE_DEVICE_LOGIN`: A device login given the instance roles of the person approving it (AuthService.ConfirmDeviceLogin). Subject: its user code, as the device shows it ("ABCD-1234").
 
-One of: `PASSKEY_PURPOSE_UNSPECIFIED`, `PASSKEY_PURPOSE_REGISTER`, `PASSKEY_PURPOSE_ADD_PASSKEY`, `PASSKEY_PURPOSE_ADD_SSH_KEY`, `PASSKEY_PURPOSE_DELETE_PASSKEY`, `PASSKEY_PURPOSE_SHARE_WORKSPACE`, `PASSKEY_PURPOSE_CREATE_EXEC_KEY`, `PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY`, `PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY`, `PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY`, `PASSKEY_PURPOSE_PULL_UPATCH`, `PASSKEY_PURPOSE_UPATCH_POLICY`, `PASSKEY_PURPOSE_RENAME_PASSKEY`, `PASSKEY_PURPOSE_CREATE_DESKTOP_KEY`.
+One of: `PASSKEY_PURPOSE_UNSPECIFIED`, `PASSKEY_PURPOSE_REGISTER`, `PASSKEY_PURPOSE_ADD_PASSKEY`, `PASSKEY_PURPOSE_ADD_SSH_KEY`, `PASSKEY_PURPOSE_DELETE_PASSKEY`, `PASSKEY_PURPOSE_SHARE_WORKSPACE`, `PASSKEY_PURPOSE_CREATE_EXEC_KEY`, `PASSKEY_PURPOSE_ADD_UPATCH_REGISTRY`, `PASSKEY_PURPOSE_UPDATE_UPATCH_REGISTRY`, `PASSKEY_PURPOSE_REMOVE_UPATCH_REGISTRY`, `PASSKEY_PURPOSE_PULL_UPATCH`, `PASSKEY_PURPOSE_UPATCH_POLICY`, `PASSKEY_PURPOSE_RENAME_PASSKEY`, `PASSKEY_PURPOSE_CREATE_DESKTOP_KEY`, `PASSKEY_PURPOSE_PROVE_SESSION`, `PASSKEY_PURPOSE_PROVE_DEVICE_LOGIN`.
 
 ## PlatformCost
 
@@ -1662,7 +1801,7 @@ A prebuild: one build of a project's ref at a commit, and the snapshot it left.
 | `parentId` | string | The prebuild it was built on, and how many builds it is from the image (0: built from it). |
 | `depth` | integer (int32) |  |
 | `image` | string |  |
-| `log` | string | The tail of what its build's create tasks wrote (GetPrebuild only), and why it failed, or why it was retired when retention did not retire it: its project moved to another team. Of one building or ready, that its disk could not be read at the last look. |
+| `log` | string | The tail of what its build's create tasks wrote (GetPrebuild only), and why it failed, or why it was retired when retention did not retire it: its project moved to another team. Of one building or ready, that its disk could not be read at the last look, and of a ready one that no workspace opens it, where an earlier release made it for workspaces of three users. |
 | `error` | string |  |
 | `createdAt` | `Timestamp` |  |
 | `builtAt` | `Timestamp` |  |
@@ -1809,7 +1948,7 @@ A project: a repository and the shape of the workspace that opens it.
 | `timeToReady` | [ProjectTimeToReady](/reference/api/types/#projecttimetoready) | In GetProject: how long its workspaces took to be ready. Unset where none has been. |
 | `holdingWorkspaceCount` | integer (int32) | In GetProject and UpdateProject, to who administers it: the workspaces that keep it from being deleted (DeleteProject) - everybody's, its prebuilds' builds, and the trash, which an owner can still take back. Zero to everybody else. |
 | `otherRepositories` | list of string | Its other repositories, https URLs as repository is, at most 16: a workspace clones none of them, and they are what an agent in one may write to besides repository (spin#2086). |
-| `agentSites` | list of string | In GetProject and what answers one project: the sites its workspaces' agents are allowed because the project says so. |
+| `agentSites` | list of string | In GetProject and what answers one project: the sites its workspaces are allowed because the project says so. |
 | `blockedSites` | list of string | As agent_sites: the sites it blocks for its workspaces. |
 | `startsUnder` | list of [LeveledPolicy](/reference/api/types/#leveledpolicy) | As agent_sites: the policies its workspaces start under, and the level each comes from: its own, or where it names none those of its team, a team above or the installation. |
 | `imageNotice` | string | What is wrong with the image it names, in words: it is another machine release's base image, or this release's runners refuse its signature. |
@@ -1915,15 +2054,35 @@ RecordsStanding is whose word an interval is. - `RECORDS_STANDING_PROVISIONAL`: 
 
 One of: `RECORDS_STANDING_UNSPECIFIED`, `RECORDS_STANDING_PROVISIONAL`, `RECORDS_STANDING_CERTIFIED`, `RECORDS_STANDING_WITHDRAWN`.
 
+## RecoverableDisk
+
+RecoverableDisk is a disk that a workspace may go on from, once the installation's database was restored from a backup that does not have all of them.
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string |  |
+| `madeAt` | `Timestamp` |  |
+| `madeBy` | string | Who resumed or restored the workspace onto it, as the installation knows them, or their id where it does not any more. Empty for a disk of an earlier release, or one that the installation made by itself. |
+| `fromSnapshotId` | string | The snapshot it was made from, and the disk that the snapshot was of. Empty where nothing says. |
+| `fromDiskId` | string |  |
+| `current` | boolean | The one that the restored database has the workspace on. |
+| `hostId` | string | The runner that has it, or that had it last and is yet to say whether it has more of it, empty for none, and whether it is connected. One that is not may have what is not published, and choosing that disk gives it up. |
+| `hostConnected` | boolean |  |
+| `lastPublishedAt` | `Timestamp` | What of it was published last, and when: absent for nothing. A disk with nothing published is as the snapshot it was made from. |
+| `unpublishedBytes` | string (int64) | How much its runner had not published as it last said, and that it is not known. |
+| `unpublishedUnknown` | boolean |  |
+| `unavailableBecause` | string | Why the workspace cannot go on from it, and what is done about that, empty for one that it can go on from: it is another team's, which only an administrator is told of, or one's that is not there, what the store says of it does not read, or it could not be recorded. What it alone has is given up with any choice. Of one that a choice had the workspace stay on, why nothing starts from it yet. |
+| `storeWarning` | string | What whoever chooses it takes on, as the object store no longer has all of it, or that whether it has is not known. Empty says neither that the store has all of it nor that it was asked. |
+
 ## RefusalReason
 
-RefusalReason is why a request was refused, for a client to choose what to say next by. A status code says only how it was refused, and many causes share one, each with another next step. A refusal with no reason gets no next step from a client rather than a guess. - `REFUSAL_REASON_WORKSPACE_STATE`: The workspace is not in a state that allows it: stopped where it has to run, or held in quarantine. Failed precondition. - `REFUSAL_REASON_SCOPE_MISSING`: The API key asking does not carry the scope the procedure takes. Permission denied. - `REFUSAL_REASON_NOT_ADMIN`: It takes an administrator of the installation, and the caller is not one. Permission denied. - `REFUSAL_REASON_TEAM_ROLE`: It takes a role in the team the caller does not hold. Permission denied. - `REFUSAL_REASON_QUOTA`: The person has as many workspaces as the installation lets one have; deleting one makes room. Resource exhausted. - `REFUSAL_REASON_RELEASE_MISMATCH`: The client is of another release than the installation, which serves only its own. Failed precondition. - `REFUSAL_REASON_IN_USE`: Something still uses what is to go: workspaces in a project or a team, under a network policy or on a host class; or a project's workspaces whose owners would not hold them in the team it is to move to, or workspaces not of it on their disks. Failed precondition. - `REFUSAL_REASON_KEY_QUOTA`: The workspaces of an API key's tree - the key that made the workspace, or the key asking, with the keys it delegated - have as many workspaces or cores on hosts as the key is bounded to, whoever asks for one to run; stopping one makes room. Resource exhausted. - `REFUSAL_REASON_SESSION_ONLY`: It is done only in a session of the person's - the dashboard, or spin on their own computer - and an API key asked: no scope reaches it. Permission denied. - `REFUSAL_REASON_INVALID_FIELD`: A field of the request holds what the API does not take: the Refusal's field says which. Invalid argument. - `REFUSAL_REASON_NAME_TAKEN`: Another of its kind already has the name: a project's slug. Already exists. - `REFUSAL_REASON_FORGE_NOT_CONNECTED`: The repository is not public, and the person has not connected their account on the forge it is on; connecting it (Settings → Git) is what lets it be cloned. Failed precondition. - `REFUSAL_REASON_REF_NOT_ON_FORGE`: A ref the request names is no branch or tag on the forge the repository is on. Failed precondition. - `REFUSAL_REASON_NO_SUCH_PERSON`: Nobody logs in to the installation as the person the request names, by email or id: they log in once before anything is shared with them. The Refusal's field says which. Not found. - `REFUSAL_REASON_REPOSITORY_UNREACHABLE`: A workspace of it would clone its repository on no boot, whatever account is connected: no network policy it would run under reaches where the repository is, or the repository is not public and nothing signs the clone with the person's account, or the forge takes none from this installation. The Refusal's field names what changes it - the policies, or how much of the account the agent has - and is empty where it is the forge's to change. Failed precondition. - `REFUSAL_REASON_AGENT_TERMS_NOT_ACCEPTED`: This installation has not accepted the third-party software terms the agent's CLIs come under, so nothing in it starts or opens an agent, whatever credential a workspace's team gives: an administrator accepts them in Admin → Extensions. The acceptance is the installation's, and no member grants it. Failed precondition. - `REFUSAL_REASON_SHIRUDO_ATTESTATION`: This workspace's shirudo attestation does not hold: the TPM-signed evidence of what its kernel has loaded is not of the seal payload digest and config image root its installation expects of it, or its guest answered nothing. Its agents are stopped until a round of evidence holds again, and its host's egress proxy is given no credential for them either (internal/controlplane/shirudoattest, spin-stack/spin#2011). Nobody grants it: a boot that holds is what lifts it. Failed precondition. - `REFUSAL_REASON_UPATCH_IMPORT`: A pull from a publisher's registry was refused by a rule of the installation's import policy, which an UpatchImportRefusal among the error's details names: nothing was signed with the publisher's key and kept (AdminService.PullUpatch, spin-stack/spin#2049). Failed precondition. - `REFUSAL_REASON_KEY_BINDING`: The person may do it, and the API key asking may not: it is bound to a team or to projects, and what is asked is beyond them - a workspace made outside them, a project of a team above its own changed or ended, or one made or moved into a team it is not bound to. A session, or a key bound to that team, does it. Or the key is bound to a workspace - a login's, or one its workload exchanged its identity for - and what is asked would give an agent more of the person's account on a forge than that workspace's has, or change what any has. A session, or a key bound to no workspace, does it. Permission denied. - `REFUSAL_REASON_NOT_IN_SIZE`: What is asked of the workspace is not in the size it was made in: an upatch policy, which only a workspace that boots shirudo takes. One made in a size that boots it does. Failed precondition. - `REFUSAL_REASON_NO_AGENT_CREDENTIAL`: The person's agent would open on nothing: neither a key of the project's team or of a team above it, nor a subscription of their own, was accepted by its provider. A task started then makes a workspace whose agent reaches no model. An administrator of the team sets a key, or the person connects their own subscription. Failed precondition. - `REFUSAL_REASON_FORGE_APP_NOT_INSTALLED`: The repository is not public, and the account the person connected on the forge it is on does not reach it: the installation's app is not installed on the repository's owner, or the account has no access there. Installing the app on the owner, or asking the owner for access, is what lets it be cloned. Failed precondition. - `REFUSAL_REASON_TEAM_QUOTA`: A team's quota (TeamService.GetTeamQuota) would be passed: the workspace's team, or a team above it, holds as much of a resource as its bound lets its tree hold. The message names the team, the resource, what its tree holds and its bound. Stopping or deleting a workspace of the tree makes room, or an administrator of the installation raises the bound. Resource exhausted. - `REFUSAL_REASON_UPATCH_DETACHED`: The upatch policy would declare a build the workspace was detached from: its tree took that build back and handed the workspace its unload directive, so it never adds it again (spin-stack/spin#3369). The message names the upatches. A policy of other builds, or a workspace made again, loads them. Failed precondition. - `REFUSAL_REASON_SITE_PAST_POLICIES`: The site may not be allowed to the agent: the network policies do not let the workspace's own person reach it on HTTPS, or one of them brokers it and so says who does. The message names the policy that brokers it, or the ones the site would be within. Failed precondition. - `REFUSAL_REASON_SITE_BLOCKED`: The site may not be allowed: it is blocked, here or at a level above, and a block beats every allow. The message names the level, which is where it is unblocked. Failed precondition. - `REFUSAL_REASON_REQUEST_USED`: The request's id is another request's: one that asked for something else, or whose work was taken away since. Sending it again under that id is refused again, and under a new one it is a request of its own. Failed precondition.
+RefusalReason is why a request was refused, for a client to choose what to say next by. A status code says only how it was refused, and many causes share one, each with another next step. A refusal with no reason gets no next step from a client rather than a guess. - `REFUSAL_REASON_WORKSPACE_STATE`: The workspace is not in a state that allows it: stopped where it has to run, or held in quarantine. Failed precondition. - `REFUSAL_REASON_SCOPE_MISSING`: The API key asking does not carry the scope the procedure takes. Permission denied. - `REFUSAL_REASON_NOT_ADMIN`: It takes an administrator of the installation, and the caller is not one. Permission denied. - `REFUSAL_REASON_TEAM_ROLE`: It takes a role in the team the caller does not hold. Permission denied. - `REFUSAL_REASON_QUOTA`: The person has as many workspaces as the installation lets one have; deleting one makes room. Resource exhausted. - `REFUSAL_REASON_RELEASE_MISMATCH`: The client is of another release than the installation, which serves only its own. Failed precondition. - `REFUSAL_REASON_IN_USE`: Something still uses what is to go: workspaces in a project or a team, under a network policy or on a host class; or a project's workspaces whose owners would not hold them in the team it is to move to, or workspaces not of it on their disks. Failed precondition. - `REFUSAL_REASON_KEY_QUOTA`: The workspaces of an API key's tree - the key that made the workspace, or the key asking, with the keys it delegated - have as many workspaces or cores on hosts as the key is bounded to, whoever asks for one to run; stopping one makes room. Resource exhausted. - `REFUSAL_REASON_SESSION_ONLY`: It is done only in a session of the person's - the dashboard, or spin on their own computer - and an API key asked: no scope reaches it. Permission denied. - `REFUSAL_REASON_INVALID_FIELD`: A field of the request holds what the API does not take: the Refusal's field says which. Invalid argument. - `REFUSAL_REASON_NAME_TAKEN`: Another of its kind already has the name: a project's slug. Already exists. - `REFUSAL_REASON_FORGE_NOT_CONNECTED`: The repository is not public, and the person has not connected their account on the forge it is on; connecting it (Settings → Git) is what lets it be cloned. Failed precondition. - `REFUSAL_REASON_REF_NOT_ON_FORGE`: A ref the request names is no branch or tag on the forge the repository is on. Failed precondition. - `REFUSAL_REASON_NO_SUCH_PERSON`: Nobody logs in to the installation as the person the request names, by email or id: they log in once before anything is shared with them. The Refusal's field says which. Not found. - `REFUSAL_REASON_REPOSITORY_UNREACHABLE`: A workspace of it would clone its repository on no boot, whatever account is connected: no network policy it would run under reaches where the repository is, or the repository is not public and nothing signs the clone with the person's account, or the forge takes none from this installation. The Refusal's field names what changes it - the policies, or how much of the account the agent has - and is empty where it is the forge's to change. Failed precondition. - `REFUSAL_REASON_AGENT_TERMS_NOT_ACCEPTED`: This installation has not accepted the third-party software terms the agent's CLIs come under, so nothing in it starts or opens an agent, whatever credential a workspace's team gives: an administrator accepts them in Admin → Extensions. The acceptance is the installation's, and no member grants it. Failed precondition. - `REFUSAL_REASON_SHIRUDO_ATTESTATION`: This workspace's shirudo attestation does not hold: the TPM-signed evidence of what its kernel has loaded is not of the seal payload digest and config image root its installation expects of it, or its guest answered nothing. Its agents are stopped until a round of evidence holds again, and its host's egress proxy is given no credential for them either (internal/controlplane/shirudoattest, spin-stack/spin#2011). Nobody grants it: a boot that holds is what lifts it. Failed precondition. - `REFUSAL_REASON_UPATCH_IMPORT`: A pull from a publisher's registry was refused by a rule of the installation's import policy, which an UpatchImportRefusal among the error's details names: nothing was signed with the publisher's key and kept (AdminService.PullUpatch, spin-stack/spin#2049). Failed precondition. - `REFUSAL_REASON_KEY_BINDING`: The person may do it, and the API key asking may not: it is bound to a team or to projects, and what is asked is beyond them - a workspace made outside them, a project of a team above its own changed or ended, or one made or moved into a team it is not bound to. A session, or a key bound to that team, does it. Or the key is bound to a workspace - a login's, or one its workload exchanged its identity for - and what is asked would give an agent more of the person's account on a forge than that workspace's has, or change what any has. A session, or a key bound to no workspace, does it. Permission denied. - `REFUSAL_REASON_NOT_IN_SIZE`: What is asked of the workspace is not in the size it was made in: an upatch policy, which only a workspace that boots shirudo takes. One made in a size that boots it does. Failed precondition. - `REFUSAL_REASON_NO_AGENT_CREDENTIAL`: The person's agent would open on nothing: neither a key of the project's team or of a team above it, nor a subscription of their own, was accepted by its provider. A task started then makes a workspace whose agent reaches no model. An administrator of the team sets a key, or the person connects their own subscription. Failed precondition. - `REFUSAL_REASON_FORGE_APP_NOT_INSTALLED`: The repository is not public, and the account the person connected on the forge it is on does not reach it: the installation's app is not installed on the repository's owner, or the account has no access there. Installing the app on the owner, or asking the owner for access, is what lets it be cloned. Failed precondition. - `REFUSAL_REASON_TEAM_QUOTA`: A team's quota (TeamService.GetTeamQuota) would be passed: the workspace's team, or a team above it, holds as much of a resource as its bound lets its tree hold. The message names the team, the resource, what its tree holds and its bound. Stopping or deleting a workspace of the tree makes room, or an administrator of the installation raises the bound. Resource exhausted. - `REFUSAL_REASON_UPATCH_DETACHED`: The upatch policy would declare a build the workspace was detached from: its tree took that build back and handed the workspace its unload directive, so it never adds it again (spin-stack/spin#3369). The message names the upatches. A policy of other builds, or a workspace made again, loads them. Failed precondition. - `REFUSAL_REASON_SITE_PAST_POLICIES`: The site may not be allowed: no network policy that the workspace could run under reaches it, or one of its own sets something on it. The message names that policy, or the ones the site would be within. Failed precondition. - `REFUSAL_REASON_SITE_BLOCKED`: The site may not be allowed: it is blocked, here or at a level above, and a block beats every allow. The message names the level, which is where it is unblocked. Failed precondition. - `REFUSAL_REASON_REQUEST_USED`: The request's id is another request's: one that asked for something else, or whose work was taken away since. Sending it again under that id is refused again, and under a new one it is a request of its own. Failed precondition. - `REFUSAL_REASON_ONLY_ON_RUNNER`: The newest writes of a workspace that is stopped or failed may be only on its runner, which cannot publish them now. The message says how many bytes, where its runner said. It is asked again once the runner is back, or with from_published, which takes the disk as it is published (CreateSnapshotRequest). Failed precondition. - `REFUSAL_REASON_LOGIN_UNPROVEN`: The person administers the installation and this login of theirs does not yet: no passkey of theirs has proven it, so a copy of it taken from a workspace administers nothing. Proving it (AuthService.ProveSession) is what lets it through, once for as long as the login lasts. Permission denied.
 
-One of: `REFUSAL_REASON_UNSPECIFIED`, `REFUSAL_REASON_WORKSPACE_STATE`, `REFUSAL_REASON_SCOPE_MISSING`, `REFUSAL_REASON_NOT_ADMIN`, `REFUSAL_REASON_TEAM_ROLE`, `REFUSAL_REASON_QUOTA`, `REFUSAL_REASON_RELEASE_MISMATCH`, `REFUSAL_REASON_IN_USE`, `REFUSAL_REASON_KEY_QUOTA`, `REFUSAL_REASON_SESSION_ONLY`, `REFUSAL_REASON_INVALID_FIELD`, `REFUSAL_REASON_NAME_TAKEN`, `REFUSAL_REASON_FORGE_NOT_CONNECTED`, `REFUSAL_REASON_REF_NOT_ON_FORGE`, `REFUSAL_REASON_NO_SUCH_PERSON`, `REFUSAL_REASON_REPOSITORY_UNREACHABLE`, `REFUSAL_REASON_AGENT_TERMS_NOT_ACCEPTED`, `REFUSAL_REASON_SHIRUDO_ATTESTATION`, `REFUSAL_REASON_UPATCH_IMPORT`, `REFUSAL_REASON_KEY_BINDING`, `REFUSAL_REASON_NOT_IN_SIZE`, `REFUSAL_REASON_NO_AGENT_CREDENTIAL`, `REFUSAL_REASON_FORGE_APP_NOT_INSTALLED`, `REFUSAL_REASON_TEAM_QUOTA`, `REFUSAL_REASON_UPATCH_DETACHED`, `REFUSAL_REASON_SITE_PAST_POLICIES`, `REFUSAL_REASON_SITE_BLOCKED`, `REFUSAL_REASON_REQUEST_USED`.
+One of: `REFUSAL_REASON_UNSPECIFIED`, `REFUSAL_REASON_WORKSPACE_STATE`, `REFUSAL_REASON_SCOPE_MISSING`, `REFUSAL_REASON_NOT_ADMIN`, `REFUSAL_REASON_TEAM_ROLE`, `REFUSAL_REASON_QUOTA`, `REFUSAL_REASON_RELEASE_MISMATCH`, `REFUSAL_REASON_IN_USE`, `REFUSAL_REASON_KEY_QUOTA`, `REFUSAL_REASON_SESSION_ONLY`, `REFUSAL_REASON_INVALID_FIELD`, `REFUSAL_REASON_NAME_TAKEN`, `REFUSAL_REASON_FORGE_NOT_CONNECTED`, `REFUSAL_REASON_REF_NOT_ON_FORGE`, `REFUSAL_REASON_NO_SUCH_PERSON`, `REFUSAL_REASON_REPOSITORY_UNREACHABLE`, `REFUSAL_REASON_AGENT_TERMS_NOT_ACCEPTED`, `REFUSAL_REASON_SHIRUDO_ATTESTATION`, `REFUSAL_REASON_UPATCH_IMPORT`, `REFUSAL_REASON_KEY_BINDING`, `REFUSAL_REASON_NOT_IN_SIZE`, `REFUSAL_REASON_NO_AGENT_CREDENTIAL`, `REFUSAL_REASON_FORGE_APP_NOT_INSTALLED`, `REFUSAL_REASON_TEAM_QUOTA`, `REFUSAL_REASON_UPATCH_DETACHED`, `REFUSAL_REASON_SITE_PAST_POLICIES`, `REFUSAL_REASON_SITE_BLOCKED`, `REFUSAL_REASON_REQUEST_USED`, `REFUSAL_REASON_ONLY_ON_RUNNER`, `REFUSAL_REASON_LOGIN_UNPROVEN`.
 
 ## RefusalRemedy
 
-RefusalRemedy is what would let through whoever was refused. - `REFUSAL_REMEDY_UNSPECIFIED`: Not known: the runner is of a release that does not say who was refused. - `REFUSAL_REMEDY_ALLOW_SITE`: Allow the site for the agent (AllowAgentSite). - `REFUSAL_REMEDY_ADD_POLICY`: Run the workspace under one of the policies in allowed_by. - `REFUSAL_REMEDY_NONE`: Neither: why says what stands in the way. - `REFUSAL_REMEDY_ALLOWED_SINCE`: Nothing is left to do: it is allowed since, and a new connection goes through.
+RefusalRemedy is what would let through whoever was refused. - `REFUSAL_REMEDY_UNSPECIFIED`: Not known: the runner is of a release that does not say who was refused. - `REFUSAL_REMEDY_ALLOW_SITE`: Allow the site (AllowAgentSite). - `REFUSAL_REMEDY_ADD_POLICY`: Run the workspace under one of the policies in allowed_by. - `REFUSAL_REMEDY_NONE`: Neither: why says what stands in the way. - `REFUSAL_REMEDY_ALLOWED_SINCE`: Nothing is left to do: it is allowed since, and a new connection goes through.
 
 One of: `REFUSAL_REMEDY_UNSPECIFIED`, `REFUSAL_REMEDY_ALLOW_SITE`, `REFUSAL_REMEDY_ADD_POLICY`, `REFUSAL_REMEDY_NONE`, `REFUSAL_REMEDY_ALLOWED_SINCE`.
 
@@ -1955,7 +2114,7 @@ RefusedVolume is a disk its host is not serving, and the workspace that cannot r
 
 ## RefusedWorkspace
 
-RefusedWorkspace is where a refusal was, and whose.
+RefusedWorkspace is a workspace as what the kernel protection of all of them says names it: what it is called, whose it is, and whether it is held.
 
 | Field | Type | What it is |
 |---|---|---|
@@ -1967,6 +2126,9 @@ RefusedWorkspace is where a refusal was, and whose.
 | `projectName` | string |  |
 | `held` | boolean | It is held in quarantine now, whoever held it, or its stop to be held is under way. |
 | `deleted` | boolean | It is deleted: its refusals are kept for 30 days more. |
+| `heldFor` | [KernelRefusalReason](/reference/api/types/#kernelrefusalreason) | What its guard refused that it is held for now, the most often refused: as its history says it, and so not of an earlier hold, released since. Absent where an administrator holds it, or nothing says for what. |
+| `stopping` | boolean | It is held, and its runner is still stopping its machine: it is released only after. |
+| `hold` | integer (int32) | Which of its holds the one in force is, counted from 1, which its release names: above 1, it was held and released before. Zero where nothing holds it. |
 
 ## RegistrationToken
 
@@ -2035,6 +2197,65 @@ What sends an operator to a runbook, each as the installation names it.
 | `jobs` | list of string | Control plane job names (Job.name). |
 | `events` | list of string | The notices a workspace's owner gets, by WorkspaceEventType without its prefix: HELD. |
 | `dashboards` | list of string | Grafana dashboard uids. |
+
+## RunnerRoom
+
+A question about a class, and what came of it: written by the control plane, for the page, the CLI and the mail to say the same.
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string | Of this time that it is asked: MakeRoom names it. |
+| `question` | [RunnerRoomQuestion](/reference/api/types/#runnerroomquestion) |  |
+| `release` | string | What the update is to. |
+| `askedAt` | `Timestamp` |  |
+| `title` | string | What is asked, in one line, and why, in sentences. The last says what came of the answer before, where that made no place. |
+| `says` | string |  |
+| `answers` | list of [RunnerRoomAnswer](/reference/api/types/#runnerroomanswer) | Each answer that it takes, as the control plane last saw the class. |
+| `empties` | list of [RunnerToEmpty](/reference/api/types/#runnertoempty) | The runners that EMPTY empties, all of them together. None where that is refused. |
+| `drainEndsAt` | `Timestamp` | When the older runners have drained for as long as they may, and one is emptied by itself; unset where nothing says. |
+| `choice` | [RunnerRoomChoice](/reference/api/types/#runnerroomchoice) | The answer that counts, by whom and when; unspecified while there is none. |
+| `chosenBy` | string |  |
+| `chosenAt` | `Timestamp` |  |
+
+## RunnerRoomAnswer
+
+| Field | Type | What it is |
+|---|---|---|
+| `choice` | [RunnerRoomChoice](/reference/api/types/#runnerroomchoice) |  |
+| `says` | string | What comes of it, in sentences: what it costs, whose work it ends and until when. |
+| `refused` | string | Why it is not possible now, in the cloud's words where it is the cloud that refuses; empty where it is. |
+
+## RunnerRoomChoice
+
+- `RUNNER_ROOM_CHOICE_ABOVE`: Start one runner above the class's most, to ROOM. It is paid for until an older one is empty, which goes then with none in its place. - `RUNNER_ROOM_CHOICE_EMPTY`: Empty the runners in RunnerRoom.empties now: what runs there is suspended. - `RUNNER_ROOM_CHOICE_WAIT`: Leave it to the limit of the drain (drain_within_hours), to ROOM. - `RUNNER_ROOM_CHOICE_LEAVE`: Leave the runner above, to STILL_ABOVE. Nobody is asked about it again.
+
+One of: `RUNNER_ROOM_CHOICE_UNSPECIFIED`, `RUNNER_ROOM_CHOICE_ABOVE`, `RUNNER_ROOM_CHOICE_EMPTY`, `RUNNER_ROOM_CHOICE_WAIT`, `RUNNER_ROOM_CHOICE_LEAVE`.
+
+## RunnerRoomQuestion
+
+- `RUNNER_ROOM_QUESTION_ROOM`: The class has every runner that it may have and each is in use, so the first one of the new release has no place. - `RUNNER_ROOM_QUESTION_STILL_ABOVE`: The runner that an administrator had started above the class's most is there after a day, or with no older one left to go for it.
+
+One of: `RUNNER_ROOM_QUESTION_UNSPECIFIED`, `RUNNER_ROOM_QUESTION_ROOM`, `RUNNER_ROOM_QUESTION_STILL_ABOVE`.
+
+## RunnerToEmpty
+
+A runner that is emptied, and the workspaces in use there, which are suspended with that.
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string |  |
+| `hostname` | string |  |
+| `workspaces` | list of [RunnerWorkspace](/reference/api/types/#runnerworkspace) |  |
+
+## RunnerWorkspace
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | string |  |
+| `name` | string |  |
+| `owner` | string | Whose it is, by name; empty for one with no owner. |
+| `losesWhatRuns` | boolean | Whether what runs in it is lost as it is suspended: this release does not bring its guest back, so it boots from its disk. |
+| `staysSuspended` | boolean | Whether it stays suspended until its owner starts it, as nobody used it for a while. Any other starts again by itself. |
 
 ## RuntimeMode
 
@@ -2179,9 +2400,9 @@ One of: `SETUP_ITEM_STATE_UNSPECIFIED`, `SETUP_ITEM_STATE_DONE`, `SETUP_ITEM_STA
 
 ## SetupStep
 
-A step of the setup wizard. Which of them an installation asks is decided when its setup begins and kept from then on, so the count and a step's number do not change under the person. - `SETUP_STEP_LOGIN`: Logging in as the administrator the installation made, which every other step is done as. - `SETUP_STEP_PASSWORD`: Replacing the one-time password, asked only while one is still in force. - `SETUP_STEP_LOGIN_METHOD`: How people log in: a GitHub OAuth application. May be skipped. - `SETUP_STEP_STORAGE`: Where every workspace's disk is kept. - `SETUP_STEP_THIRD_PARTY`: The terms of the software a workspace downloads from its makers. May be skipped. - `SETUP_STEP_DONE`: Nothing is left to ask, and the wizard says so.
+A step of the setup wizard. Which of them an installation asks is decided when its setup begins and kept from then on, so the count and a step's number do not change under the person. - `SETUP_STEP_LOGIN`: Logging in as the administrator the installation made, which every other step is done as. - `SETUP_STEP_PASSWORD`: Replacing the one-time password, asked only while one is still in force. - `SETUP_STEP_LOGIN_METHOD`: How people log in: a GitHub OAuth application. May be skipped. - `SETUP_STEP_STORAGE`: Where every workspace's disk is kept. - `SETUP_STEP_THIRD_PARTY`: The terms of the software a workspace downloads from its makers. May be skipped. - `SETUP_STEP_DONE`: Nothing is left to ask, and the wizard says so. - `SETUP_STEP_FORGE_APP`: The app people connect their own GitHub accounts through, which a project's repository is picked, read and pushed with. Asked after the login method. May be skipped.
 
-One of: `SETUP_STEP_UNSPECIFIED`, `SETUP_STEP_LOGIN`, `SETUP_STEP_PASSWORD`, `SETUP_STEP_LOGIN_METHOD`, `SETUP_STEP_STORAGE`, `SETUP_STEP_THIRD_PARTY`, `SETUP_STEP_DONE`.
+One of: `SETUP_STEP_UNSPECIFIED`, `SETUP_STEP_LOGIN`, `SETUP_STEP_PASSWORD`, `SETUP_STEP_LOGIN_METHOD`, `SETUP_STEP_STORAGE`, `SETUP_STEP_THIRD_PARTY`, `SETUP_STEP_DONE`, `SETUP_STEP_FORGE_APP`.
 
 ## ShirudoKeyGeneration
 
@@ -2215,9 +2436,17 @@ One of: `SHIRUDO_KEYS_SEAL_UNSPECIFIED`, `SHIRUDO_KEYS_SEAL_NONE`, `SHIRUDO_KEYS
 
 ## SiteRule
 
-SiteRule is what a team or the installation says of one site for every workspace under it. - `SITE_RULE_ALLOW`: Their agents may reach it over HTTPS, each within its workspace's own policies. - `SITE_RULE_BLOCK`: Nobody in them reaches it by name, whatever a level below allows. - `SITE_RULE_NONE`: Nothing: what was said of it is taken back.
+SiteRule is what a team or the installation says of one site for every workspace under it. - `SITE_RULE_ALLOW`: Each workspace is allowed it, as AllowAgentSiteRequest allows one, where its network policies come from this level or from one above it. - `SITE_RULE_BLOCK`: Nobody in them reaches it by name, whatever a level below allows. - `SITE_RULE_NONE`: Nothing: what was said of it is taken back.
 
 One of: `SITE_RULE_UNSPECIFIED`, `SITE_RULE_ALLOW`, `SITE_RULE_BLOCK`, `SITE_RULE_NONE`.
+
+## SiteTraffic
+
+| Field | Type | What it is |
+|---|---|---|
+| `name` | string | Empty for everything no name is known of: addresses, whichever they were, and what a workspace did past what its record tells apart (TrafficRow.name). |
+| `sum` | [TrafficSum](/reference/api/types/#trafficsum) |  |
+| `lastAt` | `Timestamp` | When the newest of it was. |
 
 ## Size
 
@@ -2243,7 +2472,7 @@ Size is a kind of workspace, picked by name when one is made: a floor its worksp
 | `minMemoryMb` | integer (int32) | The least floor any size may have, in MB. A create or update below it is refused. |
 | `shirudo` | boolean | Its workspaces boot shirudo before their init: the kernel's BPF keyring sealed to the installation's keys, and the egress seal the installation signed loaded where the workspace's root cannot take it off. A workspace keeps what its size said when it was made. A create of one is refused while the installation has no shirudo bootstrap, and it is placed only on a host that has one. |
 | `networkPolicies` | list of string | The network policies its workspaces start under, by name: policies the installation declares, chosen by an administrator. A workspace starts under these with those its create names, or with default_network_policies where it names none. A workspace keeps what it started under. |
-| `upatchPolicies` | list of string | The upatch policies its workspaces start with, by name: policies the installation keeps (UpatchPolicy), chosen by an administrator. Only a shirudo size names one. A workspace keeps its own set from then on, which an administrator attaches a policy to or detaches one from. |
+| `upatchPolicies` | list of string | The upatch policies its workspaces start with, by name: policies the installation keeps (UpatchPolicy), chosen by a security admin. Only a shirudo size names one. A workspace keeps its own set from then on, which a security admin attaches a policy to or detaches one from. |
 
 ## SizeNetworkPolicies
 
@@ -2298,12 +2527,12 @@ A snapshot is a rotation of a workspace's volume, published as a commit. It has 
 | `shareCount` | integer (int32) | Number of users snapshot is shared with |
 | `accessType` | [SnapshotAccessType](/reference/api/types/#snapshotaccesstype) | How user has access |
 | `state` | [SnapshotState](/reference/api/types/#snapshotstate) |  |
-| `withMemory` | boolean | with_memory: the snapshot also kept the running machine's memory, so restoring it resumes the processes where they were instead of booting the disk. The memory is on the host the workspace ran on. |
+| `withMemory` | boolean | with_memory: the snapshot also kept the running machine's memory, so restoring it resumes the processes where they were instead of booting the disk. The memory is on the host the workspace ran on. Not set once the installation is of a release that does not bring that memory back: its disk is restored as any other's. |
 | `parentSnapshotId` | string | The snapshot the disk this one was taken of had been cloned from. A restore gives the workspace a new disk cloned from the snapshot restored, so the snapshots with one parent are one disk's, and one whose parent is not ListSnapshotsResponse.base_snapshot_id was taken on a disk a restore left detached. Empty for a disk that was not cloned. |
 | `sharedBy` | string | Who it is from, where its owner shared it with the caller by name (ListSharedSnapshots): they chose to give it, so saying who did is no leak. Empty for one reached only as shared with the whole team, which names nobody, and for the caller's own. |
 | `timeline` | list of [SnapshotStep](/reference/api/types/#snapshotstep) | What happened to it from its request to its publish, in order: each step once, as the control plane and the host that took it recorded it. Empty for one reached only by a share, and for an image's or a prebuild's, which nobody asked for by hand. |
 | `duringSetup` | boolean | during_setup says it was asked for before its workspace's supervisor said the guest was set up (Workspace.set_up_at): its disk may hold what the supervisor writes at start - a user's account, the trust store - half written, as a `spin snapshot diff` against it shows. |
-| `refused` | string | refused is why nothing is restored or made from it: the runners of this release refuse a signature on its disk, as they do one of an earlier release. It says what is left of it and what to do. Answered by ListSnapshots; empty for one they open, for one not published, and where the object store did not say, which is no refusal. |
+| `refused` | string | refused is why nothing is restored or made from it: the runners of this release refuse a signature on its disk, as they do one of an earlier release, or its workspace is one an earlier release made with three users (Workspace.disk_refused). It says what is left of it and what to do. Answered by ListSnapshots; empty for one they open, for one not published, and where the object store did not say, which is no refusal. |
 
 ## SnapshotAccessType
 
@@ -2391,7 +2620,7 @@ What the installation cost on its last billed day before the reading with nobody
 
 ## StatusDisagreementKind
 
-- `STATUS_DISAGREEMENT_KIND_SUPERVISOR_STALE`: The control plane says the workspace runs and the supervisor has gone quiet for longer than several heartbeat intervals. - `STATUS_DISAGREEMENT_KIND_SUPERVISOR_ABSENT`: The control plane says the workspace runs and no supervisor ever reported. - `STATUS_DISAGREEMENT_KIND_HOST_UNREACHABLE`: The host holding this workspace is removed, or has been silent for longer than one answers. One that answers and takes nothing new disagrees with nothing: WorkspaceHostStatus.notice. - `STATUS_DISAGREEMENT_KIND_VOLUME_REFUSING`: The volume under the workspace is refusing to serve. - `STATUS_DISAGREEMENT_KIND_UNHEALTHY`: The supervisor reports a failing health check. - `STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING`: A policy the workspace runs under brokers a name with a credential its team does not hold (InjectionStatus.held false): the policy says the workspace may reach it, and every request there is refused. - `STATUS_DISAGREEMENT_KIND_KERNEL_NOT_PROVED`: The workspace runs, and what its TPM signed of its kernel did not hold (WORKSPACE_ATTESTATION_STATE_FAILED): it opens no agent until it does.
+- `STATUS_DISAGREEMENT_KIND_SUPERVISOR_STALE`: The control plane says the workspace runs and the supervisor has gone quiet for longer than several heartbeat intervals. - `STATUS_DISAGREEMENT_KIND_SUPERVISOR_ABSENT`: The control plane says the workspace runs and no supervisor ever reported. - `STATUS_DISAGREEMENT_KIND_HOST_UNREACHABLE`: The host holding this workspace is removed, or has been silent for longer than one answers. One that answers and takes nothing new disagrees with nothing: WorkspaceHostStatus.notice. - `STATUS_DISAGREEMENT_KIND_VOLUME_REFUSING`: The volume under the workspace is refusing to serve. - `STATUS_DISAGREEMENT_KIND_UNHEALTHY`: The supervisor reports a failing health check. - `STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING`: A policy the workspace runs under sets a credential its team does not hold (InjectionStatus.held false): the policy says the workspace may reach it, and every request there is refused. - `STATUS_DISAGREEMENT_KIND_KERNEL_NOT_PROVED`: The workspace runs, and what its TPM signed of its kernel did not hold (WORKSPACE_ATTESTATION_STATE_FAILED): it opens no agent until it does.
 
 One of: `STATUS_DISAGREEMENT_KIND_UNSPECIFIED`, `STATUS_DISAGREEMENT_KIND_SUPERVISOR_STALE`, `STATUS_DISAGREEMENT_KIND_SUPERVISOR_ABSENT`, `STATUS_DISAGREEMENT_KIND_HOST_UNREACHABLE`, `STATUS_DISAGREEMENT_KIND_VOLUME_REFUSING`, `STATUS_DISAGREEMENT_KIND_UNHEALTHY`, `STATUS_DISAGREEMENT_KIND_CREDENTIAL_MISSING`, `STATUS_DISAGREEMENT_KIND_KERNEL_NOT_PROVED`.
 
@@ -2433,16 +2662,19 @@ StoredVolume is one volume in the store: what is under volumes/&lt;volume_id>/, 
 | `checkpoints` | [StorageTally](/reference/api/types/#storagetally) | Its checkpoints' memory and records. |
 | `removable` | boolean | Whether RemoveStoredVolume would take it: an image no ref names and nothing was cloned from, an extension release nothing runs, an unclaimed volume or an orphan. |
 | `untaggable` | boolean | An image its ref still names, which UntagImage takes the ref off. |
-| `keptBecause` | string | Why it stays, in words, where it is an image or a release that may not go. |
+| `keptBecause` | string | Why it stays, in words, where it is an image or a release that may not go, loses_data, or unsettled. |
 | `label` | string | What it is and whose, in one line a terminal prints: "the prebuild of web main@1a2b3c4, ready", "neat-crow's disk". A page draws the fields it is made of instead, each where it reads. |
 | `fromDescriptor` | boolean | The database names nothing of it, and kind is what its descriptor.json said it was made as when the control plane made it: a volume whose rows were lost, or a database restored from behind the store. Removable as an orphan or an unclaimed volume is. |
 | `clonedFrom` | string | The prebuild a workspace's disk was cloned from, as its project, ref and commit say it: "web main@1a2b3c4". Empty for a disk cloned from an image. |
 | `prebuildState` | [PrebuildState](/reference/api/types/#prebuildstate) | Where a prebuild's build stands. |
 | `refused` | string | In GetStorageUsage, as BaseImage.refused, where it is an image. |
+| `losesData` | boolean | It is kept only for what a runner still has of it, or may have, which kept_because says: RemoveStoredVolume takes it with accept_data_loss. So is a deleted workspace's disk that outlasts its days in the trash, once the database was put back to an earlier moment. |
+| `unsettled` | boolean | A workspace was given it after the moment that the database was put back to, and nobody knows yet whether it goes on from it (Workspace.disk_unsettled): it stays for that one until then. It is no disk that the workspace had before. |
+| `undescribed` | boolean | The store had no descriptor.json of it that reads, as it was last read: what that says of it is not known. Until the disks that a restored database lost are all known, label says that it may be a workspace's newest. |
 
 ## StoredVolumeKind
 
-- `STORED_VOLUME_KIND_WORKSPACE`: A workspace's disk, now or before. - `STORED_VOLUME_KIND_IMAGE`: An image a workspace's disk is cloned from. - `STORED_VOLUME_KIND_EXTENSION`: A release of an extension: the supervisor, the VS Code servers. - `STORED_VOLUME_KIND_UNCLAIMED`: A volume the database has and nothing names: a clone being made, or a delete not finished. - `STORED_VOLUME_KIND_ORPHAN`: Objects under a volume the database does not have. - `STORED_VOLUME_KIND_PREBUILD`: A prebuild: the disk of the workspace that built it, which the workspaces opened from it are cloned from.
+- `STORED_VOLUME_KIND_WORKSPACE`: A workspace's disk, now or before. - `STORED_VOLUME_KIND_IMAGE`: An image a workspace's disk is cloned from. - `STORED_VOLUME_KIND_EXTENSION`: A release of an extension: the supervisor, the VS Code servers. - `STORED_VOLUME_KIND_UNCLAIMED`: A volume the database has and nothing names: a clone being made, or a delete not finished. - `STORED_VOLUME_KIND_ORPHAN`: Objects under a volume the database does not have, or what only a runner may have of one. - `STORED_VOLUME_KIND_PREBUILD`: A prebuild: the disk of the workspace that built it, which the workspaces opened from it are cloned from.
 
 One of: `STORED_VOLUME_KIND_UNSPECIFIED`, `STORED_VOLUME_KIND_WORKSPACE`, `STORED_VOLUME_KIND_IMAGE`, `STORED_VOLUME_KIND_EXTENSION`, `STORED_VOLUME_KIND_UNCLAIMED`, `STORED_VOLUME_KIND_ORPHAN`, `STORED_VOLUME_KIND_PREBUILD`.
 
@@ -2514,7 +2746,7 @@ Task is one of a person's agent's threads, kept by Spin past the workspace it ra
 | `step` | [AgentStep](/reference/api/types/#agentstep) | What a run in progress does now, unset with none. |
 | `inputTokens` | string (int64) |  |
 | `outputTokens` | string (int64) |  |
-| `failureClass` | [AgentFailureClass](/reference/api/types/#agentfailureclass) | Said of a failed run only. |
+| `failureClass` | [AgentFailureClass](/reference/api/types/#agentfailureclass) | Said of a failed run only. The code is the provider's, or Spin's own words, of the class UNKNOWN: that the agent cannot enter its folder, which, and why. |
 | `failureCode` | string |  |
 | `ref` | string | The ref it was sent at (StartTaskRequest.ref, the project's own when empty); empty for a thread Spin adopted. |
 | `createdWorkspace` | boolean | Whether StartTask made its workspace for it rather than finding one: what the Undo of its start puts in the trash. False for a thread Spin adopted. |
@@ -2527,6 +2759,7 @@ Task is one of a person's agent's threads, kept by Spin past the workspace it ra
 | `workspaceStartResumes` | boolean | Its workspace's next start resumes the memory it was suspended with: Workspace.start_resumes, so a stopped one is said suspended where it is, and stopped where only its disk is kept. |
 | `workspaceSuspending` | boolean | What its workspace is STOPPING for is a suspension that kept its memory: Workspace.suspending, so a stopping one is said suspending where it comes to rest suspended. |
 | `workspaceResuming` | boolean | What its workspace's start under way is for is a resume of memory: Workspace.resuming. |
+| `checkoutError` | string | What of its thread's own checkout is not as it was to be, though its agent started (StartTask says which tasks have one): the ref could not be fetched, and the commit it starts from instead; the project's create step did not run there, failed or ran out of time, and why. Empty where all went well, and for a task in the workspace's checkout. |
 
 ## TaskClosedReason
 
@@ -2824,9 +3057,34 @@ TrafficRow is one lookup, connection or request, or those of one minute that are
 | `allowedBy` | list of string |  |
 | `neverAllowed` | boolean | It was refused as the runner's or the control plane's own network, or as a name that leads there, which no policy opens. |
 
+## TrafficSum
+
+TrafficSum is what traffic adds up to. What was refused was sent nowhere, so it is in refused alone.
+
+| Field | Type | What it is |
+|---|---|---|
+| `bytesSent` | string (int64) |  |
+| `bytesReceived` | string (int64) |  |
+| `connections` | string (int64) | Where Spin sets a credential it counts requests, and elsewhere connections, so neither is all of them. UDP and ping have bytes, and no number of either. |
+| `requests` | string (int64) |  |
+| `refused` | string (int64) | How many times it was refused. What one workspace was refused alike within one minute is once. |
+
+## TrafficSums
+
+TrafficSums is a window's traffic added up, by site and by day. It names no workspace, person or path.
+
+| Field | Type | What it is |
+|---|---|---|
+| `total` | [TrafficSum](/reference/api/types/#trafficsum) |  |
+| `sites` | list of [SiteTraffic](/reference/api/types/#sitetraffic) | At most 100, those with the most bytes both ways first. |
+| `rest` | [TrafficSum](/reference/api/types/#trafficsum) | What is in total and of none of the sites. |
+| `days` | list of [DayTraffic](/reference/api/types/#daytraffic) | The oldest first. One that nothing is kept of is not here. |
+| `missing` | string | What is not counted and why, empty where all of it is. |
+| `tooHighPercent` | integer (int32) | About how many percent too high the sums are, as the log store has some of it twice. Zero where that is no more than the estimate may be off. |
+
 ## UpatchImport
 
-UpatchImport is one version of one package an administrator pulled from a registry, verified against the registry's pins and signed again with the installation's key for its publisher. An upatch policy names its upatches by its id (UpatchPolicyMember.import_id).
+UpatchImport is one version of one package a security admin pulled from a registry, verified against the registry's pins and signed again with the installation's key for its publisher. An upatch policy names its upatches by its id (UpatchPolicyMember.import_id).
 
 | Field | Type | What it is |
 |---|---|---|
@@ -2886,7 +3144,7 @@ UpatchPolicy is one policy, and what names it.
 | Field | Type | What it is |
 |---|---|---|
 | `name` | string | A name a size and a workspace name it by: letters, digits, - and _, up to 32. |
-| `description` | string |  |
+| `description` | string | What it stops. Whoever works in a workspace it applies to reads it, a guest too (AppliedKernelPolicy). |
 | `members` | list of [UpatchPolicyMember](/reference/api/types/#upatchpolicymember) | One upatch of each name, none a workspace's handoff loads. |
 | `sizes` | list of string | The sizes that start their workspaces with it. Answered, and never written through this message. |
 | `workspaceIds` | list of string | The workspaces not deleted for good that have it attached. Answered, as sizes is. |
@@ -3060,16 +3318,16 @@ One of: `VS_CODE_SERVER_PUBLISH_STATE_UNSPECIFIED`, `VS_CODE_SERVER_PUBLISH_STAT
 | `failureReason` | string | Why it failed, when state=FAILED; or, of a suspended workspace, why its last start did not bring it back, until one does. |
 | `networkPolicies` | list of string | The network policies this workspace runs under, by name: its own, or where network_follows those of its levels as they are now. Read back because what a workspace may reach is worth seeing without asking the host that enforces it. |
 | `hostConnected` | boolean | host_connected says the host this workspace is on is talking to the control plane now. A workspace's state is its host's last word, and a host that stops talking stops correcting it: RUNNING is not transitional, so nothing fails it and nothing moves it, and a workspace whose machine died with its host reads as healthy for ever. The honest answer is not a different state - a host that cannot be reached may be running the machine perfectly well behind a broken network - but to say that the state is old and why. False for a workspace with no host at all (a stopped one): state_stale says whether that makes its state old. |
-| `waitingReason` | string | waiting_reason is why a WAITING workspace has no host yet, as of the last attempt to place it: which runner was full of what, or that none is connected. Empty in every other state. |
+| `waitingReason` | string | waiting_reason is why a WAITING workspace has no host yet, as of the last attempt to place it: which runner was full of what, or that none is connected. Of a STARTING one that is asked for by itself (GetWorkspace), it is which other runner may still have a machine of it up, and what its start waits for so. Empty otherwise. |
 | `failure` | [WorkspaceFailure](/reference/api/types/#workspacefailure) | failure is which part failed when state=FAILED, UNSPECIFIED in every other state: what a client says a person can do is decided by it, and failure_reason is the detail. |
 | `networkWatch` | boolean | network_watch says its host records where it connects into its logs (SetWorkspaceNetworkWatch). |
 | `floorCpuCores` | integer (int32) | What its size started it at. resources.cpu_cores and memory_mb are what it holds now, and above these they are a grant (GrantWorkspaceResources). |
 | `floorMemoryMb` | integer (int32) |  |
 | `grantExpiresAt` | `Timestamp` | When its grant is given back on its own; unset for one kept until it is given back, and for a workspace holding none. |
-| `quarantineHeld` | boolean | quarantine_held says a quarantine holds it: in force (state QUARANTINED), or asked for and its stop still on the way or ended FAILED. Until an administrator releases it, its own person cannot start, move or delete it, whatever the state says. |
+| `quarantineHeld` | boolean | quarantine_held says a quarantine holds it: in force (state QUARANTINED), or asked for and its stop still on the way or ended FAILED. Until a security administrator releases it, its own person cannot start, move or delete it, whatever the state says. |
 | `progress` | [WorkspaceProgress](/reference/api/types/#workspaceprogress) | progress is where a transition is while one is under way - CREATING, STARTING, STOPPING, WAITING - and unset at rest: which attempt, why the one before failed, what the host is doing now, since when and until when before the control plane gives up on it. |
-| `allowedActions` | list of [WorkspaceAction](/reference/api/types/#workspaceaction) | allowed_actions are what the server takes from this workspace as it is: its state, a quarantine's hold, the failure it ended in, and whether the runner its disk is on is gone. A client offers these and no others. Each is listed to whoever its handler takes it from: a stop and a delete to its owner whether or not its team still holds them, and to whoever administers the project a build is of; the rest to its owner while its team holds them; the quarantine to an administrator, whoever owns it (WORKSPACE_ACTION_QUARANTINE). |
-| `failureSummary` | string | failure_summary says in a sentence what failed when state=FAILED, decided by failure: what a client shows above failure_reason, so the dashboard and the CLI say the same thing. What to do next is next_steps. |
+| `allowedActions` | list of [WorkspaceAction](/reference/api/types/#workspaceaction) | allowed_actions are what the server takes from this workspace as it is: its state, a quarantine's hold, the failure it ended in, whether the runner its disk is on is gone, and whether an update leaves what runs in it kept by no suspension (suspend_refused). A client offers these and no others. Each is listed to whoever its handler takes it from: a stop and a delete to its owner whether or not its team still holds them, and to whoever administers the project a build is of; the rest to its owner while its team holds them; the quarantine to an administrator, whoever owns it (WORKSPACE_ACTION_QUARANTINE). |
+| `failureSummary` | string | failure_summary says in a sentence what failed when state=FAILED, decided by failure: what a client shows above failure_reason, so the dashboard and the CLI say the same thing. Of an extension that the object store lost, more say that, and who publishes it. What to do next is next_steps. |
 | `readyAt` | `Timestamp` | ready_at is when the workspace's supervisor answered for its current run: the workspace is usable, not only its machine handed off. Unset before, and while it is not running. |
 | `traceId` | string | trace_id is the trace of the request that asked for its current generation, which runs through the host's operation and the state it reported. Empty when that request was not sampled. |
 | `durability` | [WorkspaceDurability](/reference/api/types/#workspacedurability) | durability is how much of its disk is in the object store, in every state - running, stopped or suspended. Answered by GetWorkspace only, and only for a workspace with a volume: a listing does not ask every volume. |
@@ -3091,7 +3349,7 @@ One of: `VS_CODE_SERVER_PUBLISH_STATE_UNSPECIFIED`, `VS_CODE_SERVER_PUBLISH_STAT
 | `ownerEmail` | string |  |
 | `hostClass` | string | host_class is the host class it runs on (HostClass.name), from its size: placed only on a host of it, "default" where its size named none. |
 | `attempts` | list of [WorkspaceAttempt](/reference/api/types/#workspaceattempt) | attempts are the attempts its host failed at its current generation, oldest first: each one the host retried, and the last when the host ended the generation FAILED. Kept once it settles - FAILED says which attempt it was and what the ones before it hit - and gone with the next start, which is a new generation. An attempt whose report never reached the control plane is not here: the host reports why the attempt before failed, and a lost report is replaced by the next. |
-| `projectReportedAt` | `Timestamp` | project_reported_at is when its guest said how its project went in this run, unset until it has: an empty project_error before then is a clone still going, not one that went. project_head is the commit it checked out, as the guest said it; empty when it did not say one. |
+| `projectReportedAt` | `Timestamp` | project_reported_at is when its guest said how its project went in this run, unset until it has: an empty project_error before then is a clone still going, not one that went. It says that the project's files are there, and not that their older versions are, which come after. project_head is the commit it checked out, as the guest said it; empty when it did not say one. |
 | `projectHead` | string |  |
 | `hostName` | string | host_name is the name host_id's machine registered, for a person to tell hosts apart; empty with no host, or one that registered none. Answered by GetWorkspace and ListWorkspaces, so a list row says where each runs without a status read per row; never placed or trusted by. |
 | `withoutPrebuild` | string | without_prebuild is why a workspace opening a project at a ref it prebuilds started from none of its prebuilds, and cloned the repository at its first boot: none ready, the ready one of another image, its disk not cloneable yet. Empty with from_prebuild_id set, or for a project that prebuilds nothing. |
@@ -3106,9 +3364,9 @@ One of: `VS_CODE_SERVER_PUBLISH_STATE_UNSPECIFIED`, `VS_CODE_SERVER_PUBLISH_STAT
 | `desktopUnpublished` | boolean | desktop_unpublished says it was started without a desktop: its disk is of an image that has none, and the installation had none to give it. The control plane publishes one on its own (the desktop job), and the first start after that gives it the desktop. |
 | `stateStale` | boolean | state_stale says state is its runner's last word and that runner is not talking now (host_connected false): CREATING, STARTING, RUNNING, DEGRADED or STOPPING on a runner nothing reaches. A client marks such a state as not known. WAITING is the control plane's own, which places it on whichever runner has room, and the rest are at rest, so no runner's silence makes them old. |
 | `currentUserVerbs` | list of [WorkspaceVerb](/reference/api/types/#workspaceverb) | current_user_verbs are what the caller may do with it beside its state's actions (allowed_actions), as the procedures of each verb would answer them now. |
-| `shirudo` | boolean | shirudo says its size boots shirudo: it loads upatches, and an administrator attaches an upatch policy to it (AdminService.AttachUpatchPolicy), which a workspace without it refuses. |
+| `shirudo` | boolean | shirudo says its size boots shirudo: it loads upatches, and a security admin attaches an upatch policy to it (AdminService.AttachUpatchPolicy), which a workspace without it refuses. |
 | `networkFollows` | boolean | It states no network policies of its own and runs under those of the nearest level that states any - its project, its team, a team above, the installation - as they change, besides its size's. |
-| `diskRefused` | string | disk_refused is why its start is refused whichever runner it is given: the runners of this release refuse a signature on its disk, as they do one of an earlier release. It says what is left of the disk too; what to do is next_steps. Empty while its runner serves it, while it runs, and where the object store did not say, which is no refusal. |
+| `diskRefused` | string | disk_refused is why its start is refused whichever runner it is given: the runners of this release refuse a signature on its disk, as they do one of an earlier release, or an earlier release made it with a user each for its person, its agent and its desktop. It says what is left of the disk too; what to do is next_steps. Empty while its runner serves it, while it runs, and where the object store did not say, which is no refusal. |
 | `agentForgeAccess` | [AgentForgeAccess](/reference/api/types/#agentforgeaccess) | How much of its owner's account on a forge its agent has (SetWorkspaceAgentForgeAccess). |
 | `startResumes` | boolean | A start asked now resumes the memory it was suspended with, its processes where they were: suspended, where a workspace whose start boots its disk is stopped. Said only of a workspace a start is asked of, STOPPED or FAILED: one whose start is under way says resuming. False for a snapshot of the disk alone, and for a memory no start resumes: of a machine no host runs now (memory_machine_gone), or of a guest of another release than the installation's. A start may still find no host that loads it, and boots the disk then (WORKSPACE_EVENT_TYPE_BOOTED). |
 | `recordDesktop` | boolean | Its desktop is recorded while an agent drives it (SetWorkspaceDesktopRecording). |
@@ -3118,6 +3376,15 @@ One of: `VS_CODE_SERVER_PUBLISH_STATE_UNSPECIFIED`, `VS_CODE_SERVER_PUBLISH_STAT
 | `quarantinedFor` | [WorkspaceEventType](/reference/api/types/#workspaceeventtype) | What holds it while quarantine_held: WORKSPACE_EVENT_TYPE_QUARANTINED, an administrator, or WORKSPACE_EVENT_TYPE_QUARANTINED_BY_GUARD, its machine's guard having refused what it attempted. Unspecified where its history does not say, and where nothing holds it. |
 | `quarantinedBy` | string | The administrator who holds it, by their address; empty for a hold nobody asked for, and to a caller who may not read its history (WORKSPACE_VERB_READ_HISTORY). |
 | `keptAlone` | boolean | Nobody but its owner has been let into it, nor into what its disk is a copy of: the one place its owner's credentials - their account on a forge, their subscription to a model - are given to its agent. False for good once somebody is let in, whoever is taken out again, and for one made before this was recorded. |
+| `projectNotice` | string | project_notice is what its guest said of a checkout that is not at its ref's newest commit: at which it is and why. The workspace works in it, so it is not DEGRADED for it, and a later boot brings it there unless somebody worked in it. It is also why the commit is not known, and why the project's create tasks, which ran, run again at the next start. Empty when there is nothing to say. |
+| `suspendRefused` | string | suspend_refused is why it is offered no suspension and no move while it runs, and both are refused: it was started before an update that brings another protection against its agents, which a memory of it would not have, so what runs in it is kept by neither. It says until when it goes on running, where that is known. The installation still puts it down there by itself, on its disk. How to stop it before is NEXT_STEP_KIND_STOP_SOONER, which a refused call carries among its details. Empty for a caller neither is for. |
+| `cutOff` | boolean | It is STOPPED, and its guest was cut off: its machine was ended before the guest had powered itself off - it did not in the time a stop gives it, or was held or down and could not be asked - so what it had not yet written may be lost. False for a stop by force, which does not ask it, and once a snapshot is restored over its disk. |
+| `loginUser` | string | The user of its machine its person logs in as. |
+| `diskUnsettled` | string | Why nothing starts or changes it: the installation's database was restored from a backup, or whether it was is not known yet, and it may have been on another disk since. Which one it goes on from is being found out, or is its owner's to say (RecoverWorkspace.disk_id). Or it was another team's since, which has its disk: that is not said to be whose. Empty otherwise. |
+| `quarantineRefusals` | list of [WorkspaceRefusal](/reference/api/types/#workspacerefusal) | What its machine's guard refused, for which it is held (quarantined_for): each reason and how many times as the hold was asked for, the most often refused first, and never of whom. Empty where its history does not say, for any other hold, and to a caller who may not read its history (WORKSPACE_VERB_READ_HISTORY). |
+| `quarantineToldAt` | `Timestamp` | When the first security administrator was mailed of that hold, by what the mail server took. Absent while none was, and where quarantine_refusals would be. |
+| `quarantineHold` | integer (int32) | Which of its holds the one in force is, counted from 1: what a release (ReleaseWorkspaceQuarantine) and its owner's message (AskWorkspaceRelease) name. Zero where nothing holds it. |
+| `releaseAsk` | [WorkspaceReleaseAsk](/reference/api/types/#workspacereleaseask) | What its owner says of that hold, asking for it back. Absent where they said nothing, and to a caller who may not read its history (WORKSPACE_VERB_READ_HISTORY). |
 
 ## WorkspaceAction
 
@@ -3207,13 +3474,29 @@ WorkspaceDurability is what of a workspace's disk is published, so it survives i
 
 | Field | Type | What it is |
 |---|---|---|
-| `lastPublishedAt` | `Timestamp` | last_published_at is when its last commit reached the object store, as its host last said; from a snapshot, when that snapshot was taken. |
+| `lastPublishedAt` | `Timestamp` | last_published_at is until when the object store has all that was written, as its host last said; from a snapshot, when that snapshot was taken. |
 | `unpublishedSeconds` | string (int64) | What is written and not yet published, as of the host's report plus the time since. |
 | `unpublishedBytes` | string (int64) |  |
 | `stalled` | boolean | stalled says publishing has not kept up with the bound it runs to (the volume's RPO). |
 | `reportedAt` | `Timestamp` | reported_at is the host's report these are as of; unset when they are a snapshot's. |
 | `snapshotId` | string | snapshot_id is the published snapshot the last copy is, when no host serves the disk, and published_bytes how much of the disk it holds. Empty and zero while they are a host's report. |
 | `publishedBytes` | string (int64) |  |
+| `unpublishedUnknown` | boolean | How much is not published is not known: its host has not reported on the disk yet, or not since the database was restored from a backup (reported_at is unset), or could not tell how much, or since when. unpublished_bytes is then what was counted, and when it last published is not said. Of a snapshot, a host may have been given the disk after the backup that the database was restored from, and have written to it since. |
+
+## WorkspaceEraser
+
+WorkspaceEraser is who erased a workspace. No person is named: a team's costs say it too. - `WORKSPACE_ERASER_OWNER`: Its owner. - `WORKSPACE_ERASER_ADMINISTRATOR`: Another person: an administrator of the installation or, of a prebuild's build, of its project. - `WORKSPACE_ERASER_INSTALLATION`: Nobody asked: its days in the trash were up, its end came, or its prebuild was retired.
+
+One of: `WORKSPACE_ERASER_UNSPECIFIED`, `WORKSPACE_ERASER_OWNER`, `WORKSPACE_ERASER_ADMINISTRATOR`, `WORKSPACE_ERASER_INSTALLATION`.
+
+## WorkspaceErasure
+
+WorkspaceErasure is when a workspace was erased and who did it, as the audit entry written with the erase says. Both are unset for one whose entry the audit log keeps no more.
+
+| Field | Type | What it is |
+|---|---|---|
+| `erasedAt` | `Timestamp` |  |
+| `by` | [WorkspaceEraser](/reference/api/types/#workspaceeraser) |  |
 
 ## WorkspaceEvent
 
@@ -3229,9 +3512,9 @@ Timeline event for workspace state changes
 
 ## WorkspaceEventType
 
-- `WORKSPACE_EVENT_TYPE_CREATED`: Workspace was created - `WORKSPACE_EVENT_TYPE_STARTED`: Workspace was started - `WORKSPACE_EVENT_TYPE_STOPPED`: Workspace was stopped; its disk is kept, published first as the stop's backup on a runner that can be taken away - `WORKSPACE_EVENT_TYPE_SNAPSHOT_CREATED`: Manual snapshot - `WORKSPACE_EVENT_TYPE_DELETED`: Workspace was deleted - `WORKSPACE_EVENT_TYPE_FAILED`: Workspace start failed - `WORKSPACE_EVENT_TYPE_RESTORED`: Its disk was put back to a snapshot - `WORKSPACE_EVENT_TYPE_RESUMED`: It went on from a snapshot's memory - `WORKSPACE_EVENT_TYPE_BOOTED`: Suspended, its memory could not be resumed, and its disk was booted - `WORKSPACE_EVENT_TYPE_QUARANTINED`: An administrator held it: stopped, and startable by nobody until released - `WORKSPACE_EVENT_TYPE_UNQUARANTINED`: The hold was released: back to stopped, where it was held from - `WORKSPACE_EVENT_TYPE_PLACED`: A workspace that waited for a host was given one, and its disk there - `WORKSPACE_EVENT_TYPE_TRASHED`: Deleted into the trash: its disk kept, its owner able to undelete it - `WORKSPACE_EVENT_TYPE_UNDELETED`: Taken back out of the trash - `WORKSPACE_EVENT_TYPE_MOVED`: Suspended on its host and resumed on another, which had room for what it was granted - `WORKSPACE_EVENT_TYPE_DISPLACED`: Its host was drained or went away: suspended there, it is resumed on another on its own - `WORKSPACE_EVENT_TYPE_STOP_BACKUP_FAILED`: A stop on a host that can be taken away could not publish its disk first: it runs on, or is stopped if its guest had powered off for the backup (details "stopped") - `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED`: Nobody used it for as long as the installation allows: suspended with its processes, a start resumes them - `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED`: It ran at a stretch for as long as the installation allows: suspended with its processes, a start resumes them - `WORKSPACE_EVENT_TYPE_SUSPENSION_DUE`: A suspension is minutes away and the question was asked: its terminals, its page, the CLI; a keep answers it - `WORKSPACE_EVENT_TYPE_KEPT`: Somebody kept it awake until a time: no suspension before it - `WORKSPACE_EVENT_TYPE_UNRESPONSIVE`: Its supervisor said nothing for longer than the control plane waits: stopped by force, and a start brings it back - `WORKSPACE_EVENT_TYPE_REHOMED`: Its host stopped answering and it was moved to another on its own, giving up what that host had not published - `WORKSPACE_EVENT_TYPE_HELD`: Its host stopped answering and moving it would give up more than the installation does on its own: it waits for its owner - `WORKSPACE_EVENT_TYPE_RECOVERED_BY_ADMIN`: An administrator moved it off a host that is gone, giving up for its owner what that host had not published; its details say who and why - `WORKSPACE_EVENT_TYPE_OUT_OF_MEMORY`: It ran out of memory: its guest's kernel killed a process (cause "guest", with how many), its host found it short at its ceiling for a while (cause "ceiling"), or its host killed the machine (cause "host"). Its details say what it held, its grant and its ceiling. Said, never acted on: nothing resizes a workspace on its own. - `WORKSPACE_EVENT_TYPE_OVERSIZED`: It held far more than it used for a week: the most memory its processes used stayed under half its own, and a smaller size would fit what it used. Its details say what it used, what it holds, and that size. Said, never acted on: nothing resizes a workspace on its own. - `WORKSPACE_EVENT_TYPE_MEMORY_NOT_SAVED`: Its host was taken away before its disk was published and its machine stopped, which a host its cloud takes does for each workspace in the notice's time: it comes back from its disk as last published, not as it was at the notice. Its processes are lost, as on every reclaim: a reclaim keeps the disk and never the memory. Its details say when that publish was, how long before the deadline, and why it was not put off the host in time. - `WORKSPACE_EVENT_TYPE_LIMITED`: Its host held it at a rate limit: a disk it held because the workspace's IO stalled the others on the host, or the network bandwidth an administrator set. Its details say which limit, on what, the limit and what it used a second, the packets dropped a second, and since when. Said, never acted on, and never told to the guest. - `WORKSPACE_EVENT_TYPE_QUARANTINED_BY_GUARD`: Its machine's guard refused what its guest attempted (WorkspaceRefusal), and the control plane held it for that: stopped, and startable by nobody until an administrator releases it. Its details say what was refused; nobody asked, so they name no one. - `WORKSPACE_EVENT_TYPE_AGENT_WAITING`: An agent task of the workspace came to wait on its person: its requests went from none to one or more. An event of its task, not of the workspace's history: its person is mailed once it has waited the installation's delay, if it still does. - `WORKSPACE_EVENT_TYPE_AGENT_FAILED`: An agent task's run failed, other than at a usage limit T3 Code resumes by itself. An event of its task, mailed as AGENT_WAITING is unless the task was marked done first. - `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY`: Nobody used it, and it was put to rest with its disk alone: left off a runner that was going, where a reclaim keeps the disk and never the memory, or where its memory could not be kept. Its owner's start boots that disk rather than resuming where it was. IDLE_SUSPENDED is the same suspension with the memory kept, and saying the two apart is what keeps the history's words a promise a start holds (#2569). - `WORKSPACE_EVENT_TYPE_SUSPENDED`: Somebody suspended it, and its memory was kept: a start resumes its processes. Who is in the details ("by"). A suspension that kept the disk alone records none: the STOPPED its machine ended in is what it was. - `WORKSPACE_EVENT_TYPE_SUSPENSION_WITHDRAWN`: The question SUSPENSION_DUE asked was taken back: its suspension is further off. Its details say when it was last used and by what (used_at, used_by, as WorkspaceIdle has them), so a withdrawal is not silent about what kept a workspace nobody seemed to use awake (#4162). - `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED_DISK_ONLY`: It ran for as long as the installation allows and was put to rest with its disk alone, its memory not kept: a start boots that disk. RUNNING_CAP_SUSPENDED is the same with the memory kept. - `WORKSPACE_EVENT_TYPE_ATTESTATION_FAILED`: The installation asked it to prove, with its machine's TPM, that its kernel holds what was signed for it, and the newest answer did not: its agents are refused and given no credential, and the rest of it works. Once for each time the verdict stops holding, never once a round. Its details say what happened ("reason", WorkspaceAttestation.reason's words) and what to do about it ("next", NextStepKind by name). - `WORKSPACE_EVENT_TYPE_ATTESTATION_HOLDS_AGAIN`: The proof ATTESTATION_FAILED says did not hold holds again: its agents are no longer refused for it.
+- `WORKSPACE_EVENT_TYPE_CREATED`: Workspace was created - `WORKSPACE_EVENT_TYPE_STARTED`: Workspace was started - `WORKSPACE_EVENT_TYPE_STOPPED`: Workspace was stopped; its disk is kept, published first as the stop's backup on a runner that can be taken away - `WORKSPACE_EVENT_TYPE_SNAPSHOT_CREATED`: Manual snapshot - `WORKSPACE_EVENT_TYPE_DELETED`: Workspace was deleted - `WORKSPACE_EVENT_TYPE_FAILED`: Workspace start failed - `WORKSPACE_EVENT_TYPE_RESTORED`: Its disk was put back to a snapshot - `WORKSPACE_EVENT_TYPE_RESUMED`: It went on from a snapshot's memory - `WORKSPACE_EVENT_TYPE_BOOTED`: Suspended, its memory could not be resumed, and its disk was booted - `WORKSPACE_EVENT_TYPE_QUARANTINED`: An administrator held it: stopped, and startable by nobody until released - `WORKSPACE_EVENT_TYPE_UNQUARANTINED`: The hold was released: back to stopped, where it was held from - `WORKSPACE_EVENT_TYPE_PLACED`: A workspace that waited for a host was given one, and its disk there - `WORKSPACE_EVENT_TYPE_TRASHED`: Deleted into the trash: its disk kept, its owner able to undelete it - `WORKSPACE_EVENT_TYPE_UNDELETED`: Taken back out of the trash - `WORKSPACE_EVENT_TYPE_MOVED`: Suspended on its host and resumed on another, which had room for what it was granted - `WORKSPACE_EVENT_TYPE_DISPLACED`: Its host was drained or went away: suspended there, it is resumed on another on its own - `WORKSPACE_EVENT_TYPE_STOP_BACKUP_FAILED`: A stop on a host that can be taken away could not publish its disk first: it runs on, or is stopped if its guest had powered off for the backup (details "stopped") - `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED`: Nobody used it for as long as the installation allows: suspended with its processes, a start resumes them - `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED`: It ran at a stretch for as long as the installation allows: suspended with its processes, a start resumes them - `WORKSPACE_EVENT_TYPE_SUSPENSION_DUE`: A suspension is minutes away and the question was asked: its terminals, its page, the CLI; a keep answers it - `WORKSPACE_EVENT_TYPE_KEPT`: Somebody kept it awake until a time: no suspension before it - `WORKSPACE_EVENT_TYPE_UNRESPONSIVE`: Its supervisor said nothing for longer than the control plane waits: stopped by force, and a start brings it back - `WORKSPACE_EVENT_TYPE_REHOMED`: Its host stopped answering and it was moved to another on its own, giving up what that host had not published; or it went as the workspace resumed there, and the workspace was put back as it was before that (details "put_back"); or, once the database was restored from a backup, it went back to the runner that was given its disk since (details "given_back") - `WORKSPACE_EVENT_TYPE_HELD`: Its host stopped answering and moving it would give up more than the installation does on its own: it waits for its owner - `WORKSPACE_EVENT_TYPE_RECOVERED_BY_ADMIN`: An administrator moved it off a host that is gone, giving up for its owner what that host had not published; its details say who and why - `WORKSPACE_EVENT_TYPE_OUT_OF_MEMORY`: It ran out of memory: its guest's kernel killed a process (cause "guest", with how many), its host found it short at its ceiling for a while (cause "ceiling"), or its host killed the machine (cause "host"). Its details say what it held, its grant and its ceiling. Said, never acted on: nothing resizes a workspace on its own. - `WORKSPACE_EVENT_TYPE_OVERSIZED`: It held far more than it used for a week: the most memory its processes used stayed under half its own, and a smaller size would fit what it used. Its details say what it used, what it holds, and that size. Said, never acted on: nothing resizes a workspace on its own. - `WORKSPACE_EVENT_TYPE_MEMORY_NOT_SAVED`: It was not put off a host that is taken away, by that host's deadline or once a reclaim of it failed. It may run there still, for as long as that host does. If the host goes, it comes back from its disk as last published, not as it was at the notice, and its processes are lost, as on every reclaim: a reclaim keeps the disk and never the memory. Its details say when that publish was, how long before the deadline, why it was not put off the host, and whether it was left stopped there. - `WORKSPACE_EVENT_TYPE_LIMITED`: Its host held it at a rate limit: a disk it held because the workspace's IO stalled the others on the host, or the network bandwidth an administrator set. Its details say which limit, on what, the limit and what it used a second, the packets dropped a second, and since when. Said, never acted on, and never told to the guest. - `WORKSPACE_EVENT_TYPE_QUARANTINED_BY_GUARD`: Its machine's guard refused what its guest attempted (WorkspaceRefusal), and the control plane held it for that: stopped, and startable by nobody until a security administrator releases it. Its details say what was refused; nobody asked, so they name no one. - `WORKSPACE_EVENT_TYPE_AGENT_WAITING`: An agent task of the workspace came to wait on its person: its requests went from none to one or more. An event of its task, not of the workspace's history: its person is mailed once it has waited the installation's delay, if it still does. - `WORKSPACE_EVENT_TYPE_AGENT_FAILED`: An agent task's run failed, other than at a usage limit T3 Code resumes by itself. An event of its task, mailed as AGENT_WAITING is unless the task was marked done first. - `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY`: Nobody used it, and it was put to rest with its disk alone: left off a runner that was going, where a reclaim keeps the disk and never the memory, or where its memory could not be kept. Its owner's start boots that disk rather than resuming where it was. IDLE_SUSPENDED is the same suspension with the memory kept, and saying the two apart is what keeps the history's words a promise a start holds (#2569). - `WORKSPACE_EVENT_TYPE_SUSPENDED`: Somebody suspended it, and its memory was kept: a start resumes its processes. Who is in the details ("by"). A suspension that kept the disk alone records none: the STOPPED its machine ended in is what it was. - `WORKSPACE_EVENT_TYPE_SUSPENSION_WITHDRAWN`: The question SUSPENSION_DUE asked was taken back: its suspension is further off. Its details say when it was last used and by what (used_at, used_by, as WorkspaceIdle has them), so a withdrawal is not silent about what kept a workspace nobody seemed to use awake (#4162). - `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED_DISK_ONLY`: It ran for as long as the installation allows and was put to rest with its disk alone, its memory not kept: a start boots that disk. RUNNING_CAP_SUSPENDED is the same with the memory kept. - `WORKSPACE_EVENT_TYPE_ATTESTATION_FAILED`: The installation asked it to prove, with its machine's TPM, that its kernel holds what was signed for it, and the newest answer did not: its agents are refused and given no credential, and the rest of it works. Once for each time the verdict stops holding, never once a round. Its details say what happened ("reason", WorkspaceAttestation.reason's words) and what to do about it ("next", NextStepKind by name). - `WORKSPACE_EVENT_TYPE_ATTESTATION_HOLDS_AGAIN`: The proof ATTESTATION_FAILED says did not hold holds again: its agents are no longer refused for it. - `WORKSPACE_EVENT_TYPE_CUT_OFF`: It stopped, and its guest was cut off (Workspace.cut_off): what STOPPED is where the guest powered itself off or the stop was by force. Its details are STOPPED's. - `WORKSPACE_EVENT_TYPE_RECORD_UNREADABLE`: Its runner cannot read what it recorded of it, once for each run it says so of. It is left as it is: a machine of it that runs is ended, and its disk published, by a stop or a deletion, and the record made anew by the next start. Meanwhile it is not resized, nor suspended with its memory. Its details name the run ("generation"). - `WORKSPACE_EVENT_TYPE_MEMORY_NOT_RESTORED`: A snapshot's memory was to be restored into it as it ran, and its runner could not have that memory (details "reason"): its machine was not touched, and it was left as it was. - `WORKSPACE_EVENT_TYPE_DISK_SET_ASIDE`: Its disk went on from what the installation's store has of it, which is older than what a runner had, as after the store was put back from a backup. What was written after is in no workspace: that runner keeps it, until an administrator copies it out. Once for each time. Its details say when what it went on from was published ("published_at"), where that is known, what the runner calls the rest ("set_aside_id"), and where nobody can tell whether the runner had more than that ("missing": "not known"). - `WORKSPACE_EVENT_TYPE_DISK_CHOSEN`: The installation's database was restored from a backup that had it on an earlier disk, and which one it goes on from is settled, by itself or by whoever chose it (RecoverWorkspace.disk_id). Its details name the disk ("volume_id").
 
-One of: `WORKSPACE_EVENT_TYPE_UNSPECIFIED`, `WORKSPACE_EVENT_TYPE_CREATED`, `WORKSPACE_EVENT_TYPE_STARTED`, `WORKSPACE_EVENT_TYPE_STOPPED`, `WORKSPACE_EVENT_TYPE_SNAPSHOT_CREATED`, `WORKSPACE_EVENT_TYPE_DELETED`, `WORKSPACE_EVENT_TYPE_FAILED`, `WORKSPACE_EVENT_TYPE_RESTORED`, `WORKSPACE_EVENT_TYPE_RESUMED`, `WORKSPACE_EVENT_TYPE_BOOTED`, `WORKSPACE_EVENT_TYPE_QUARANTINED`, `WORKSPACE_EVENT_TYPE_UNQUARANTINED`, `WORKSPACE_EVENT_TYPE_PLACED`, `WORKSPACE_EVENT_TYPE_TRASHED`, `WORKSPACE_EVENT_TYPE_UNDELETED`, `WORKSPACE_EVENT_TYPE_MOVED`, `WORKSPACE_EVENT_TYPE_DISPLACED`, `WORKSPACE_EVENT_TYPE_STOP_BACKUP_FAILED`, `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED`, `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED`, `WORKSPACE_EVENT_TYPE_SUSPENSION_DUE`, `WORKSPACE_EVENT_TYPE_KEPT`, `WORKSPACE_EVENT_TYPE_UNRESPONSIVE`, `WORKSPACE_EVENT_TYPE_REHOMED`, `WORKSPACE_EVENT_TYPE_HELD`, `WORKSPACE_EVENT_TYPE_RECOVERED_BY_ADMIN`, `WORKSPACE_EVENT_TYPE_OUT_OF_MEMORY`, `WORKSPACE_EVENT_TYPE_OVERSIZED`, `WORKSPACE_EVENT_TYPE_MEMORY_NOT_SAVED`, `WORKSPACE_EVENT_TYPE_LIMITED`, `WORKSPACE_EVENT_TYPE_QUARANTINED_BY_GUARD`, `WORKSPACE_EVENT_TYPE_AGENT_WAITING`, `WORKSPACE_EVENT_TYPE_AGENT_FAILED`, `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY`, `WORKSPACE_EVENT_TYPE_SUSPENDED`, `WORKSPACE_EVENT_TYPE_SUSPENSION_WITHDRAWN`, `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED_DISK_ONLY`, `WORKSPACE_EVENT_TYPE_ATTESTATION_FAILED`, `WORKSPACE_EVENT_TYPE_ATTESTATION_HOLDS_AGAIN`.
+One of: `WORKSPACE_EVENT_TYPE_UNSPECIFIED`, `WORKSPACE_EVENT_TYPE_CREATED`, `WORKSPACE_EVENT_TYPE_STARTED`, `WORKSPACE_EVENT_TYPE_STOPPED`, `WORKSPACE_EVENT_TYPE_SNAPSHOT_CREATED`, `WORKSPACE_EVENT_TYPE_DELETED`, `WORKSPACE_EVENT_TYPE_FAILED`, `WORKSPACE_EVENT_TYPE_RESTORED`, `WORKSPACE_EVENT_TYPE_RESUMED`, `WORKSPACE_EVENT_TYPE_BOOTED`, `WORKSPACE_EVENT_TYPE_QUARANTINED`, `WORKSPACE_EVENT_TYPE_UNQUARANTINED`, `WORKSPACE_EVENT_TYPE_PLACED`, `WORKSPACE_EVENT_TYPE_TRASHED`, `WORKSPACE_EVENT_TYPE_UNDELETED`, `WORKSPACE_EVENT_TYPE_MOVED`, `WORKSPACE_EVENT_TYPE_DISPLACED`, `WORKSPACE_EVENT_TYPE_STOP_BACKUP_FAILED`, `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED`, `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED`, `WORKSPACE_EVENT_TYPE_SUSPENSION_DUE`, `WORKSPACE_EVENT_TYPE_KEPT`, `WORKSPACE_EVENT_TYPE_UNRESPONSIVE`, `WORKSPACE_EVENT_TYPE_REHOMED`, `WORKSPACE_EVENT_TYPE_HELD`, `WORKSPACE_EVENT_TYPE_RECOVERED_BY_ADMIN`, `WORKSPACE_EVENT_TYPE_OUT_OF_MEMORY`, `WORKSPACE_EVENT_TYPE_OVERSIZED`, `WORKSPACE_EVENT_TYPE_MEMORY_NOT_SAVED`, `WORKSPACE_EVENT_TYPE_LIMITED`, `WORKSPACE_EVENT_TYPE_QUARANTINED_BY_GUARD`, `WORKSPACE_EVENT_TYPE_AGENT_WAITING`, `WORKSPACE_EVENT_TYPE_AGENT_FAILED`, `WORKSPACE_EVENT_TYPE_IDLE_SUSPENDED_DISK_ONLY`, `WORKSPACE_EVENT_TYPE_SUSPENDED`, `WORKSPACE_EVENT_TYPE_SUSPENSION_WITHDRAWN`, `WORKSPACE_EVENT_TYPE_RUNNING_CAP_SUSPENDED_DISK_ONLY`, `WORKSPACE_EVENT_TYPE_ATTESTATION_FAILED`, `WORKSPACE_EVENT_TYPE_ATTESTATION_HOLDS_AGAIN`, `WORKSPACE_EVENT_TYPE_CUT_OFF`, `WORKSPACE_EVENT_TYPE_RECORD_UNREADABLE`, `WORKSPACE_EVENT_TYPE_MEMORY_NOT_RESTORED`, `WORKSPACE_EVENT_TYPE_DISK_SET_ASIDE`, `WORKSPACE_EVENT_TYPE_DISK_CHOSEN`.
 
 ## WorkspaceFailure
 
@@ -3278,6 +3561,13 @@ WorkspaceIdle answers "why has it not suspended?": when it was last used, as its
 | `suspendsBy` | `Timestamp` | When it suspends whether or not it is used: the running cap waits for a workspace in use to be left, for no longer than the installation's workspace_running_wait_minutes. Unset where suspends_at is that already, and for the idle suspension, which waits for as long as it is used. |
 | `idleMinutes` | integer (int32) | The installation's limits that suspend it, whichever falls due first: minutes unused, and minutes run at a stretch. Zero is a limit that is off, and both zero that nothing suspends it. |
 | `runningMinutes` | integer (int32) |  |
+
+## WorkspaceKernelPolicy
+
+| Field | Type | What it is |
+|---|---|---|
+| `name` | string |  |
+| `waits` | boolean | It runs and reports, and has not loaded every upatch of the policy: its tree does not publish one yet, or the workspace has not reached it (WORKSPACE_UPATCH_STATE_NOT_PUBLISHED, WAITING). One that does not run waits for nothing: it loads them as it starts. |
 
 ## WorkspaceLease
 
@@ -3335,9 +3625,9 @@ WorkspaceProgress is a transition under way.
 
 ## WorkspaceProxyStatus
 
-Proxy status for workspace access - `WORKSPACE_PROXY_STATUS_ACCESSIBLE`: Port exposed, workspace running - `WORKSPACE_PROXY_STATUS_NOT_RUNNING`: Return 503 - `WORKSPACE_PROXY_STATUS_NOT_FOUND`: Return 404 - `WORKSPACE_PROXY_STATUS_PORT_NOT_EXPOSED`: Return 403 - `WORKSPACE_PROXY_STATUS_WAKING`: Not running, and woken for this caller (Workspace.wake_on_access): the proxy opens a session, which resumes it and waits a while, and shows a page that asks again while it is not up. - `WORKSPACE_PROXY_STATUS_NOTHING_LISTENING`: Running and open to the caller, with nothing inside listening on the port yet: a service still starting, which the proxy answers with a page that asks again (503).
+Proxy status for workspace access - `WORKSPACE_PROXY_STATUS_ACCESSIBLE`: Port exposed, workspace running - `WORKSPACE_PROXY_STATUS_NOT_RUNNING`: Return 503 - `WORKSPACE_PROXY_STATUS_NOT_FOUND`: Return 404 - `WORKSPACE_PROXY_STATUS_PORT_NOT_EXPOSED`: Return 403 - `WORKSPACE_PROXY_STATUS_WAKING`: Not running, and woken for this caller (Workspace.wake_on_access): the proxy opens a session, which resumes it and waits a while, and shows a page that asks again while it is not up. - `WORKSPACE_PROXY_STATUS_NOTHING_LISTENING`: Running and open to the caller, with nothing inside listening on the port yet: a service still starting, which the proxy answers with a page that asks again (503). - `WORKSPACE_PROXY_STATUS_TOO_MANY_CONNECTIONS`: Running and open to the caller, with too many connections to it open for one more: the proxy answers with a page that says so (503). - `WORKSPACE_PROXY_STATUS_OUT_OF_REACH`: Running and open to the caller, and not to be reached for now: the proxy answers with a page that says so (503), and does not ask again by itself.
 
-One of: `WORKSPACE_PROXY_STATUS_UNSPECIFIED`, `WORKSPACE_PROXY_STATUS_ACCESSIBLE`, `WORKSPACE_PROXY_STATUS_NOT_RUNNING`, `WORKSPACE_PROXY_STATUS_NOT_FOUND`, `WORKSPACE_PROXY_STATUS_PORT_NOT_EXPOSED`, `WORKSPACE_PROXY_STATUS_WAKING`, `WORKSPACE_PROXY_STATUS_NOTHING_LISTENING`.
+One of: `WORKSPACE_PROXY_STATUS_UNSPECIFIED`, `WORKSPACE_PROXY_STATUS_ACCESSIBLE`, `WORKSPACE_PROXY_STATUS_NOT_RUNNING`, `WORKSPACE_PROXY_STATUS_NOT_FOUND`, `WORKSPACE_PROXY_STATUS_PORT_NOT_EXPOSED`, `WORKSPACE_PROXY_STATUS_WAKING`, `WORKSPACE_PROXY_STATUS_NOTHING_LISTENING`, `WORKSPACE_PROXY_STATUS_TOO_MANY_CONNECTIONS`, `WORKSPACE_PROXY_STATUS_OUT_OF_REACH`.
 
 ## WorkspaceRefusal
 
@@ -3396,6 +3686,15 @@ WorkspaceRefusalDetails is what of a refusal only an administrator of the instal
 
 One of: `WORKSPACE_REFUSAL_EFFECT_UNSPECIFIED`, `WORKSPACE_REFUSAL_EFFECT_REFUSED`, `WORKSPACE_REFUSAL_EFFECT_OBSERVED`.
 
+## WorkspaceReleaseAsk
+
+WorkspaceReleaseAsk is what the owner of a held workspace says of the hold to whoever may release it: their word, which decides nothing. There is one for each hold, and it is gone with it.
+
+| Field | Type | What it is |
+|---|---|---|
+| `message` | string |  |
+| `askedAt` | `Timestamp` |  |
+
 ## WorkspaceRuntime
 
 WorkspaceRuntime is a running workspace's machine as its host measures it from outside the guest. Answers "is my workspace out of memory" and "did it get the cores it borrowed" for the one person asking, which no metric may: those are labelled by host, never by workspace.
@@ -3411,17 +3710,19 @@ WorkspaceRuntime is a running workspace's machine as its host measures it from o
 
 ## WorkspaceShare
 
-What one workspace cost in the month (TeamService.GetTeamCosts, ProjectService.GetProjectCosts).
+What one workspace cost in the month (TeamService.GetTeamCosts, ProjectService.GetProjectCosts). At most one of `trashedAt`, `erased` may be set.
 
 | Field | Type | What it is |
 |---|---|---|
 | `workspaceId` | string |  |
 | `name` | string |  |
 | `share` | [CostShare](/reference/api/types/#costshare) |  |
+| `trashedAt` | `Timestamp` | It is in its owner's trash, since then. |
+| `erased` | [WorkspaceErasure](/reference/api/types/#workspaceerasure) |  |
 
 ## WorkspaceState
 
-WorkspaceState is where a workspace is in its life. Each value's comment is what the API's document says of it (buf.gen.openapi.yaml's with-enum-value-descriptions), and the website's table of states is generated from it: it is written for a person reading that table, in the site's words (a runner, the CLI's commands). Why a value is what it is goes in a comment apart, above the value's own, which the document does not carry. - `WORKSPACE_STATE_UNSPECIFIED`: Never a workspace's state: a client that reads it read a field nothing set. - `WORKSPACE_STATE_CREATING`: The workspace exists and has not run yet. - `WORKSPACE_STATE_STARTING`: A runner is preparing its disk and starting its machine. - `WORKSPACE_STATE_RUNNING`: Its machine is up. - `WORKSPACE_STATE_STOPPING`: Its machine is shutting down, and then what its disk wrote since its last commit is uploaded to the bucket. A stop stays here until the upload is done, and says why it is not; `spin workspace stop --force` does not wait for it. - `WORKSPACE_STATE_STOPPED`: Not running. Its disk is kept, and the next start boots from it. - `WORKSPACE_STATE_FAILED`: A start or a stop failed: `spin workspace status` says which part, and why. It stays so until it is started again. - `WORKSPACE_STATE_DELETED`: In the trash, with its disk, for the days the installation keeps it there (`workspace_trash_days`): `spin workspace undelete` brings it back, stopped. An installation that keeps no trash erases it at once. - `WORKSPACE_STATE_WAITING`: Wanted running, and no runner has room for it yet. On AWS, where runners scale to none, one is being started, and the workspace starts on it once it is up. - `WORKSPACE_STATE_QUARANTINED`: Held by an administrator with `spin workspace quarantine`, or after its machine's guard refused what its guest attempted: it cannot start until an administrator's `spin workspace unquarantine` releases it, and its disk is kept as it was. - `WORKSPACE_STATE_DEGRADED`: Its machine is up, and what was asked of it inside did not finish: its project's checkout, .spin.yaml or create tasks. Everything a running workspace allows is allowed; `spin workspace get` says what failed, and the next boot tries again.
+WorkspaceState is where a workspace is in its life. Each value's comment is what the API's document says of it (buf.gen.openapi.yaml's with-enum-value-descriptions), and the website's table of states is generated from it: it is written for a person reading that table, in the site's words (a runner, the CLI's commands). Why a value is what it is goes in a comment apart, above the value's own, which the document does not carry. - `WORKSPACE_STATE_UNSPECIFIED`: Never a workspace's state: a client that reads it read a field nothing set. - `WORKSPACE_STATE_CREATING`: The workspace exists and has not run yet. - `WORKSPACE_STATE_STARTING`: A runner is preparing its disk and starting its machine. - `WORKSPACE_STATE_RUNNING`: Its machine is up. - `WORKSPACE_STATE_STOPPING`: Its machine is shutting down, and then what its disk wrote since its last commit is uploaded to the bucket. A stop stays here until the upload is done, and says why it is not; `spin workspace stop --force` does not wait for it. - `WORKSPACE_STATE_STOPPED`: Not running. Its disk is kept, and the next start boots from it. - `WORKSPACE_STATE_FAILED`: A start or a stop failed: `spin workspace status` says which part, and why. It stays so until it is started again. - `WORKSPACE_STATE_DELETED`: In the trash, with its disk, for the days the installation keeps it there (`workspace_trash_days`): `spin workspace undelete` brings it back, stopped. An installation that keeps no trash erases it at once. - `WORKSPACE_STATE_WAITING`: Wanted running, and no runner has room for it yet. On AWS, where runners scale to none, one is being started, and the workspace starts on it once it is up. - `WORKSPACE_STATE_QUARANTINED`: Held by a security administrator with `spin workspace quarantine`, or after its machine's guard refused what its guest attempted: it cannot start until a security administrator's `spin workspace unquarantine` releases it, and its disk is kept as it was. - `WORKSPACE_STATE_DEGRADED`: Its machine is up, and what was asked of it inside did not finish: its project's checkout, .spin.yaml or create tasks. Everything a running workspace allows is allowed; `spin workspace get` says what failed, and the next boot tries again.
 
 One of: `WORKSPACE_STATE_UNSPECIFIED`, `WORKSPACE_STATE_CREATING`, `WORKSPACE_STATE_STARTING`, `WORKSPACE_STATE_RUNNING`, `WORKSPACE_STATE_STOPPING`, `WORKSPACE_STATE_STOPPED`, `WORKSPACE_STATE_FAILED`, `WORKSPACE_STATE_DELETED`, `WORKSPACE_STATE_WAITING`, `WORKSPACE_STATE_QUARANTINED`, `WORKSPACE_STATE_DEGRADED`.
 
@@ -3431,6 +3732,7 @@ One of: `WORKSPACE_STATE_UNSPECIFIED`, `WORKSPACE_STATE_CREATING`, `WORKSPACE_ST
 |---|---|---|
 | `workspaceId` | string |  |
 | `error` | string |  |
+| `starting` | boolean | starting is that nothing failed: it does not run yet, so there was nothing to suspend, and it comes up on this host after the drain. |
 
 ## WorkspaceUpatch
 
@@ -3466,10 +3768,11 @@ What one workspace's policies declare, against what its tree publishes and what 
 | `upatches` | list of [WorkspaceUpatch](/reference/api/types/#workspaceupatch) | Each upatch its policies declare, once, by name; then each build its tree published that they no longer declare, one it was detached from included. |
 | `followsAnotherTree` | boolean | The workspace reports a tree that is not its own: its disk synced the installation's one tree before each workspace had its own (spin-stack/spin#3369), and its shirudo holds every later publication to that tree's id. It refuses its own tree, so it loads and unloads nothing of what its policies declare, and keeps what it loaded until it is made again. |
 | `stuckReason` | string | Why its tree waits for a person, empty where it does not. A package the bucket lost, or holds other bytes in the place of, where it holds no other of the same upatch, holds back the operations of that upatch, and every other is published. Every operation is held back by a build of an operation its tree holds, which a database restored from before the import's pull lost; by part of its tree's publication, or of the tree it forked, lost the same way; and by two records of the tree that disagree, a signed tree behind what was recorded of it or a fork whose operations are not its source's, which no reconcile repairs. What ends it is an import pulled again (AdminService.PullUpatch), which puts back a package the bucket lost and an import a database restored lost; a part of a tree put back; the records made to agree; or the workspace made again. |
+| `kernelPolicies` | list of [AppliedKernelPolicy](/reference/api/types/#appliedkernelpolicy) | The same policies as its own people read them (GetWorkspaceStatusResponse.kernel_policies). |
 
 ## WorkspaceVerb
 
-WorkspaceVerb is what a person does with a workspace whatever its state, by who they are to it: its owner, a guest its owner let in, or one who sees the project it acts as; and whether its owner is still in its team. The procedures of a verb ask it of their caller, so Workspace.current_user_verbs is what they answer. - `WORKSPACE_VERB_CONNECT`: Its terminal, ssh and forwarded ports, over the tunnel or a relay session. - `WORKSPACE_VERB_PUBLISH_PORTS`: ExposePort, UnexposePort, ListExposedPorts, ListListeningPorts. - `WORKSPACE_VERB_SHARE_PORTS`: SetPortAccess, SharePort, UnsharePort. - `WORKSPACE_VERB_UPDATE`: UpdateWorkspace. - `WORKSPACE_VERB_READ_CONSOLE`: GetWorkspaceConsole. - `WORKSPACE_VERB_READ_RECORDS`: Its logs and traces (LogService) and ListWorkspaceTraffic, which are kept after it is erased. - `WORKSPACE_VERB_READ_HISTORY`: GetWorkspaceHistory, ListWorkspaceTimeline, ListWorkspaceRefusals. - `WORKSPACE_VERB_READ_AGENT_THREADS`: ListAgentThreads. - `WORKSPACE_VERB_SNAPSHOTS`: ListSnapshots, CreateSnapshot, DeleteSnapshot, RestoreWorkspace, DiffSnapshots. - `WORKSPACE_VERB_CLONE`: CloneWorkspace. - `WORKSPACE_VERB_MOVE`: MoveWorkspace. - `WORKSPACE_VERB_KEEP_AWAKE`: KeepWorkspace. - `WORKSPACE_VERB_READ_IDENTITY`: GetWorkspaceIdentity. - `WORKSPACE_VERB_NETWORK`: SetWorkspaceNetworkPolicies, SetWorkspaceAgentForgeAccess, SetWorkspaceNetworkWatch, AllowAgentSite, DisallowAgentSite, ListAgentSites, SetWorkspaceSiteBlocked. - `WORKSPACE_VERB_GUESTS`: ListWorkspaceGuests, ShareWorkspace, UnshareWorkspace. - `WORKSPACE_VERB_RESIZE`: GrantWorkspaceResources, ReleaseWorkspaceResources. - `WORKSPACE_VERB_RECOVER`: RecoverWorkspace.
+WorkspaceVerb is what a person does with a workspace whatever its state, by who they are to it: its owner, a guest its owner let in, or one who sees the project it acts as; and whether its owner is still in its team. The procedures of a verb ask it of their caller, so Workspace.current_user_verbs is what they answer. - `WORKSPACE_VERB_CONNECT`: Its terminal, ssh and forwarded ports, over the tunnel or a relay session. - `WORKSPACE_VERB_PUBLISH_PORTS`: ExposePort, UnexposePort, ListExposedPorts, ListListeningPorts. - `WORKSPACE_VERB_SHARE_PORTS`: SetPortAccess, SharePort, UnsharePort. - `WORKSPACE_VERB_UPDATE`: UpdateWorkspace, AskWorkspaceRelease. - `WORKSPACE_VERB_READ_CONSOLE`: GetWorkspaceConsole. - `WORKSPACE_VERB_READ_RECORDS`: Its logs and traces (LogService) and ListWorkspaceTraffic, which are kept after it is erased. - `WORKSPACE_VERB_READ_HISTORY`: GetWorkspaceHistory, ListWorkspaceTimeline, ListWorkspaceRefusals. - `WORKSPACE_VERB_READ_AGENT_THREADS`: ListAgentThreads. - `WORKSPACE_VERB_SNAPSHOTS`: ListSnapshots, CreateSnapshot, DeleteSnapshot, RestoreWorkspace, DiffSnapshots. - `WORKSPACE_VERB_CLONE`: CloneWorkspace. - `WORKSPACE_VERB_MOVE`: MoveWorkspace. - `WORKSPACE_VERB_KEEP_AWAKE`: KeepWorkspace. - `WORKSPACE_VERB_READ_IDENTITY`: GetWorkspaceIdentity. - `WORKSPACE_VERB_NETWORK`: SetWorkspaceNetworkPolicies, SetWorkspaceAgentForgeAccess, SetWorkspaceNetworkWatch, AllowAgentSite, DisallowAgentSite, ListAgentSites, SetWorkspaceSiteBlocked. - `WORKSPACE_VERB_GUESTS`: ListWorkspaceGuests, ShareWorkspace, UnshareWorkspace. - `WORKSPACE_VERB_RESIZE`: GrantWorkspaceResources, ReleaseWorkspaceResources. - `WORKSPACE_VERB_RECOVER`: RecoverWorkspace.
 
 One of: `WORKSPACE_VERB_UNSPECIFIED`, `WORKSPACE_VERB_CONNECT`, `WORKSPACE_VERB_PUBLISH_PORTS`, `WORKSPACE_VERB_SHARE_PORTS`, `WORKSPACE_VERB_UPDATE`, `WORKSPACE_VERB_READ_CONSOLE`, `WORKSPACE_VERB_READ_RECORDS`, `WORKSPACE_VERB_READ_HISTORY`, `WORKSPACE_VERB_READ_AGENT_THREADS`, `WORKSPACE_VERB_SNAPSHOTS`, `WORKSPACE_VERB_CLONE`, `WORKSPACE_VERB_MOVE`, `WORKSPACE_VERB_KEEP_AWAKE`, `WORKSPACE_VERB_READ_IDENTITY`, `WORKSPACE_VERB_NETWORK`, `WORKSPACE_VERB_GUESTS`, `WORKSPACE_VERB_RESIZE`, `WORKSPACE_VERB_RECOVER`.
 
@@ -3483,42 +3786,4 @@ Whether the disk under the workspace is being served. `refusal` is the token an 
 | `state` | string |  |
 | `refusal` | string |  |
 | `refusalDetail` | string |  |
-
-## WritebackPreset
-
-WritebackPreset is a pair of writeback thresholds measured on a Spin OS metal host (NVMe, a 4 KiB write+fsync in one workspace beside another writing 2 GiB flat out).
-
-| Field | Type | What it is |
-|---|---|---|
-| `name` | string | name is how the preset is told apart; label is how a person is shown it. |
-| `label` | string |  |
-| `limitBytes` | string (int64) | Both zero is unset. |
-| `backgroundBytes` | string (int64) |  |
-| `measured` | string | measured is what it did, in words. |
-
-## WritebackRun
-
-WritebackRun mirrors spin.agent.v1.WritebackRun, which is what the host reports.
-
-| Field | Type | What it is |
-|---|---|---|
-| `writerBytesPerSecond` | string (int64) |  |
-| `probeP50Us` | string (int64) |  |
-| `probeP99Us` | string (int64) |  |
-| `probeMaxUs` | string (int64) |  |
-| `probes` | integer (int32) |  |
-
-## WritebackTest
-
-WritebackTest is one TestHostWriteback: the thresholds tested, both runs, and until when SetHostPolicy takes those thresholds for that host on the strength of it.
-
-| Field | Type | What it is |
-|---|---|---|
-| `hostId` | string |  |
-| `limitBytes` | string (int64) |  |
-| `backgroundBytes` | string (int64) |  |
-| `candidate` | [WritebackRun](/reference/api/types/#writebackrun) | candidate ran under the thresholds above, current under the ones the host held. |
-| `current` | [WritebackRun](/reference/api/types/#writebackrun) |  |
-| `testedAt` | `Timestamp` |  |
-| `expiresAt` | `Timestamp` |  |
 

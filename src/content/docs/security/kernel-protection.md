@@ -13,18 +13,18 @@ Spinbox has that kernel refuse to the programs inside. It has two parts:
 
 | Part | What it does |
 |---|---|
-| **Guard** | Refuses an agent the calls that go around the workspace's other checks, and refuses everyone control of Spinbox's own supervisor |
-| **Seal** | Marks the traffic an agent sends, which is how the runner tells it from yours and holds it to what an agent may reach |
+| **Guard** | Refuses everyone control of Spinbox's own supervisor |
+| **Seal** | Refuses everyone changes to how the workspace's traffic leaves its machine |
 
-Every workspace has both. What differs is whether they are sealed against the workspace's root:
+Which a workspace has depends on its kernel:
 
-- In a **shirudo** workspace they are. Both are signed with this installation's keys, and root can
-  neither unload them nor get around the mark. The seal also refuses what would take the mark off.
-- In a **plain** workspace they are not. Its root can take the mark off, and its seal marks and
-  refuses nothing.
+- A **shirudo** workspace has both. They are signed with this installation's keys, and root cannot
+  unload them.
+- A **plain** workspace has the guard alone.
 
-An agent here is what Spinbox runs as an agent's user: a task's agent, one of `spin agent`, or the
-desktop's browser. A program you start in a shell of yours runs as you, and is no agent to the guard.
+You, your agent and the desktop are one user of the workspace, so neither part tells one from another. Both
+refuse some calls to the user IDs from 61000 to 61183, which Spinbox keeps for itself. Nothing runs as one of
+them unless root in the workspace makes it.
 
 This is not [network policy](/concepts/network/). A network policy says which addresses a workspace
 reaches, and people change it. Kernel protection is about calls to the kernel, and no setting lets
@@ -42,9 +42,38 @@ a refused one through.
 A create in a shirudo size is refused while the installation has no shirudo bootstrap, which is what
 its runners start these workspaces from. A shirudo workspace whose seal does not load does not start.
 
-`spin workspace status <workspace>` has a `Kernel` line for one that has it, which says `shirudo`, and
-none for a plain one. On the workspace's page, *Kernel* in the *Protection* panel says `shirudo` or
-`Plain`.
+`spin workspace status <workspace>` and the *Overview* of the workspace's page say it in a line: **Sealed**
+or **Plain**, whether it is proved and since when, and how many kernel policies apply. What was refused in
+the last 7 days, where nothing holds the workspace now, is a line under it: one that held it is said
+first, and that the same would hold it again. With `--details` the command also has a `Kernel` line for a sealed one,
+which says `shirudo`. On the page, *Kernel* in the *Protection* panel of the *Machine* tab says `Sealed`,
+`Not proved` or `Plain`.
+
+## What an update does to it
+
+A workspace keeps the kernel protection its machine started with, for as long as that machine runs. A
+suspended one has it in its memory, and nothing changes it there. A shirudo workspace has two parts of it that
+no other has: the seal, and shirudo itself, whose first process loads a guard of its own. So after an update
+that brings another seal or another shirudo:
+
+- **One that was suspended starts from its disk.** What was running is lost, and nothing on the disk is. Its
+  history says why its memory was not used. `spin workspace status` and its page say beforehand whether
+  its next start resumes it.
+- **A start waits for a runner that has the new ones.** Each runner is given them soon after the control plane
+  is updated. The workspace says that this is what it waits for, and fails after 30 minutes without
+  one. While the control plane cannot make them, `spin admin health` says so and why.
+- **One that was being resumed as the update landed is treated the same.** It says STARTING for up to two
+  minutes more, then STOPPING while its runner is asked, and then starts from its disk: the one it was suspended
+  with, or the one it was writing if it had come up. Its history says so. You can stop it or delete it at any
+  time meanwhile, and then it is not started again.
+- **One that runs through the update keeps what it has** until it is stopped and started again. Until
+  then you cannot suspend it or move it, since neither would keep what it runs. `spin workspace status` and its
+  page say so, and until when it runs.
+
+Every workspace, a plain one too, has a guest kernel, the guard and what Spinbox gives an agent. An update
+that brings another of these does the same to a suspended one: it starts from its disk, and its history
+says why. An update that brings none of these leaves it as it was: its next start resumes it, with what was
+running. A rollback to an earlier release starts every one suspended since from its disk.
 
 ## What it refuses
 
@@ -52,27 +81,23 @@ The program is told "operation not permitted", and goes on.
 
 | Source | Reason | What was attempted | Who is refused |
 |---|---|---|---|
-| `guard` | `socket_create` | A socket to the workspace's runner, or one that reads raw network traffic | an agent |
-| `guard` | `uring_allowed` | io_uring, whose reads and writes no other check sees | an agent |
-| `guard` | `perf_event_open` | A performance counter, which can watch what other programs do | an agent |
-| `guard` | `file_ioctl` | Typing into a terminal in its person's place | an agent |
+| `guard` | `socket_create` | A socket to the workspace's runner, or one that reads raw network traffic | IDs 61000 to 61183 |
+| `guard` | `uring_allowed` | io_uring, whose reads and writes no other check sees | IDs 61000 to 61183 |
+| `guard` | `perf_event_open` | A performance counter, which can watch what other programs do | IDs 61000 to 61183 |
+| `guard` | `file_ioctl` | Typing into a terminal in its person's place | IDs 61000 to 61183 |
 | `guard` | `ptrace_access_check` | Taking control of Spinbox's supervisor, or attaching to it to read its memory | anyone, root too |
-| `seal` | `tc` | Changing how the workspace's traffic is queued, which is where an agent's is marked | anyone, root too |
+| `seal` | `tc` | Changing how the workspace's traffic is queued, or filtering it | anyone, root too |
 | `seal` | `qdisc_bypass` | Sending packets around that queue | anyone, root too |
 | `seal` | `xdp_socket` | An AF_XDP socket, which sends packets around the kernel's network stack | anyone, root too |
 | `seal` | `socket_chown` | Giving a socket to another user, which changes whose traffic it is | anyone, root too |
 | `seal` | `device_rebind` | Taking a device from its driver, or giving it another | anyone, root too |
-| `seal` | `daemon_connect` | An agent using the workspace's container daemon, which acts as root | an agent |
+| `seal` | `daemon_connect` | Using the workspace's container daemon, which acts as root | IDs 61000 to 61183 |
 
 The guard's five are refused in every workspace, and the seal's six in a shirudo one alone. A plain
 workspace can also list `guard` `unrecorded`: more was refused than it could note one by one.
 
 Root has other ways to read the supervisor's memory, which nothing here refuses.
 [Known gaps](/reference/security/known-gaps/) names them.
-
-An agent Spinbox starts also runs under a filter of its own. The filter refuses it those sockets,
-io_uring and typing into terminals before the guard is asked, so an attempt it stops is in no list
-and holds nothing.
 
 ## What happens when it refuses
 
@@ -86,17 +111,23 @@ held, its owner cannot start, move or delete it.
 A hold is said once, to each of these:
 
 - its owner, by email unless they turned that one off, and in the workspace's history,
-- the security administrators, by email unless they turned it off,
+- the security administrators, by email unless they turned it off. The owner's own words say that one was told
+  only where a mail server took such an email, and else ask the owner to tell one,
 - the audit log, as `workspace_quarantined_by_guard`, which names nobody as having done it,
-- `spin admin health`, whose `held workspaces` says so until it is released.
+- `spin admin health` and the *Overview* of *Administration*, until it is released. *Review* there opens its
+  card on *Kernel protection*, where a security administrator releases it.
+
+The hold is said by what was refused, the most often refused first, and with what to do about it: on the
+workspace's page, in the list, and in `spin workspace status` and `spin workspace get`. Who was refused is in
+none of these.
 
 ## Where to read what was refused
 
 | Who reads | Where | What it says |
 |---|---|---|
-| The workspace's owner | `spin workspace refusals <workspace>`, or *What it tried* in the workspace's *Settings* | Source, reason, what was attempted, how many times, and when the installation was told |
-| An administrator of the installation, of any workspace | The same command with the workspace's id, or the same place on its page | That, by boot, with who was refused and whether it held the workspace |
-| An administrator of the installation, of all of them | `spin admin refusals list`, or *Admin → Network → Refused by kernel protection* | Every workspace's, those still held first when added up. Each reading is audited |
+| The workspace's owner | `spin workspace refusals <workspace>`, or *What it tried* in the workspace's *Machine* tab | What was attempted, how many times, whether that holds the workspace, what to do about it, and when the installation was told. `--details`, and *Details* on the page, add which part refused it and the reason's name |
+| An administrator of the installation, of any workspace | The same command with the workspace's id, or *What it was refused* in its row's menu in *Administration → Kernel protection*, and *Review* on its card while it is held | That, by boot (added up by reason, in the console), with who was refused |
+| An administrator of the installation, of all of them | `spin admin kernel refusals list`, or *Refused* in *Administration → Kernel protection* | Every workspace's, those still held first when added up. Each reading is audited |
 
 An administrator here is an operator, a security administrator or an auditor. Who was refused is for
 them alone, and an owner's list leaves it out.
@@ -104,7 +135,7 @@ them alone, and an owner's list leaves it out.
 ```bash
 spin workspace refusals my-app
 spin workspace refusals my-app --source guard --since 24h
-spin admin refusals list --held --by workspace
+spin admin kernel refusals list --held --since 24h
 ```
 
 What a list means, and what it does not:
@@ -112,6 +143,8 @@ What a list means, and what it does not:
 - **A count is of whole boots**, each from the machine's start. An owner's adds the boots up.
   `--since` keeps what was reported since then, and its counts are still of whole boots.
 - **The times are when the installation was told**, not when it was attempted.
+- **What held the workspace is first** in an administrator's list of one workspace, so later refusals never
+  put it past the end.
 - **The caller is not always known.** A shirudo workspace's guard keeps the last one alone, and its
   seal keeps none.
 - **It is the workspace's own word.** Root inside it could report something else.
@@ -122,28 +155,55 @@ What a network policy refused is another list, `spin workspace egress <workspace
 
 ## Who releases a hold
 
-A **security administrator**, logged in as themselves. An API key cannot, and neither can the
-workspace's owner, an operator or an auditor.
+A **security administrator**, in a login their passkey has proven (*Administration* asks for it once).
+An API key cannot, and neither can the workspace's owner, an operator or an auditor.
 
 ```bash
-spin workspace refusals <workspace-id>
-spin workspace unquarantine <workspace-id>
+spin admin kernel status
+spin admin kernel held <workspace>
+spin workspace unquarantine <workspace-id> --reason "what it was"
 ```
 
-The same is *Release* under *Quarantine*, in the workspace's *Settings*. The workspace comes back
-stopped, with its disk as it was, and its owner starts it. One whose stop had failed comes back
-failed. What was refused stays listed. Releasing it allows nothing new: the next refusal of its guard
+`spin admin kernel status` says what needs somebody: who is held, and whose proof failed. `spin admin kernel
+held` lists the held alone, and with the name or the id of one it says all that a release is decided on: what
+the workspace was refused, which of it holds it, how often and by whom, and what its owner says. An operator
+and an auditor read the same, and are told whose the release is.
+
+Every release asks for its reason. The audit log keeps it with the administrator's name, and the workspace's
+owner reads both in its history. A release is of one hold: where the workspace was released and is held
+again since, it is refused. `spin workspace unquarantine` releases the hold that its question says, with what holds
+the workspace and since when. With `--yes` it asks nothing, and releases the hold in force when it runs, which may be
+newer than the one read before.
+
+The workspace's owner can say what they did and why they need it back: one message for each hold, in plain
+text, and a second one replaces it (`spin workspace ask-release <workspace> --message "..."`, and
+`spin workspace status` shows it). Every administrator reads it beside the hold, and it goes with the hold.
+It is the owner's word and not proof: nothing is released by it. The audit log keeps each.
+
+The same is *Review* on the workspace's card, in *Administration → Kernel protection*. It shows what was
+refused, how often and to whom, and what its owner says, before it releases, and that reading is audited. A
+workspace's own page opens for its people alone: its owner, its guests and who sees its project. To anybody
+else, an administrator too, it says that there is no such workspace. So *Release* under *Quarantine*, in the
+workspace's *Settings*, is there only for a security administrator who is one of them. Its owner's
+message is *Ask for it back*, on the workspace's *Overview*.
+
+A hold is released only after its runner has stopped the machine. Until then *Release* is off, and the
+command says that the machine still stops.
+
+The workspace comes back stopped, with its disk as it was, and its owner starts it. One whose stop had failed
+comes back failed. What was refused stays listed. Releasing it allows nothing new: the next refusal of its guard
 holds it again.
 
 A security administrator can also hold a workspace that attempted nothing, with
-`spin workspace quarantine <workspace-id> --reason "..."`. It is released the same way.
+`spin workspace quarantine <workspace-id> --reason "..."`, or with *Hold it* in its row's menu in
+*Administration → Kernel protection*. It is released the same way.
 
 ## How a shirudo kernel is proved
 
 Every five minutes the installation asks each running shirudo workspace for evidence that its
 machine's TPM signs. The evidence has to say that the seal loaded is this installation's, and that the
-workspace booted this installation's shirudo configuration. `spin workspace status` and the
-*Protection* panel say how the last one went.
+workspace booted this installation's shirudo configuration. `spin workspace status --details` and the
+*Protection* panel of its *Machine* tab say how the last one went.
 
 When it does not hold, or does not come within 20 seconds, the workspace's agents are stopped and get
 no model credential until it holds again. The workspace is neither stopped nor held, and your shell in
@@ -152,6 +212,15 @@ says what to do. That is a restart, or a new workspace where the configuration i
 installation's, since a restart, a clone and a snapshot all keep it.
 
 A workspace that nothing has asked yet has not failed, and its agents run.
+
+`spin admin kernel coverage` (`AdminService.ListKernelCoverage`) is every workspace at once for an
+administrator, a page at a time, with how many there are of each: its proof failed, its last proof is old, not
+asked yet, Plain (which cannot be proved),
+proved, and not running. It says each workspace's upatch policies too, and which of them wait to load. It reads
+every workspace once, whatever is asked of it, so a page asks it when a person does and not on a timer: about
+3 seconds of 100,000 workspaces, most of it each running one's upatches against its tree. A control plane reads one
+at a time, and the others wait. A failed proof is a problem of its own in the
+installation's health, as a held workspace is: Admin lists each, and `spin admin health` counts them.
 
 shirudo keeps a log on the workspace's disk of what each boot measured: 2 KB a boot, some 100 bytes more
 for each upatch it held, and 340 bytes for each upatch loaded or unloaded since. It reads 8 MB of it at
@@ -164,13 +233,33 @@ hide it, and nothing is decided by it.
 ## Patches an administrator adds
 
 A shirudo workspace can load more signed kernel patches, called upatches. An **upatch policy** is a
-named set of them. A size names the policies its workspaces start with. An operator attaches one to a
-workspace with `spin workspace upatches attach`, or detaches it with `spin workspace upatches detach`,
-and confirms each with their passkey in the browser. A plain workspace takes none, and a new
-installation's workspaces load none until an administrator says which.
+named set of them. A size names the policies its workspaces start with. A security admin makes the
+policies and says which a size names, attaches one to a workspace with
+`spin workspace upatches attach`, or detaches it with `spin workspace upatches detach`, and confirms
+each with their passkey in the browser. An operator does none of it: theirs is the rest of a size,
+whether it boots shirudo included, but not while it names a policy. An operator also decides which
+sizes there are: one they delete takes its policies with it, and one they make names none, which
+changes what new workspaces load and no workspace that exists. A plain workspace takes none, and a
+new installation's workspaces load none until a security admin says which.
 
-`spin workspace upatches list <workspace>`, which administrators alone read, is what the workspace
-reports it loaded. It is not proof.
+`spin admin kernel policy set <name> --rule <rule>` makes a policy or replaces its rules whole, and
+`spin admin kernel policy delete <name>` deletes one that no size and no workspace has. Each opens
+*Administration → Kernel protection* with the change filled in, and waits until a security admin confirms it
+there with their passkey. Opening that address writes nothing, whoever sent it: the form says what changes, the rules
+and the description now and after, what it reaches, and which rule no workspace loads because its package is refused.
+An address is judged once, when it opens, and leaves a draft that somebody typed as it is.
+
+`spin admin kernel policy list` says what each policy names, how many workspaces have it and in how many it
+waits to load. `spin admin kernel publisher list` says where the patches that Spinbox does not carry come from,
+and what was pulled.
+
+`spin workspace upatches list <workspace>`, and *Kernel policies* in the workspace's *Machine* tab, name the
+policies that apply to it: what each stops, in the words of the security admin who wrote it, and
+whether it is loaded, waits to be, or is not loaded by any wait: its tree waits for a person, the
+release no longer carries a rule of it, or its import is refused. The list of every workspace counts that
+last one as waiting too. Whoever works in the workspace reads it, its guests too. An
+administrator also reads each upatch and where it is from. Whether one is loaded is what the workspace
+reports. It is not proof.
 
 ## What is not there
 
@@ -182,6 +271,7 @@ reports it loaded. It is not proof.
 - **No undoing a detach.** The workspace unloads the policy's upatches that no other policy of its
   names, and is never given those builds again. Attaching a policy of them to it is refused. One that
   names another build of the same upatch loads.
-- **No refusals of an upatch policy in these lists.** They hold the guard's and the seal's.
+- **No refusals of an upatch policy in these lists.** They hold the guard's and the seal's. What a policy
+  refuses is not counted yet, so a list with none of it does not say that it refused nothing.
 - **No setting of a team's or a project's.** It is decided by size, and by workspace for an upatch
   policy.

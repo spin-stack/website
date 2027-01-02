@@ -1,7 +1,7 @@
 ---
 title: "LogService"
 metaTitle: "LogService: procedures and fields | Spinbox API"
-description: "spin.v1.LogService, 14 procedures of the control plane's API: what each takes and returns, field by field."
+description: "spin.v1.LogService, 15 procedures of the control plane's API: what each takes and returns, field by field."
 source: "spin:internal/controlplane/apidocs/spin.v1.openapi.json"
 editUrl: false
 sidebar:
@@ -16,7 +16,7 @@ LogService is what the installation logged, as its store of logs and traces keep
 
 `POST /spin.v1.LogService/CountEgress`
 
-CountEgress is what the hosts' resolvers did not answer as asked and what their egress proxies read for a brokered name over a window, across workspaces, by name, who asked and outcome: the runners' egress lines, so a stopped machine's are counted. An administrator's: a line names its workspace.
+CountEgress is what the hosts' resolvers did not answer as asked and what their egress proxies read, for a name a policy sets something on, over a window, across workspaces, by name, who asked and outcome: the runners' egress lines, so a stopped machine's are counted. An administrator's: a line names its workspace.
 
 **Request**
 
@@ -129,6 +129,25 @@ KeptTraces is which of the trace ids a page shows the store holds: those, and on
 | Field | Type | What it is |
 |---|---|---|
 | `traceIds` | list of string | Those of the request's the store holds, each once. |
+
+## ListInstallationSites
+
+`POST /spin.v1.LogService/ListInstallationSites`
+
+How much every workspace of the installation sent and received in a window, by site and by day. No workspace, person or path is in the answer: an administrator reads one workspace with AdminService.ListUserWorkspaceTraffic, which the audit log records.
+
+**Request**
+
+| Field | Type | What it is |
+|---|---|---|
+| `from` | `Timestamp` | The window, up to now where it names no end and seven days long where it names no start. At most 31 days. |
+| `to` | `Timestamp` |  |
+
+**Response**
+
+| Field | Type | What it is |
+|---|---|---|
+| `sums` | [TrafficSums](/reference/api/types/#trafficsums) | Of what the log store has, which comes to it a minute or two after a workspace did it. |
 
 ## ListLogIndexes
 

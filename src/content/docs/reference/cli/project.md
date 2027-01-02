@@ -13,7 +13,7 @@ sidebar:
 ```
 A project is a repository and the shape of the workspace that opens it: the image, the size
 and the network policies, and the ref it opens at. 'spin workspace create --project <slug>' makes a
-workspace of that shape, whose guest clones the repository into /workspace/<repository name> and
+workspace of that shape, which clones the repository into /workspace/<repository name> and
 runs the repository's own .spin.yaml tasks there.
 
 A project belongs to a team. The members of the team, and of every team below it, see it and open
@@ -156,18 +156,18 @@ Examples:
 ## spin project site
 
 ```
-A site allowed for a project is one the agent of every workspace of it may reach on HTTPS, those
-running now and those made later, within what each workspace's own network policies reach. One it
-blocks is closed to each whole workspace, whatever the workspace allows.
+A site allowed for a project is one its workspaces reach, those running now and those made later,
+where their network policies come from the project or from above. One a project blocks is closed to
+each of them, whatever the workspace allows.
 
 Usage:
   spin project site [command]
 
 Commands:
-  allow    Let the agents of a project's workspaces reach a site
+  allow    Let a project's workspaces reach a site
   block    Close a site to a project's workspaces
   list     List the sites allowed and blocked for a project's workspaces
-  remove   Take a site back from the agents of a project's workspaces
+  remove   Take a site back from a project's workspaces
   unblock  Take back a project's block of a site
 
 Use "spin project site [command] --help" for more information about a command.
@@ -176,9 +176,8 @@ Use "spin project site [command] --help" for more information about a command.
 ### spin project site allow
 
 ```
-Let the agent of every workspace of a project reach one site on HTTPS. The site is an exact
-hostname, and one the network policies the project's workspaces start under reach. The project's
-admins only.
+Let every workspace of a project reach one site, an exact hostname, but for one whose network
+policies are its own, or its size's alone. The project's admins only.
 
 Usage:
   spin project site allow <project> <site> [flags]
@@ -190,8 +189,7 @@ Examples:
 ### spin project site block
 
 ```
-Close one site to every workspace of a project, each person and each agent, whatever a workspace
-allows, those running now too. It closes the name: where a network policy opens the site's address,
+Close one site to every workspace of a project, whatever a workspace allows, those running now too. It closes the name: where a network policy opens the site's address,
 the address is still reached. The project's admins only.
 
 Usage:
@@ -204,7 +202,7 @@ Examples:
 ### spin project site list
 
 ```
-List the sites a project allows the agents of its workspaces, and those it blocks. Prints the project with -o json, where agentSites and blockedSites hold them.
+List the sites a project allows its workspaces, and those it blocks. Prints the project with -o json, where agentSites and blockedSites hold them.
 
 Usage:
   spin project site list <project> [flags]
@@ -219,7 +217,7 @@ Examples:
 ### spin project site remove
 
 ```
-Take back a site a project allowed the agents of its workspaces. Their open connections to it are
+Take back a site a project allowed its workspaces. Their open connections to it are
 dropped. A workspace that allows the site itself goes on allowing it. The project's admins only.
 
 Usage:
