@@ -21,11 +21,14 @@ admin/observability.md | 7 days | spin:internal/logstore/logstore.go has "Traces
 admin/observability.md | 30 days | spin:internal/metricstore/metricstore.go#RetentionDays = 30
 admin/observability.md | thirty seconds | spin:internal/installation/boot/files/alloy.alloy.tmpl has "poll_frequency = "30s""
 admin/operations.md | a few minutes | not a figure: an estimate of when the next round certifies a record; a round is every five (sweep.AttestationsInterval)
+admin/operations.md | few minutes | spin:internal/controlplane/domain/sweep/attest.go#AttestationsInterval = 5m
 admin/operations.md | a second | not a figure: the unit of a bandwidth
 admin/recovery.md | five minutes | spin:internal/pgserver/server.go#ArchiveTimeoutSeconds = 300
 admin/recovery.md | five minutes | spin:internal/pgserver/server.go#ArchiveTimeoutSeconds = 300
+admin/recovery.md | a minute | spin:internal/controlplane/runbooks/content/database-restore.md has "which would start the others again within a minute"
 admin/recovery.md | seven days | spin-terraform-aws:modules/controlplane/database.tf has "backup_retention_period = 7"
 admin/users.md | seven days | spin:internal/controlplane/settings/registry.go has "Key: SessionDurationHours, Type: spinv1.SettingType_SETTING_TYPE_INT, Default: "168""
+admin/users.md | ten minutes | spin:internal/controlplane/loginlink/loginlink.go#Lives = 10m
 admin/users.md | 7 days | spin:internal/controlplane/server/teamserver/invitations.go#invitationLasts = 168h
 aws/cost.mdx | Three months | not a figure: a heading naming the period the cost table prices
 aws/cost.mdx | a month | not a figure: the unit of a price (S3's per GB, gp3's per GB, a KMS key, a Route 53 zone) and of the month the estimates add up to
@@ -81,7 +84,7 @@ security/identity.md | seven days | spin:internal/controlplane/settings/registry
 security/identity.md | a year | spin:internal/controlplane/server/middleware/scopes.go#maxKeyLifetime = 8784h
 security/identity.md | an hour | spin:internal/controlplane/server/runnertokenserver/runnertoken.go#runnerTokenExpiry = 1h
 use/agent-keys.md | five-minute | spin:internal/identity/identity.go#ProxyLifetime = 5m
-use/agent-keys.md | 16 MiB | spin:internal/runner/egressproxy/aws.go#MaxSignedBody = 16777216
+use/agent-keys.md | 16 MiB | spin:internal/runner/egressjudge/aws.go#MaxSignedBody = 16777216
 use/agent.md | half an hour | spin:internal/t3/t3.go#Idle = 30m
 use/agents.mdx | a year | spin:internal/controlplane/server/middleware/scopes.go#maxKeyLifetime = 8784h
 use/agents.mdx | ten attempts | not a figure: an illustration of cloning one snapshot many times

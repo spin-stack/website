@@ -5,7 +5,6 @@
 # row that is neither said nor here.
 A process inside holds its workspace awake while it lives
 Clone a workspace: its disk, team, project, size, policies and environment, in one
-A long chain is compacted while the workspace runs
 The egress proxy is a process of its own, holding no key of the host's, started again by the runner when it ends
 Watch where a workspace connects, into its logs
 A workspace's identity, signed by its host, for the audiences its installation allows
@@ -21,7 +20,5 @@ A workspace's desktop is a published port, private to its owner from its create,
 A workspace's page draws its desktop: KasmVNC's own client in a frame that logs in through the dashboard, with the keys and the clipboard both ways, its screen the size of the owner's window and an agent's again once nobody views it, and a smoother stream the owner may pick
 A browser-only view: Chromium alone on a display of its own, filling the screen with its tabs and address bar, chosen each time the desktop is opened
 spin desktop and spin browser open a workspace's desktop, or its browser alone, in the dashboard's Desktop tab, and print its address for a machine with no browser
-Each lookup refused and each brokered request, by who asked, found after the machine stops and across workspaces
-Refused lookups and brokered requests across the installation, by name, who asked and outcome, over a window; an agent's failed run that was refused says so and leads to its workspace's record
-The egress proxy's brokered rules - the names it stands in for, for whom, and the header it sets from which credential - edited by an administrator in Admin → Network or with `spin admin policy set`, each saying the credential it sets, whether the provider took it, and who runs under it
-A machine its cloud says is at risk takes nothing new and suspends what nobody uses before any reclaim
+Each lookup refused and each request the egress proxy read, by who asked, found after the machine stops and across workspaces
+Refused lookups and the requests the egress proxy read across the installation, by name, who asked and outcome, over a window; an agent's failed run that was refused says so and leads to its workspace's record
