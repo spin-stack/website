@@ -3,10 +3,10 @@ title: Identity and access
 metaTitle: "Identity and access: how every request is authorized"
 description: How users, API keys, runners and machines prove who they are, how every request is authorized, and what limits each machine's cloud role.
 reads:
-  - "spin:docs/security/README.md@v20261227.01"
-  - "spin:internal/controlplane/server/middleware/scopes.go@v20261227.01"
-  - "spin:docs/security/traffic.md@v20261227.01"
-  - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261225.01"
+  - "spin:docs/security/README.md@v20270102.01"
+  - "spin:internal/controlplane/server/middleware/scopes.go@v20270102.01"
+  - "spin:docs/security/traffic.md@v20270102.01"
+  - "spin-terraform-aws:modules/controlplane/boundary.tf@v20261227.01"
 ---
 
 ## Users
@@ -18,6 +18,9 @@ reads:
   own origin.
 - The CLI logs in with a **device code**: it prints a URL and a code, and the user logs in to
   the dashboard and enters it.
+- **An administrator's login administers nothing** until they confirm it with a passkey, once per login.
+  A login from a terminal administers only where they ticked that it does on the page that approves it.
+  So a login that something in a workspace copied administers nothing.
 - Sessions, API keys and tokens are 32 random bytes, stored only as a hash.
 - Login and the API are **rate-limited**.
 
@@ -38,9 +41,9 @@ A published port is decided the same way: the owner, and the people it is shared
 access is `shared`, each still a member of the workspace's team, unless the port is public.
 
 An administrator acts on a workspace that is not theirs only through the procedures that say so,
-each from a session and audited with whose workspace it was: holding it in quarantine, bounding its
+each from a session and audited with whose workspace it was: holding it in quarantine and releasing it, bounding its
 bandwidth, stopping it, moving it off a runner that is gone (with a reason its
-owner reads on the workspace's history), attaching an [upatch policy](/admin/operations/#kernel-patches)
+owner reads on the workspace's history), attaching a [kernel policy](/admin/operations/#kernel-policies)
 to its kernel, and reading where it sends, what its kernel refused and what its upatches recorded.
 Listing a person's or a
 runner's workspaces, to find the one to act on, shows each one's name, state and place, and
@@ -55,15 +58,17 @@ installation. Administrators can list and revoke every user's keys.
 - **A key that runs commands** in its person's workspaces holds `workspace:exec`, and one that drives
   a workspace's desktop holds `desktop:control`. Each is made only with that person's passkey, in the
   dashboard, and every call it makes is recorded.
+- **No key administers the installation**, whoever made it.
 - **A key that makes keys** holds `keys:delegate`. Each key it makes holds no more than it does -
   its scopes, team, projects, end, how many workspaces and cores all of them hold, and how long
   each workspace it makes lasts - and goes when it is revoked.
 - **A login carries a key for spin into the workspace**, for its owner, in a workspace that is
   theirs alone. Their own client holds it; the key never enters the guest. While they are
-  connected, root in the workspace can ask the control plane with it: make, run and trash their
-  workspaces and read the rest, but not change any workspace's environment, network, ports or guests, use
-  anything their passkey is asked for, or do what cannot be undone. It ends with the login. That
-  root acts as its owner while they are connected is in
+  connected, any program in the workspace can ask the control plane with it: make, run and trash the
+  workspaces of its own project and read them, but not change any workspace's environment, network, ports
+  or guests, use anything their passkey is asked for, or do what cannot be undone. A workspace of no
+  project carries none. It ends with the login. That
+  a program there acts as its owner while they are connected is in
   [Known gaps](/reference/security/known-gaps/).
 
 ## Who logs in to a workspace
