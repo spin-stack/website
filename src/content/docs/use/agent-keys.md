@@ -1,56 +1,57 @@
 ---
 title: An agent without keys
 metaTitle: "Run a coding agent without its provider key on disk"
-description: "Run a coding agent in a workspace with its provider key on no disk: a brokered rule and a team's model key or your own subscription."
+description: "Run a coding agent in a workspace with its provider key on no disk: a network rule and a team's model key or your own subscription."
 reads:
-  - "spin:internal/runner/egressproxy/inject.go@v20261227.01"
-  - "spin:cmd/cli/cmd/team_secret.go@v20261227.01"
-  - "spin:cmd/cli/cmd/team_model_key.go@v20261227.01"
-  - "spin:cmd/cli/cmd/settings_subscription.go@v20261227.01"
-  - "spin:configs/spin-example.yaml@v20261227.01"
+  - "spin:internal/runner/egressjudge/inject.go@v20270102.01"
+  - "spin:cmd/cli/cmd/team_secret.go@v20270102.01"
+  - "spin:cmd/cli/cmd/team_model_key.go@v20270102.01"
+  - "spin:cmd/cli/cmd/settings_subscription.go@v20270102.01"
+  - "spin:configs/spin-example.yaml@v20270102.01"
 ---
 
 A coding agent needs a key to talk to its provider, and a key on a workspace's disk is in every
 snapshot of it and in every clone. Spinbox has what it takes for the key to never be there: the
 runner's egress proxy can [stand in for a hostname and set a header from a credential the
-workspace never holds](<feature:Brokered names: the runner's egress proxy stands in and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role>).
-For the agent the workspace's supervisor runs - Claude Code and Codex, driven from
-[T3 Code](/use/agent/) - that credential is [a key the team
+workspace never holds](<feature:Credentials on a request: where a network rule sets one, the runner's egress proxy opens the connection and adds what the workspace never holds - a team secret, a forge token, its identity, a cloud role>).
+For Claude Code and Codex, in a terminal or driven from [T3 Code](/use/agent/), that credential is [a key the team
 holds](<feature:A team's own model key is the credential of Claude Code and Codex: the runner's egress proxy sets it on the agent's requests to the provider or the team's gateway, and the workspace holds a placeholder>),
 or your own subscription. [Nothing signs either CLI in inside the
 workspace](<feature:Nothing signs Claude Code or Codex in inside a workspace: the agent's page shows a CLI without a credential as missing, with a link to the team's model keys>).
 
-## 1. The installation brokers the provider for the agent
+## 1. A network rule sets the credential
 
-An administrator declares a policy in the installation's config file (or in the dashboard under
-Admin → Network). A brokered rule has the runner's egress proxy stand in for the names it allows,
-on HTTPS, and set a header from the team's model key, or for Anthropic from your own subscription:
+An administrator [declares a policy that sets the credential](<feature:Network rules that set a credential - on which names, and which header from which credential - edited by an administrator in Admin → Network or with `spin admin policy set`, each saying the credential it sets, whether the provider took it, and who runs under it>)
+in the dashboard, under Admin → Network, with `spin admin policy set`, or in the installation's config file.
+Where a rule has `inject`, the runner's egress proxy stands in for the names it allows, on HTTPS, and
+sets a header from the team's model key, or for Anthropic from your own subscription:
 
 ```yaml
 network_policies:
   - name: models
     rules:
       - allowNames: [api.anthropic.com]
-        broker: true
-        principal: agent
         inject:
           - {header: x-api-key, model_key: anthropic}
           - {header: authorization, prefix: "Bearer ", subscription: anthropic}
       - allowNames: [api.openai.com]
-        broker: true
-        principal: agent
         inject: [{header: authorization, prefix: "Bearer ", model_key: openai}]
       - allowNames: [chatgpt.com]    # Codex on a person's own ChatGPT plan asks here
-        broker: true
-        principal: agent
         inject: [{header: authorization, prefix: "Bearer ", subscription: openai}]
 ```
 
 [A new installation starts with this policy](/concepts/network/#what-a-new-installation-starts-with)
 under the same name, and its workspaces run under it.
 
-`principal: agent` has the rule stand in for the agent's requests alone, not for what you run in
-your own shell. A team cannot declare a brokered rule; the installation decides which names its
+A model's key, a subscription and your GitHub account go only on a request that says the workspace's
+**handle** for them. Spinbox has git, `gh`, Claude Code and Codex say it, in your terminal and in a chat
+alike. Any other program's request goes on as it wrote it, and so does one of those four that you logged
+in yourself. A handle is no credential: it opens nothing outside the workspace.
+
+`principal`, `broker` and `verifySNI`, which rules said before, mean nothing now: the control plane reads
+them in a file with a warning of what to write.
+
+A team cannot declare a rule that sets a header; the installation decides which names its
 proxy stands in for. The header replaces whatever the workspace sent under that name, never sits
 beside it.
 
@@ -94,7 +95,7 @@ spin settings subscription set openai < ~/.codex/auth.json
 The Claude token is the one `claude setup-token` prints; the ChatGPT plan is the `auth.json`
 Codex wrote on your computer. The control plane refreshes the plan, and OpenAI then refuses the
 refresh token Codex on your computer holds: Codex there is logged out at the first refresh. The
-installation's policy sets the token only under a rule for the agent that names `subscription`:
+installation's policy sets the token only under a rule that names `subscription`:
 the Anthropic rule above names it beside `model_key`, and the egress proxy sets whichever the
 workspace has. A shared workspace, another person's, and a prebuild's build never get it. A
 workspace you have shared does not get it back when you stop sharing it.
@@ -114,14 +115,18 @@ until then, `spin agent` refuses with the reason.
 That is the whole recipe. The CLI talks to `api.anthropic.com` by its real name, the guest's
 trust store holds the installation's egress root, which its registration hands it, and the
 request leaves the runner with the team's key on it. [HTTP/1.1, HTTP/2 and WebSockets all go
-through](<feature:HTTP/2 to a brokered name, the proxy's ALPN the real host's: a rule's headers set stream by stream, gRPC's trailers both ways>): [a WebSocket's handshake is a request like any other, and what follows its 101 is
-carried as bytes](<feature:A WebSocket to a brokered name: its handshake under the rule's headers and scope, then bytes each way>).
+through](<feature:HTTP/2 to a name a rule sets a header on, the proxy's ALPN the real host's: a rule's headers set stream by stream, gRPC's trailers both ways>): [a WebSocket's handshake is a request like any other, and what follows its 101 is
+carried as bytes](<feature:A WebSocket to a name a rule sets a header on: its handshake under the rule's headers and scope, then bytes each way>).
 
 ## Any other API: a team secret
 
 A rule can set a header from a team secret instead, `inject: [{header: ..., secret: <name>}]`,
 for an API that is not a model provider. A team's admin sets the secret from standard input, with
 exactly the hostnames it may be sent to; a rule that injects it toward any other is refused it.
+
+**A team secret has no handle**, and neither has an identity's token or a cloud role. A rule that sets one
+sets it on every program's requests to its names, those of a site the workspace publishes among them. Who
+writes such a rule gives it to all that runs in each workspace under it.
 
 ```bash
 spin team secret set <team> github --hostname api.github.com < token.txt
@@ -142,7 +147,6 @@ network_policies:
   - name: gateway
     rules:
       - allowNames: [gateway.internal.example]
-        broker: true
         inject: [{header: authorization, identity: https://gateway.internal.example, prefix: "Bearer "}]
 ```
 
@@ -164,7 +168,7 @@ spin workspace egress agent-1
 spin workspace status agent-1
 ```
 
-`egress` [lists each request the egress proxy read to a brokered name](<feature:Each request to a brokered name as the proxy read it, served or refused and why; and whether each injection's secret is the team's to give>), newest first, with the real
+`egress` [lists each request the egress proxy read](<feature:Each request the egress proxy read, where a rule sets a credential, served or refused and why; and whether each injection's secret is the team's to give>), newest first, with the real
 upstream server's status, 502 for one it could not carry through, or, for one the egress proxy refused,
 why and what would let it through: a secret the team does not hold, a method or path the rule does
 not allow, a GitHub account that may only read. `status` says, per injection, whether
@@ -172,11 +176,11 @@ the team holds what it is set from.
 
 ## What the egress proxy cannot do
 
-- An upgrade to anything but a WebSocket - h2c, for one - is refused with 501: what would follow
-  it is nothing a rule can read.
+- An upgrade to anything but a WebSocket - h2c, for one - goes nowhere: what would follow it is
+  nothing a rule can read.
 - A request body is read whole only where a rule must read it: to sign it as a cloud principal,
-  up to 16 MiB, or to see what an agent's GitHub request writes.
-- Nothing but HTTPS on 443 is brokered: `git` over SSH is not, and `git` over HTTPS with the
+  up to 16 MiB, or to see what a GitHub request writes.
+- Nothing but HTTPS on 443 is given a credential: `git` over SSH is not, and `git` over HTTPS with the
   account you connected is the way to a private repository
   ([Projects](/concepts/projects/#your-github-account)).
 - A client that pins its provider's certificate does not accept the egress proxy's; it keeps its own

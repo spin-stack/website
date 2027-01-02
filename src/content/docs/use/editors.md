@@ -3,12 +3,12 @@ title: Editors and SSH
 metaTitle: "Editors and SSH: VS Code, ssh, scp and rsync"
 description: Connect to a workspace with spin ssh, plain ssh, scp and rsync, VS Code Remote-SSH, or the terminal in the dashboard.
 reads:
-  - "spin:cmd/cli/cmd/ssh.go@v20261227.01"
-  - "spin:cmd/cli/cmd/sshconfig.go@v20261227.01"
-  - "spin:cmd/cli/cmd/code.go@v20261227.01"
-  - "spin:cmd/cli/cmd/exec.go@v20261227.01"
-  - "spin:cmd/cli/remote/openssh.go@v20261227.01"
-  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20261227.01"
+  - "spin:cmd/cli/cmd/ssh.go@v20270102.01"
+  - "spin:cmd/cli/cmd/sshconfig.go@v20270102.01"
+  - "spin:cmd/cli/cmd/code.go@v20270102.01"
+  - "spin:cmd/cli/cmd/exec.go@v20270102.01"
+  - "spin:cmd/cli/remote/openssh.go@v20270102.01"
+  - "spin:dashboard/src/routes/admin/extensions.lazy.tsx@v20270102.01"
 ---
 
 Every way into a workspace goes through the installation's relay. You never need network access
@@ -38,7 +38,7 @@ spin ssh api --start                 # start it first if it is stopped
 spin ssh api -- -L 8080:localhost:80 # anything after -- goes to ssh
 ```
 
-You are `root`. The CLI carries the connection over a WebSocket to the relay, and SSH itself
+You are `spin`, the workspace's user, with `sudo` and no password; `-u` names another. The CLI carries the connection over a WebSocket to the relay, and SSH itself
 stays end to end between your client and the workspace's `sshd`. At a terminal you log in to a
 session that outlives its connection: where a restore of the workspace resets it, `spin ssh`
 connects again. `--no-session` logs in to a shell of its own, and never reconnects.
@@ -50,15 +50,16 @@ agent to one session, add `-- -A`.
 It runs your own `ssh`, which has to be OpenSSH 10.6 or newer: a workspace proves itself only
 with the post-quantum key `ssh-mldsa44-ed25519`, and accepts only the post-quantum key
 exchange `mlkem768x25519-sha256`, so `spin ssh`, `spin ssh-config` and `spin code` check your
-`ssh` first and refuse an older one before asking anything of the workspace.
+`ssh` first and refuse an older one before asking anything of the workspace. `spin setup` makes the same
+check before any login, and says how to get a newer one on your system.
 
 ## Plain `ssh`, `scp` and `rsync`
 
 ```bash
 spin ssh-config
 ssh spin.api
-scp ./notes.txt spin.api:/root/
-rsync -a ./src/ spin.api:/root/src/
+scp ./notes.txt spin.api:/home/spin/
+rsync -a ./src/ spin.api:/home/spin/src/
 ```
 
 `spin ssh-config` writes `~/.spin/ssh/config`, with that key and that key exchange in its block,
@@ -70,7 +71,7 @@ is useless minutes later; what lasts is the key itself, which stays on your mach
 is not forwarded here either: use `ssh -A`, or set `ForwardAgent yes` for that name above the
 `Include` line.
 
-`spin cp ./notes.txt api:/root/` copies with your own `scp`, over the connection `spin ssh` opens,
+`spin cp ./notes.txt api:/home/spin/` copies with your own `scp`, over the connection `spin ssh` opens,
 and needs no SSH config.
 
 It uses the key you name with `-i`, or the first key this machine holds that you have added:

@@ -3,15 +3,15 @@ title: The CLI
 metaTitle: "Install and use the spin CLI"
 description: Install the spin CLI, log in, use profiles for several installations, and get JSON output for scripts.
 reads:
-  - "spin:cmd/cli/cmd/root.go@v20261227.01"
-  - "spin:cmd/cli/cmd/auth.go@v20261227.01"
-  - "spin:cmd/cli/cmd/errcode.go@v20261227.01"
-  - "spin:cmd/cli/cmd/exitcodes.go@v20261227.01"
-  - "spin:taskfiles/release.yml@v20261227.01"
+  - "spin:cmd/cli/cmd/root.go@v20270102.01"
+  - "spin:cmd/cli/cmd/auth.go@v20270102.01"
+  - "spin:cmd/cli/cmd/errcode.go@v20270102.01"
+  - "spin:cmd/cli/cmd/exitcodes.go@v20270102.01"
+  - "spin:taskfiles/release.yml@v20270102.01"
 ---
 
-`spin` is one binary. It does everything the dashboard does for a user, and the
-administration of runners and storage for an administrator. Every command is listed, with its
+`spin` is one binary. It does everything the dashboard does for a user, and most of what an
+administrator does. Every command is listed, with its
 own help, in the [CLI reference](/reference/cli/).
 
 ## Install
@@ -31,7 +31,7 @@ The bundles that say who signed the file and how it was built are beside it, und
 package, each under a tag of its own:
 
 ```bash
-oras pull ghcr.io/spin-stack/spin-release:v20261227.01-spin-linux-amd64
+oras pull ghcr.io/spin-stack/spin-release:v20270102.01-spin-linux-amd64
 ```
 
 `spin version` prints the release it was built from, and the CLI says it on every request. An
@@ -40,6 +40,9 @@ itself with that release and runs the command again, except a command that had a
 input, which says so. `spin update` does the same when asked. Where the `spin` on your `PATH` is
 not yours to replace, the new one is kept in your cache directory, and the CLI prints the
 `sudo install` that puts it in place.
+
+`spin setup` says what is left to do on this computer, and first whether its `ssh` is new enough to reach
+a workspace and how to get one that is.
 
 ## Log in
 
@@ -51,6 +54,9 @@ The CLI prints a URL and a code, and opens the URL in your browser when it can. 
 from this machine or any other, and enter the code; the CLI waits until you have, then keeps the
 session in `~/.spin/config.yaml`. The login offers the SSH key this machine connects with, and the
 page adds it with your passkey: see [A key that logs in as you](/use/editors/#a-key-that-logs-in-as-you).
+An administrator's login [administers the installation](/admin/users/#administrators) only where they
+tick, on that page, that it does.
+
 Nothing listens on your machine while it waits, and
 `--no-browser` leaves opening the URL to you. `spin whoami` shows who you are, and
 `spin logout` forgets the token.
