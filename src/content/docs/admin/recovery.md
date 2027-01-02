@@ -3,12 +3,12 @@ title: Backups and recovery
 metaTitle: "Backups and recovery of an installation"
 description: What an installation's durable state is, how each part is backed up, and what can be recovered after losing a runner, a machine, or the database.
 reads:
-  - "spin:internal/pgserver/server.go@v20261227.01"
-  - "spin:cmd/controlplane/cmd/databasecmd.go@v20261227.01"
-  - "spin:internal/controlplane/runbooks/content/database-restore.md@v20261227.01"
-  - "spin-terraform-aws:modules/controlplane/database_bucket.tf@v20261225.01"
-  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261225.01"
-  - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261225.01"
+  - "spin:internal/pgserver/server.go@v20270102.01"
+  - "spin:cmd/controlplane/cmd/databasecmd.go@v20270102.01"
+  - "spin:internal/controlplane/runbooks/content/database-restore.md@v20270102.01"
+  - "spin-terraform-aws:modules/controlplane/database_bucket.tf@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/attested_key.tf@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/bucket.tf@v20261227.01"
 ---
 
 An installation's durable state is in three places:
@@ -68,16 +68,35 @@ Manager:
 
 ```bash
 sudo spin-database bases
+sudo systemctl stop spin-controlplane-watch.service
 sudo systemctl stop spin-controlplane.service spin-postgres.service
 sudo spin-database restore --to 2026-11-12T09:30:00Z
 sudo systemctl start spin-postgres.service spin-controlplane.service
+sudo systemctl start spin-controlplane-watch.service
 ```
+
+The watch is stopped first, because it would start the others again within a minute.
 
 `bases` lists the archive's base backups and how far its WAL goes, which is what a restore can
 reach. `restore` lays the newest base backup taken before `--to` and replays up to that time and
 no further. Everything the database recorded after it is left out: workspaces created, snapshots
-taken, people added. What the runners uploaded after it stays in the bucket, which the restored
-database no longer names.
+taken, people added.
+
+What the workspaces wrote after that time is in the bucket, or on their runners. When the control plane
+starts on a restored database, it looks there for the disks made since:
+
+- No workspace starts, stops or is deleted until it has read them. `spin admin health` says so.
+- It puts each workspace on the last disk it ran on, stopped, and the workspace's history says so. Its
+  owner starts it.
+- Where it cannot tell which disk was the last, the owner chooses, in the dashboard or with
+  `spin workspace recover <workspace>`, which lists the disks and changes nothing. What was written to
+  the others is given up.
+- It keeps every runner's machine that was started before the restore, until that runner is heard again
+  or an administrator [removes it](/admin/hosts/#replacing-a-runners-machine-on-aws): it may hold a disk
+  the database does not know.
+
+The runbook `database-restore`, in **Admin → Runbooks**, is the whole procedure. Read it before you
+restore.
 
 ## What is not backed up
 

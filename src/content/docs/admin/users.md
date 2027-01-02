@@ -3,13 +3,13 @@ title: Users and teams
 metaTitle: "Users and teams: login, roles, API keys and audit"
 description: How people log in, who may register, administrators, teams and their roles, API keys, and the audit log.
 reads:
-  - "spin:internal/controlplane/settings/registry.go@v20261227.01"
-  - "spin:cmd/cli/cmd/team.go@v20261227.01"
-  - "spin:cmd/cli/cmd/apikey.go@v20261227.01"
-  - "spin:internal/controlplane/server/teamserver/invitations.go@v20261227.01"
-  - "spin:internal/controlplane/instancerole/instancerole.go@v20261227.01"
-  - "spin:cmd/cli/cmd/team_service_account.go@v20261227.01"
-  - "spin:internal/controlplane/server/middleware/admin_rpcs.go@v20261227.01"
+  - "spin:internal/controlplane/settings/registry.go@v20270102.01"
+  - "spin:cmd/cli/cmd/team.go@v20270102.01"
+  - "spin:cmd/cli/cmd/apikey.go@v20270102.01"
+  - "spin:internal/controlplane/server/teamserver/invitations.go@v20270102.01"
+  - "spin:internal/controlplane/instancerole/instancerole.go@v20270102.01"
+  - "spin:cmd/cli/cmd/team_service_account.go@v20270102.01"
+  - "spin:internal/controlplane/server/middleware/admin_rpcs.go@v20270102.01"
 ---
 
 ## Logging in
@@ -21,7 +21,9 @@ reads:
   others that speak OpenID Connect.
 
 Providers are the installation's alone. A security admin configures them in **Admin → Security**.
-Spinbox has no multi-factor authentication of its own: require it in your provider.
+Spinbox has no multi-factor authentication of its own for a login: require it in your provider. An
+administrator's login administers only once they confirm it with a passkey, once per login
+([Administrators](#administrators)).
 
 The first administrator logs in with a one-time password, which the control plane makes at its first
 start and prints on its own machine, and replaces it at that login
@@ -35,7 +37,7 @@ Sessions last seven days by default.
 | Mode | Who can create an account |
 |---|---|
 | `closed` | Nobody |
-| `whitelist` | The addresses and domains listed, and an address a team invites. The default, with nobody on the list. |
+| `allowlist` | The addresses and domains listed, and an address a team invites. The default, with nobody on the list. |
 | `open` | Anyone who can log in with a provider |
 
 ## Administrators
@@ -45,16 +47,28 @@ section of the dashboard and the `spin admin` commands as those roles allow:
 
 | Role | Can |
 |---|---|
-| Operator | Run the fleet: runners and their classes, sizes, releases and [upatches](/admin/operations/#kernel-patches), storage, jobs, and other people's workspaces |
-| Security admin | Decide who gets in and what they reach: identity providers, registration, network policies, people's keys and passkeys, audit settings, and these roles. Release a workspace held [for what its kernel refused](/security/kernel-protection/) |
+| Operator | Run the fleet: runners and their classes, sizes, releases, storage, jobs, and other people's workspaces |
+| Security admin | Decide who gets in and what they reach: identity providers, registration, network policies, people's keys and passkeys, audit settings, and these roles. Hold a workspace, release one held [for what its kernel refused](/security/kernel-protection/), and say which [kernel policies](/admin/operations/#kernel-policies) there are |
 | Auditor | Read what the other two read, and change nothing |
 
-The first administrator holds all three. A security admin grants and revokes roles in
+A login administers nothing until its administrator confirms it with a passkey. `spin login` asks
+whether that computer is to administer too, on the page that approves it. An API key never does. Nobody
+is given a role before they have a passkey. The one exception is a login with the first administrator's
+one-time password, or with the link below.
+
+The first administrator holds all three roles. A security admin grants and revokes roles in
 **Admin → Roles**, and disables a user in **Admin → Users**.
 
 ```bash
 spin admin roles list
 spin admin roles grant ana@example.com operator security_admin
+```
+
+An administrator who lost every passkey makes a link on the control plane's machine, in a shell through
+Session Manager. It logs them in once, within ten minutes, to add a new passkey:
+
+```bash
+sudo spin-controlplane bootstrap-password --for you@example.com --clear-passkeys
 ```
 
 ## Teams
@@ -84,7 +98,7 @@ Teams can be nested under a parent team, and a team is named by its path, as
 [An address with no account yet is invited](<feature:A team invites an address with no account: it is a member at its first login within 7 days, admitted past the allowlist>):
 the invitation is mailed where the installation can send mail, and otherwise the command prints a
 link to send them. Logging in with that address within 7 days makes them a member, even where the
-whitelist does not list it.
+allowlist does not list it.
 
 A member removed from a team loses its workspaces at once, terminals and port connections
 included: [membership is checked at the time of every action](/security/identity/).

@@ -1,49 +1,68 @@
 ---
 title: Operating runners
-metaTitle: "Operating runners: drain, remove, revoke, replace"
-description: Drain, activate, remove and revoke runners, see what runs where, replace a runner's machine, and add a runner outside the autoscaling group.
+metaTitle: "Operating runners: cordon, drain, remove, replace"
+description: Cordon, drain, activate, remove and revoke runners, see what runs where, replace a runner's machine, and add a runner outside the autoscaling group.
 reads:
-  - "spin:docs/runners.md@v20261227.01"
-  - "spin:cmd/cli/cmd/admin.go@v20261227.01"
-  - "spin:cmd/cli/cmd/admin_shell.go@v20261227.01"
-  - "spin-terraform-aws:modules/runners/main.tf@v20261225.01"
+  - "spin:docs/runners.md@v20270102.01"
+  - "spin:cmd/cli/cmd/admin.go@v20270102.01"
+  - "spin:cmd/cli/cmd/admin_shell.go@v20270102.01"
+  - "spin-terraform-aws:modules/runners/main.tf@v20261227.01"
 ---
 
 import Value from '../../../components/Value.astro';
 
 [An administrator manages them in **Admin → Runners** or with
-`spin admin runner`](<feature:Runners: registration tokens, drain, activate, revoke, and a policy per host>). For how runners join, scale and go away, see
+`spin admin runner`](<feature:Runners: registration tokens, cordon, drain, activate, revoke, and a policy per host>). For how runners join, scale and go away, see
 [Runners](/concepts/runners/).
 
 ## Seeing them
 
 ```bash
 spin admin runner list
-spin admin versions          # the control plane's release, and each runner's and its machine's
+spin admin versions          # each part's release, and the newest there is
 ```
 
 `spin admin versions` says [what is running where](<feature:What is running where: the control plane, each runner and its machine>). A runner's page in the dashboard shows its
 state, its capacity and its workspaces.
 
-## Drain and activate
+## Cordon, drain and activate
 
 ```bash
-spin admin runner drain <runner-id>                            # takes no new workspace; the running ones stay
-spin admin runner drain <runner-id> --suspend                  # and moves the running ones off, with memory
-spin admin runner drain <runner-id> --suspend --leave-stopped  # suspends them, and they stay stopped
+spin admin runner cordon <runner-id>                 # takes no new workspace; the running ones stay
+spin admin runner drain <runner-id>                  # and moves the running ones off, with memory
+spin admin runner drain <runner-id> --leave-stopped  # suspends them, and they stay stopped
 spin admin runner activate <runner-id>
 ```
 
-Drain a runner that should stop taking work for a while. It stays drained until someone activates
-it, but a machine of an autoscaling group is given back to its group once it has been drained for
-the minutes `autoscaling_cordon_minutes` sets and nothing is left on it. Draining it again starts
-that time again ([Taking a runner out](/admin/runners/)). With `--leave-stopped`, a drain that
+Cordon a runner that should stop taking work for a while, and drain one that should also be empty. A
+drain asks first. A workspace that cannot be suspended runs on there, and the command names it.
+Either way the runner takes no new workspace until someone activates it. A machine of an autoscaling
+group is given back to its group once it has been cordoned or drained for the minutes
+`autoscaling_cordon_minutes` sets and nothing is left on it. Cordoning it again starts that time again ([Taking a runner out](/admin/runners/)). With `--leave-stopped`, a drain that
 shrinks the fleet, each workspace stays stopped until its owner starts it, and then resumes on
 another runner. If workspaces wait for a runner while a runner is up, check that the runner is not
-drained: the waiting workspace counts the runners *taking no new workspace*.
+cordoned: the waiting workspace counts the runners *taking no new workspace*.
 
 A runner whose disk fills is also cordoned on its own, and uncordoned when it has room again
 ([Placement](/concepts/runners/#placement)). The automatic cordon never clears one a person set.
+
+## When an update finds no room
+
+After an update, a runner of the release before runs on with its workspaces and takes no new one, until a
+runner of the new release has joined ([After an update](/concepts/runners/#after-an-update)). A runner
+class that already has every runner it may have, each in use, has no place for that one. **Admin →
+Runners** asks what to do, a mail tells the operators, and the command asks the same:
+
+```bash
+spin admin runner make-room <class>          # what each choice comes to
+spin admin runner make-room <class> --above  # one runner over the maximum, until an older one is empty
+spin admin runner make-room <class> --empty <runner-id>
+spin admin runner make-room <class> --wait
+```
+
+`--empty` suspends what runs on the runners you name, so their machines can be replaced now. `--wait` does
+nothing until the installation setting `drain_within_hours` is over, when what still runs on them is
+suspended anyway.
 
 ## Revoke
 
@@ -68,12 +87,13 @@ spin admin runner remove <runner-id>
 spin admin runner remove <runner-id> --taken
 ```
 
-`--taken` is for a machine that may be compromised: its credentials are deleted and it is cut off
+It takes the machine's id instead, where no runner is registered from it. `--taken` is for a machine that may be compromised: its credentials are deleted and it is cut off
 before its group is asked anything, as a revoke does. A volume's key it was given still opens that
 volume's layers, later ones included, for whoever reads the bucket
 ([Known gaps](/reference/security/known-gaps/)).
-With `--leave-workspaces` as well, it goes even where workspaces' disks are only there; each of
-those runs again only once it is recovered onto another runner.
+With `--taken --leave-workspaces`, it goes even where workspaces' disks are only there. The command
+lists what it gives up first, and each of those workspaces runs again only once it is recovered onto
+another runner.
 
 When a runner is wedged, terminate its instance without lowering its group's
 size. The group starts another, which joins by its role. The control plane makes one group per
@@ -128,7 +148,8 @@ spin admin shell close <shell-id>
 spin admin shell recording <shell-id>
 ```
 
-The runner is emptied first: each workspace is suspended and resumed on another runner. With
+The runner is emptied first: each workspace is suspended and resumed on another runner. The command
+waits until the shell is open, and says if it is not yet. With
 `--incident` the shell opens on the runner as it is. Where the installation sets
 `host_shell_needs_approval`, another administrator approves the shell before the runner is
 touched. Every session is recorded by the control plane and kept in the logs bucket under Object
@@ -136,19 +157,3 @@ Lock.
 
 Once the shell has ended, the runner is retired: it is revoked, and its machine is replaced by its
 group.
-
-## Writeback on a runner
-
-A runner's policy can carry
-[a writeback bound of its own, measured on that runner first](<feature:A writeback bound per host, measured on that host before it is taken>).
-
-```bash
-spin admin runner limits <runner-id>
-spin admin runner limits <runner-id> --writeback-limit 1GB --writeback-background 256MB
-```
-
-With no flags the command shows the runner's limits. Any flag writes the whole set: a setting you
-do not pass goes back to the runner's own default. An amount is written with its unit. Thresholds that no preset names are refused until
-that runner has been tested with them. The test is
-[`TestHostWriteback`](/reference/api/hostservice/#testhostwriteback), and it loads the runner's disk
-while it runs.

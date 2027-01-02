@@ -3,9 +3,9 @@ title: Installation settings
 metaTitle: "Installation settings: the file and the dashboard"
 description: "How an installation is configured: the file that seeds it, the dashboard that edits it, and how a changed file becomes a proposal."
 reads:
-  - "spin:configs/spin-example.yaml@v20261227.01"
-  - "spin:internal/controlplane/installconfig/apply.go@v20261227.01"
-  - "spin:internal/controlplane/settings/registry.go@v20261227.01"
+  - "spin:configs/spin-example.yaml@v20270102.01"
+  - "spin:internal/controlplane/installconfig/apply.go@v20270102.01"
+  - "spin:internal/controlplane/settings/registry.go@v20270102.01"
 ---
 
 An installation's settings live in its database, and an administrator edits all of them in the
@@ -39,13 +39,13 @@ which keeps what it has:
 
 | Setting | A new installation | One with people that never set it |
 |---|---|---|
-| `default_network_policies` | `web`, `models` and `agent-github` ([Network](/concepts/network/)) | `offline` |
+| `default_network_policies` | `common-sites`, `agent-github` and `models` ([Network](/concepts/network/#what-a-new-installation-starts-with)) | `offline` |
 | `agent_default_runtime_mode` | `auto` | `auto-accept-edits` |
 | `prebuild_retire_unused_days` | 30 | 0, which retires none |
 
-An **upatch policy**, the kernel patches a shirudo workspace loads, is never written by the file alone.
-A start makes a policy the installation lacks with no patch in it, and what it loads is a proposal
-an administrator applies with their passkey ([Kernel patches](/admin/operations/#kernel-patches)).
+A **kernel policy**, more rules for a Sealed workspace's kernel, is never written by the file alone.
+A start makes a policy the installation lacks with no rule in it, and what it loads is a proposal
+a security admin applies with their passkey ([Kernel policies](/admin/operations/#kernel-policies)).
 
 Check a file before you apply it:
 
@@ -59,7 +59,7 @@ The whole file, with the comment on every field, is in the
 ## What it holds
 
 The installation's settings, who may register, the sizes a workspace may be created with, the
-network policies it may run under, the upatch policies its kernel may load, and the runner classes,
+network policies it may run under, the kernel policies its kernel may load, and the runner classes,
 the kinds of runner. Each block, with every field and its default, is in the
 [config file reference](/reference/configuration/file/), written from the example file the
 control plane's own test reads.

@@ -3,13 +3,13 @@ title: Observability
 metaTitle: "Observability: logs, traces and metrics"
 description: The logs, traces and metrics an installation keeps about itself and its workspaces, where they are kept, how long, and how administrators read them.
 reads:
-  - "spin:internal/metricstore/metricstore.go@v20261227.01"
-  - "spin:internal/controlplane/app/stores.go@v20261227.01"
-  - "spin:internal/metricstore/profile.go@v20261227.01"
-  - "spin:internal/db/queries/installation_events.sql@v20261227.01"
-  - "spin:internal/controlplane/notify/installation.go@v20261227.01"
-  - "spin-terraform-aws:modules/controlplane/telemetry.tf@v20261225.01"
-  - "spin-terraform-aws:modules/controlplane/logging.tf@v20261225.01"
+  - "spin:internal/metricstore/metricstore.go@v20270102.01"
+  - "spin:internal/controlplane/app/stores.go@v20270102.01"
+  - "spin:internal/metricstore/profile.go@v20270102.01"
+  - "spin:internal/db/queries/installation_events.sql@v20270102.01"
+  - "spin:internal/controlplane/notify/installation.go@v20270102.01"
+  - "spin-terraform-aws:modules/controlplane/telemetry.tf@v20261227.01"
+  - "spin-terraform-aws:modules/controlplane/logging.tf@v20261227.01"
 ---
 
 An installation keeps its own logs, traces and metrics. Nothing is sent outside it, and there is
@@ -85,9 +85,13 @@ minute.
   [operator](/admin/users/#administrators) who has not turned that kind off, with the rule and its
   runbook. An alert is an email, nothing louder. A workspace's owner is emailed when it waits for them.
 - **Kernel protection writes to administrators too.** A security admin is emailed when a workspace is
-  held for what its kernel refused, since a security admin releases it. Operators and security admins
+  held for what its kernel refused, since a security admin [releases
+  it](/admin/operations/#releasing-a-held-workspace). Operators and security admins
   are emailed when a workspace's kernel stops proving what it has loaded
   ([Kernel protection](/security/kernel-protection/)).
+- **An update that waits for an administrator.** Operators are emailed when a runner class has no place
+  for a runner of the new release ([When an update finds no
+  room](/admin/hosts/#when-an-update-finds-no-room)).
 - The collector accepts OpenTelemetry from whatever its security group lets in: the proxy and the
   runners.
 - AWS keeps its own records outside the installation: the VPC flow log and every machine's boot
